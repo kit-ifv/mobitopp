@@ -2,6 +2,7 @@ package edu.kit.ifv.domain.shared.datastructure.schedule.action
 import edu.kit.ifv.domain.shared.datastructure.schedule.ActionVisitor
 import edu.kit.ifv.domain.shared.enums.ActivityType
 import edu.kit.ifv.domain.shared.enums.Mode
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.utils.units.AbsoluteTime
 import edu.kit.ifv.utils.units.min
@@ -13,7 +14,7 @@ import kotlin.time.Duration.Companion.seconds
  * An [Activity] is a [StationaryAction]. The  properties are modifiable at this level. This is the primary
  */
 interface Activity : StationaryAction {
-    override var location: StandardLocation
+    override var location: LocationId
     override var startTime: AbsoluteTime
     override var endTime: AbsoluteTime
     override var earliestStartTime: AbsoluteTime
@@ -59,7 +60,7 @@ interface Activity : StationaryAction {
          */
         @Suppress("LongParameterList") // Maybe in the future split into time info and location/type info?
         fun fromDuration(
-            location: StandardLocation,
+            location: LocationId,
             startTime: AbsoluteTime,
             duration: Duration,
             earliestStartTime: AbsoluteTime = AbsoluteTime.MINUS_INFINITY,
@@ -79,7 +80,7 @@ interface Activity : StationaryAction {
                 start <= end,
             ) { "Cannot create activity where start time is larger than end time: [start=$start , end=$end]" }
 
-            return fromDuration(StandardLocation.LOCATIONUNKNOWN, start, end - start, type = type)
+            return fromDuration(StandardLocation.LOCATION_UNKNOWN.id, start, end - start, type = type)
         }
 
         fun fromTimes(start: Duration, end: Duration, type: ActivityType): Activity = fromTimes(

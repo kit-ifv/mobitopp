@@ -1,6 +1,6 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule.action
 import edu.kit.ifv.domain.shared.datastructure.schedule.ActionVisitor
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.utils.units.AbsoluteTime
 import kotlin.time.Duration
 
@@ -25,8 +25,8 @@ sealed interface Action : Comparable<Action> {
     val duration: Duration get() = endTime - startTime
     val endTime: AbsoluteTime
 
-    val startLocation: StandardLocation
-    val endLocation: StandardLocation
+    val startLocation: LocationId
+    val endLocation: LocationId
 
     val earliestStartTime: AbsoluteTime
     val latestEndTime: AbsoluteTime

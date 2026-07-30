@@ -1,5 +1,5 @@
 package edu.kit.ifv.domain.synthesis.behavior.fixeddestinations
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.synthesis.attributes.person.MinimumPersonAttributes
 import edu.kit.ifv.domain.synthesis.behavior.SurveyPerson
 import edu.kit.ifv.utils.collections.addProgressBar
@@ -11,16 +11,17 @@ import edu.kit.ifv.utils.collections.addProgressBar
 fun interface SimpleLocator<T : MinimumPersonAttributes> :
     AdjustableAgentLocator<T>,
     SimpleGroupLocator<T> {
+    fun locate(agent: SurveyPerson<T>): LocationId
 
-    fun locate(agent: SurveyPerson<T>): StandardLocation
+    override fun locate(agent: SurveyPerson<T>, locations: Collection<LocationId>) = locate(agent)
 
-    override fun locate(agent: SurveyPerson<T>, locations: Collection<StandardLocation>) = locate(agent)
-    override fun match(agents: Collection<SurveyPerson<T>>): List<StandardLocation> =
+    override fun match(agents: Collection<SurveyPerson<T>>): List<LocationId> =
         agents.addProgressBar("Running Fixed Destination Locator").map {
             locate(it)
         }
+
     override fun match(
         agents: Collection<SurveyPerson<T>>,
-        potentialLocations: Collection<StandardLocation>,
-    ): List<StandardLocation> = agents.map { locate(it) }
+        potentialLocations: Collection<LocationId>,
+    ): List<LocationId> = agents.map { locate(it) }
 }

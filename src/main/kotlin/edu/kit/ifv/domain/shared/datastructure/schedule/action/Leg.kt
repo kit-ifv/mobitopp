@@ -2,7 +2,7 @@ package edu.kit.ifv.domain.shared.datastructure.schedule.action
 import edu.kit.ifv.domain.shared.datastructure.schedule.ActionVisitor
 import edu.kit.ifv.domain.shared.enums.MODEUNKOWN
 import edu.kit.ifv.domain.shared.enums.Mode
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.utils.units.AbsoluteTime
 import kotlin.time.Duration
 
@@ -13,8 +13,8 @@ import kotlin.time.Duration
 interface Leg : MovingAction {
     override var startTime: AbsoluteTime
     override var endTime: AbsoluteTime
-    override var startLocation: StandardLocation
-    override var endLocation: StandardLocation
+    override var startLocation: LocationId
+    override var endLocation: LocationId
 
     override var earliestStartTime: AbsoluteTime
     override var latestEndTime: AbsoluteTime
@@ -49,8 +49,8 @@ interface Leg : MovingAction {
         fun fromDuration(
             startTime: AbsoluteTime,
             duration: Duration,
-            startLocation: StandardLocation,
-            endLocation: StandardLocation,
+            startLocation: LocationId,
+            endLocation: LocationId,
             mode: Mode = MODEUNKOWN,
         ): Leg = RawLeg(
             startTime = startTime,
@@ -74,8 +74,8 @@ interface Leg : MovingAction {
         fun fromEndTime(
             startTime: AbsoluteTime,
             endTime: AbsoluteTime,
-            startLocation: StandardLocation,
-            endLocation: StandardLocation,
+            startLocation: LocationId,
+            endLocation: LocationId,
             mode: Mode = MODEUNKOWN,
         ): Leg = RawLeg(
             startTime = startTime,

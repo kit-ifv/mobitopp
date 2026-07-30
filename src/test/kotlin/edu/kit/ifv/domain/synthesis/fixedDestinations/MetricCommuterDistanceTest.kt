@@ -1,12 +1,13 @@
 @file:Suppress("FunctionMaxNameLength")
 
 package edu.kit.ifv.domain.synthesis.fixedDestinations
-import TestZone
+import edu.kit.ifv.TestZone
 import edu.kit.ifv.domain.shared.enums.person.Sex
 import edu.kit.ifv.domain.shared.location.DistanceMetric
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.jts.PointCreator
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneId
+import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased.CommunityNumber
 import edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased.CommuterDistance
 import edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased.MetricCommuterDistance
@@ -78,12 +79,12 @@ class MetricCommuterDistanceTest : SynthesisTest() {
     private val person4 = secondHome[0]
 
     private val distances = AsymmetricMockDistance().apply {
-        this[home1, work1] = .5
-        this[home1, work2] = 1.0
-        this[home1, work3] = 1.5
-        this[home2, work1] = .7
-        this[home2, work2] = 1.2
-        this[home2, work3] = 1.7
+        this[home1.id, work1.id] = .5
+        this[home1.id, work2.id] = 1.0
+        this[home1.id, work3.id] = 1.5
+        this[home2.id, work1.id] = .7
+        this[home2.id, work2.id] = 1.2
+        this[home2.id, work3.id] = 1.7
     }
 
     private val strategy = MetricCommuterDistance<Attrs>(distances)
@@ -102,21 +103,21 @@ class MetricCommuterDistanceTest : SynthesisTest() {
     fun properDifferenceToCommuteDistance() {
         val strategy = MetricCommuterDistance<Attrs>(distances)
 
-        assertEquals(strategy.differenceToCommuteDistance(person1, work1), .5.kilometers)
-        assertEquals(strategy.differenceToCommuteDistance(person1, work2), 0.kilometers)
-        assertEquals(strategy.differenceToCommuteDistance(person1, work3), .5.kilometers)
+        assertEquals(strategy.differenceToCommuteDistance(person1, work1.id), .5.kilometers)
+        assertEquals(strategy.differenceToCommuteDistance(person1, work2.id), 0.kilometers)
+        assertEquals(strategy.differenceToCommuteDistance(person1, work3.id), .5.kilometers)
 
-        assertEquals(strategy.differenceToCommuteDistance(person2, work1), 1.5.kilometers)
-        assertEquals(strategy.differenceToCommuteDistance(person2, work2), 1.kilometers)
-        assertEquals(strategy.differenceToCommuteDistance(person2, work3), .5.kilometers)
+        assertEquals(strategy.differenceToCommuteDistance(person2, work1.id), 1.5.kilometers)
+        assertEquals(strategy.differenceToCommuteDistance(person2, work2.id), 1.kilometers)
+        assertEquals(strategy.differenceToCommuteDistance(person2, work3.id), .5.kilometers)
 
-        assertEquals(strategy.differenceToCommuteDistance(person3, work1), 2.5.kilometers)
-        assertEquals(strategy.differenceToCommuteDistance(person3, work2), 3.kilometers)
-        assertEquals(strategy.differenceToCommuteDistance(person3, work3), 3.5.kilometers)
+        assertEquals(strategy.differenceToCommuteDistance(person3, work1.id), 2.5.kilometers)
+        assertEquals(strategy.differenceToCommuteDistance(person3, work2.id), 3.kilometers)
+        assertEquals(strategy.differenceToCommuteDistance(person3, work3.id), 3.5.kilometers)
 
-        assertEquals(strategy.differenceToCommuteDistance(person4, work1), .3.kilometers)
-        assertEquals(strategy.differenceToCommuteDistance(person4, work2), .2.kilometers)
-        assertEquals(strategy.differenceToCommuteDistance(person4, work3), .7.kilometers)
+        assertEquals(strategy.differenceToCommuteDistance(person4, work1.id), .3.kilometers)
+        assertEquals(strategy.differenceToCommuteDistance(person4, work2.id), .2.kilometers)
+        assertEquals(strategy.differenceToCommuteDistance(person4, work3.id), .7.kilometers)
     }
 
     @Test
@@ -146,16 +147,16 @@ class MetricCommuterDistanceTest : SynthesisTest() {
     @Test
     fun respectsSaturationLevels() {
         val demand = generateStandardDemand()
-        val output = strategy.assign(listOf(person1, person2, person3), demand, listOf(work1, work2, work3))
-        assertEquals(output[0], work2)
-        assertEquals(output[1], work1)
-        assertEquals(output[2], work1)
+        val output = strategy.assign(listOf(person1, person2, person3), demand, listOf(work1.id, work2.id, work3.id))
+        assertEquals(output[0], work2.id)
+        assertEquals(output[1], work1.id)
+        assertEquals(output[2], work1.id)
     }
 
     @Test
     fun copiesOfAgentAreNotDiscarded() {
         val demand = generateStandardDemand()
-        val output = strategy.assign(listOf(person4, person4), demand, listOf(work1))
+        val output = strategy.assign(listOf(person4, person4), demand, listOf(work1.id))
         assertEquals(output.size, 2)
     }
 
@@ -186,11 +187,11 @@ class MetricCommuterDistanceTest : SynthesisTest() {
             listOf(work2, work1, work1, work1),
             listOf(work1, work3, work1, work2),
         )
-        return e.zip(locations).map {
-            DynamicTest.dynamicTest(it.toString()) {
+        return e.zip(locations).map { pair ->
+            DynamicTest.dynamicTest(pair.toString()) {
                 val captor = ConsoleCaptor()
-                val agents = it.first
-                val destinations = listOf(work1, work2, work3)
+                val agents = pair.first
+                val destinations = listOf(work1.id, work2.id, work3.id)
                 val demand = generateStandardDemand()
 
                 val output = strategy.assign(agents, demand, destinations)
@@ -202,7 +203,7 @@ class MetricCommuterDistanceTest : SynthesisTest() {
                     assertTrue(text.isEmpty())
                 }
 
-                assertContentEquals(output, it.second)
+                assertContentEquals(output, pair.second.map { it.id })
             }
         }
     }
@@ -222,7 +223,7 @@ class MetricCommuterDistanceTest : SynthesisTest() {
         }
         val work1 = testZone1.spawnLocation(PointCreator.createWGS(0.0, 0.0))
 
-        assertEquals(strategy.differenceToCommuteDistance(household[0], work1), 1.0.kilometers)
+        assertEquals(strategy.differenceToCommuteDistance(household[0], work1.id), 1.0.kilometers)
     }
 
     private fun generateStandardDemand(): MutableCommunityDemand {
@@ -245,7 +246,7 @@ class MetricCommuterDistanceTest : SynthesisTest() {
 
 class SymmetricMockDistance(default: Distance = 0.kilometers) : AsymmetricMockDistance(default) {
 
-    override operator fun set(origin: HasZoneId, destination: HasZoneId, value: Number) {
+    override operator fun set(origin: LocationId, destination: LocationId, value: Number) {
         map.getOrPut(origin) { mutableMapOf() }[destination] =
             value.toDouble().toDistance(DistanceUnit.KILOMETERS)
         map.getOrPut(destination) { mutableMapOf() }[origin] =
@@ -254,23 +255,26 @@ class SymmetricMockDistance(default: Distance = 0.kilometers) : AsymmetricMockDi
 }
 
 open class AsymmetricMockDistance(private val default: Distance = 0.kilometers) : DistanceMetric {
-    protected val map: MutableMap<HasZoneId, MutableMap<HasZoneId, Distance>> = mutableMapOf()
+    protected val map: MutableMap<LocationId, MutableMap<LocationId, Distance>> = mutableMapOf()
 
 //    open operator fun set(origin: ZoneId, destination: ZoneId, value: Number) {
 //        map.getOrPut(origin) { mutableMapOf() }[destination] = value.toDouble().toDistance(DistanceUnit.KILOMETERS)
 //    }
 
-    open operator fun set(origin: HasZoneId, destination: HasZoneId, value: Number) {
+    open operator fun set(origin: LocationId, destination: LocationId, value: Number) {
         map.getOrPut(origin) { mutableMapOf() }[destination] =
             value.toDouble().toDistance(DistanceUnit.KILOMETERS)
     }
 
 //    operator fun get(origin: ZoneId, destination: ZoneId): Distance =
 //        (map[origin] ?: mutableMapOf())[destination] ?: default
-    operator fun get(origin: HasZoneId, destination: HasZoneId): Distance =
+    operator fun get(origin: HasZoneCorrespondence, destination: HasZoneCorrespondence): Distance =
         (map[origin] ?: mutableMapOf())[destination] ?: default
 
-    override fun evaluate(origin: HasZoneId, destination: HasZoneId): Distance = get(origin, destination)
+    override fun evaluate(origin: HasZoneCorrespondence, destination: HasZoneCorrespondence): Distance = get(
+        origin,
+        destination,
+    )
 }
 
 class MockDistanceTest : SynthesisTest() {
@@ -292,11 +296,11 @@ class MockDistanceTest : SynthesisTest() {
         assertEquals(distances[l3, l1], 0.kilometers)
         assertEquals(distances[l3, l2], 0.kilometers)
 
-        distances[l1, l2] = 1
+        distances[l1.id, l2.id] = 1
         assertEquals(distances[l1, l2], 1.kilometers)
         assertEquals(distances[l2, l1], 0.kilometers)
 
-        distances[l1, l2] = 2
+        distances[l1.id, l2.id] = 2
         assertEquals(distances[l1, l2], 2.kilometers)
         assertEquals(distances[l2, l1], 0.kilometers)
     }
@@ -319,11 +323,11 @@ class MockDistanceTest : SynthesisTest() {
         assertEquals(distances[l3, l1], 0.kilometers)
         assertEquals(distances[l3, l2], 0.kilometers)
 
-        distances[l1, l2] = 1
+        distances[l1.id, l2.id] = 1
         assertEquals(distances[l1, l2], 1.kilometers)
         assertEquals(distances[l2, l1], 1.kilometers)
 
-        distances[l1, l2] = 2
+        distances[l1.id, l2.id] = 2
         assertEquals(distances[l1, l2], 2.kilometers)
         assertEquals(distances[l2, l1], 2.kilometers)
     }

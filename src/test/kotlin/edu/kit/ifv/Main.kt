@@ -1,5 +1,7 @@
 @file:Suppress("UnusedPrivateProperty", "MagicNumber")
 
+package edu.kit.ifv
+
 import edu.kit.ifv.application.config.subconfigs.BaseCSVFiles
 import edu.kit.ifv.application.config.subconfigs.CoreCSVConfig
 import edu.kit.ifv.application.steps.ActivityTypesConfig

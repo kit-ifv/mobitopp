@@ -1,4 +1,5 @@
 package edu.kit.ifv.domain.shared.location
+import edu.kit.ifv.core.modelsteps.resources.Repository
 import edu.kit.ifv.domain.shared.enums.areatype.RegioStaR17
 import edu.kit.ifv.domain.shared.enums.areatype.RegionType
 import edu.kit.ifv.domain.shared.location.attributes.StandardLocationAttributes
@@ -6,18 +7,18 @@ import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneId
+import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import org.locationtech.jts.geom.Coordinate
 import org.locationtech.jts.geom.Point
 import org.locationtech.jts.geom.PrecisionModel
 
 /**
- * The bog-standard location used in mobitopp. That means we know the zone,  and a RoadAccess.
+ * The bog-standard location used in mobitopp. That means we know the zone, position and a RoadAccess.
  */
 
 interface StandardLocation :
     Location<StandardLocationAttributes>,
-    HasZoneId {
+    HasZoneCorrespondence {
     override val zoneId get() = attributes.zoneId
     val regionType get() = attributes.regionType
 
@@ -30,35 +31,48 @@ interface StandardLocation :
     companion object {
         @Suppress("MagicNumber")
         private val invalidPoint = object : Point(Coordinate(0.0, .0), PrecisionModel(), 4326) {}
+        private val invalidLocationId: LocationId = LocationId.INVALID
 
         private val invalidZone: Zone<HasRegionType> = object : Zone<HasRegionType> {
             override val zoneId: ZoneId = ZoneId(-1L)
             override val attributes: HasRegionType = object : HasRegionType {
                 override val regionType: RegionType = RegioStaR17.LARGE_CITY_METRO
             }
-            override val centroidLocation: StandardLocation
+            override val centroidLocation: Point
                 get() = error("Accessing centroid on unknown location should not work")
         }
 
-        operator fun invoke(position: Point, zone: Zone<HasRegionType>, roadAccess: RoadAccess): StandardLocation =
-            StandardLocationImpl(position, zone, roadAccess)
+        operator fun invoke(
+            locationId: LocationId,
+            position: Point,
+            zone: Zone<HasRegionType>,
+            roadAccess: RoadAccess,
+        ): StandardLocation = StandardLocationImpl(locationId, position, zone, roadAccess)
 
-        val LOCATIONUNKNOWN = StandardLocation(
+        val LOCATION_UNKNOWN = StandardLocation(
+            invalidLocationId,
             invalidPoint,
             invalidZone,
             RoadAccess.INVALID,
         )
 
-        fun fromId(zoneId: Number) = StandardLocation(
+        fun fromId(zoneId: ZoneId) = StandardLocation(
+            invalidLocationId,
             invalidPoint,
-            zoneLookup.getOrPut(ZoneId(zoneId.toLong())) {
+            zoneLookup.getOrPut(zoneId) {
                 invalidZone
             },
             RoadAccess.INVALID,
         )
 
-        fun fromPoint(point: Point) = StandardLocation(point, invalidZone, RoadAccess.INVALID)
+        fun fromPoint(point: Point) = StandardLocation(invalidLocationId, point, invalidZone, RoadAccess.INVALID)
 
         private val zoneLookup: MutableMap<ZoneId, Zone<HasRegionType>> = mutableMapOf()
     }
 }
+
+context(locationRepo: Repository<StandardLocation, LocationId>)
+fun List<LocationId>.toStandardLocations(): List<StandardLocation> = map { locationRepo.require(it) }
+
+context(locationRepo: Repository<StandardLocation, LocationId>)
+fun LocationId.toStandardLocation(): StandardLocation = locationRepo.require(this)

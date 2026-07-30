@@ -1,6 +1,6 @@
 package edu.kit.ifv.domain.synthesis.attributes.household
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 
 interface HasMutableLocation : HasLocation {
-    override var location: StandardLocation
+    override var location: LocationId
 }

@@ -58,6 +58,8 @@ interface Repository<out T, I> : Resource<T> where T : Identifiable<I> {
     )
     fun getById(id: I): T?
 
+    fun require(id: I): T = find(id) ?: throw IllegalArgumentException("$id is not present in $this")
+
     /**
      * Retrieves an element by its [id] using the index operator.
      *

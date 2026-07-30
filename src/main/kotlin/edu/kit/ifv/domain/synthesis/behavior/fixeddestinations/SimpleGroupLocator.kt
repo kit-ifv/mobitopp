@@ -1,5 +1,5 @@
 package edu.kit.ifv.domain.synthesis.behavior.fixeddestinations
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.synthesis.attributes.person.MinimumPersonAttributes
 import edu.kit.ifv.domain.synthesis.behavior.SurveyPerson
 
@@ -8,7 +8,7 @@ import edu.kit.ifv.domain.synthesis.behavior.SurveyPerson
  */
 fun interface SimpleGroupLocator<T : MinimumPersonAttributes> : AdjustableGroupLocator<T> {
 
-    fun match(agents: Collection<SurveyPerson<T>>): List<StandardLocation>
+    fun match(agents: Collection<SurveyPerson<T>>): List<LocationId>
 
     /**
      * Convenience function, to avoid having to write listOf(...) every time this method is called.
@@ -17,8 +17,8 @@ fun interface SimpleGroupLocator<T : MinimumPersonAttributes> : AdjustableGroupL
 
     override fun match(
         agents: Collection<SurveyPerson<T>>,
-        potentialLocations: Collection<StandardLocation>,
-    ): List<StandardLocation> = match(
+        potentialLocations: Collection<LocationId>,
+    ): List<LocationId> = match(
         agents,
     )
 }

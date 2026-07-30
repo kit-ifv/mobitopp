@@ -1,5 +1,5 @@
 package edu.kit.ifv.domain.shared.location
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneId
+import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import edu.kit.ifv.units.Currency
 import edu.kit.ifv.units.Distance
 import kotlin.time.Duration
@@ -10,8 +10,7 @@ import kotlin.time.Duration
  * @param R the generic result type of the metrics result unit
  */
 fun interface LocationMetric<R> {
-
-    fun evaluate(origin: HasZoneId, destination: HasZoneId): R
+    fun evaluate(origin: HasZoneCorrespondence, destination: HasZoneCorrespondence): R
 }
 
 typealias CostMetric = LocationMetric<Currency>
@@ -22,5 +21,5 @@ typealias DurationMetric = LocationMetric<Duration>
 
 class ConstantMetric<R>(val value: R) : LocationMetric<R> {
 
-    override fun evaluate(origin: HasZoneId, destination: HasZoneId): R = value
+    override fun evaluate(origin: HasZoneCorrespondence, destination: HasZoneCorrespondence): R = value
 }

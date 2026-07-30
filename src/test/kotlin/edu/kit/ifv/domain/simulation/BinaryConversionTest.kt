@@ -1,5 +1,5 @@
 package edu.kit.ifv.domain.simulation
-import TEST_ZONE
+import edu.kit.ifv.TEST_ZONE
 import edu.kit.ifv.domain.shared.car.CarSegment
 import edu.kit.ifv.domain.shared.car.engine.CarEngineStatistics
 import edu.kit.ifv.domain.shared.car.engine.EngineType
@@ -24,14 +24,14 @@ import edu.kit.ifv.domain.simulation.parser.binary.BinaryHouseholdReader
 import edu.kit.ifv.domain.simulation.parser.binary.BinaryHouseholdWriter
 import edu.kit.ifv.domain.simulation.parser.binary.BinaryPersonReader
 import edu.kit.ifv.domain.simulation.parser.binary.BinaryPersonWriter
+import edu.kit.ifv.generateHousehold
+import edu.kit.ifv.generatePerson
+import edu.kit.ifv.generatePlannedActivity
+import edu.kit.ifv.spawnCar
 import edu.kit.ifv.units.euros
 import edu.kit.ifv.utils.units.sinceStart
-import generateHousehold
-import generatePerson
-import generatePlannedActivity
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import spawnCar
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths

@@ -5,7 +5,7 @@ import edu.kit.ifv.domain.shared.datastructure.schedule.LinkTrip
 import edu.kit.ifv.domain.shared.datastructure.schedule.replanning.ReplanningStrategy
 import edu.kit.ifv.domain.shared.enums.Mode
 import edu.kit.ifv.domain.shared.location.Impedance
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.simulation.agent.PersonAgent
 import edu.kit.ifv.domain.simulation.behavior.BikeSharingConnectionSelector
 import edu.kit.ifv.domain.simulation.behavior.DestinationChoiceCharacteristics
@@ -25,8 +25,8 @@ fun interface GenerateModeCharacteristics<out T> {
         person: PersonAgent,
         time: Time,
         behavior: PersonBehavior,
-        origin: StandardLocation,
-        destination: StandardLocation,
+        origin: LocationId,
+        destination: LocationId,
         currentChoices: Collection<Mode>,
         custom: Any?,
     ): T
@@ -66,7 +66,7 @@ val StandardModeImplementation =
     }
 
 data class PersonBehavior constructor(
-    val destinationChoice: FixedChoiceModel<StandardLocation, DestinationChoiceCharacteristics>,
+    val destinationChoice: FixedChoiceModel<LocationId, DestinationChoiceCharacteristics>,
     val modeChoice: FixedChoiceModel<Mode, ModeChoiceCharacteristics>,
     val modes: ChoiceModelModes,
     val impedance: Impedance,
@@ -82,7 +82,7 @@ data class PersonBehavior constructor(
         @Suppress("LongParameterList")
         fun from(
             impedance: Impedance,
-            destinationChoice: FixedChoiceModel<StandardLocation, DestinationChoiceCharacteristics>,
+            destinationChoice: FixedChoiceModel<LocationId, DestinationChoiceCharacteristics>,
             modeChoice: FixedChoiceModel<Mode, ModeChoiceCharacteristics>,
             choiceModelModes: ChoiceModelModes,
             attractivenessModel: AttractivenessModel,

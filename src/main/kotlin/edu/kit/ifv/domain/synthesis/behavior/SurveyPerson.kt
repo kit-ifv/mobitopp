@@ -1,6 +1,6 @@
 package edu.kit.ifv.domain.synthesis.behavior
 import edu.kit.ifv.domain.shared.enums.person.Sex
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.synthesis.attributes.person.MinimumPersonAttributes
 
 interface SurveyPerson<out T> : MinimalistPerson<T> where T : MinimumPersonAttributes {
@@ -9,5 +9,5 @@ interface SurveyPerson<out T> : MinimalistPerson<T> where T : MinimumPersonAttri
     val age: Int get() = attributes.age
     val sex: Sex get() = attributes.sex
 
-    val homeLocation: StandardLocation
+    val homeLocation: LocationId
 }

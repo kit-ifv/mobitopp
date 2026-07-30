@@ -1,6 +1,6 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule.action
 import edu.kit.ifv.domain.shared.enums.ActivityType
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.utils.units.AbsoluteTime
 import kotlin.time.Duration
 
@@ -14,7 +14,7 @@ import kotlin.time.Duration
  */
 
 data class RawActivity(
-    override var location: StandardLocation,
+    override var location: LocationId,
     override var startTime: AbsoluteTime,
     override var endTime: AbsoluteTime,
     override var earliestStartTime: AbsoluteTime = AbsoluteTime.Companion.MINUS_INFINITY,
@@ -54,7 +54,7 @@ data class RawActivity(
                 "earliestStartTime=$earliestStartTime"
             }
         val latestEndTime = if (latestEndTime == AbsoluteTime.Companion.INFINITY) "" else "latestEndTime=$latestEndTime"
-        return "[startTime=$startTime, endTime=$endTime], location = ${location.zoneId}" +
+        return "[startTime=$startTime, endTime=$endTime], location = $location" +
             " t= ${type.description.first()}" +
             "(${type.code}) e=$earlyStartTime l=$latestEndTime "
     }

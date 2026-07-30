@@ -2,7 +2,7 @@ package edu.kit.ifv.domain.simulation.data.household
 import edu.kit.ifv.domain.shared.data.household.HouseholdBinaryRecord
 import edu.kit.ifv.domain.shared.data.household.HouseholdId
 import edu.kit.ifv.domain.shared.enums.household.EconomicStatus
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.simulation.data.car.IPrivateCar
 import edu.kit.ifv.domain.simulation.data.person.IPerson
 import edu.kit.ifv.domain.simulation.data.sharing.HasStandardLocation
@@ -19,7 +19,7 @@ interface IHousehold :
     HasStandardLocation {
     val householdNumber: Long
     val surveyYear: Int
-    override val location: StandardLocation
+    override val location: LocationId
     val domCode: Int
     val type: Int
     val incomePerMonth: Currency
@@ -35,7 +35,6 @@ interface IHousehold :
         type,
         incomePerMonth.toDouble(CurrencyUnit.EUROS),
         economicStatus.code,
-        location.toRecord(),
-
+        location,
     )
 }

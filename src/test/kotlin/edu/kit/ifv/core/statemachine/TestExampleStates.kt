@@ -3,11 +3,11 @@ import edu.kit.ifv.core.statemachine.usage.RecordingStateMachine
 import edu.kit.ifv.core.statemachine.usage.renderAsPumlSequenceDiagram
 import edu.kit.ifv.core.statemachine.usage.renderAsPumlStateCharts
 import edu.kit.ifv.core.statemachine.usage.renderAsPumlTimingDiagram
+import edu.kit.ifv.random
 import edu.kit.ifv.utils.units.AbsoluteTime
 import edu.kit.ifv.utils.units.sinceStart
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import random
 import java.util.*
 import kotlin.random.Random
 import kotlin.test.assertNull

@@ -1,5 +1,5 @@
 package edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.synthesis.attributes.person.MinimumPersonAttributes
 import edu.kit.ifv.domain.synthesis.behavior.SurveyPerson
 import edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.SimpleGroupLocator
@@ -14,11 +14,12 @@ import edu.kit.ifv.utils.collections.addProgressBar
 class CommunityBasedGroupLocator<T : MinimumPersonAttributes>(
     val demands: CommuterDemandsMatrix,
     val strategy: AssignAgentsInCommunity<T>,
-    potentialLocations: Collection<StandardLocation>,
+    potentialLocations: Collection<LocationId>,
 ) : SimpleGroupLocator<T> {
 
-    private val filteredLocations: Collection<StandardLocation> = potentialLocations.filter { it.hasCommunityMapping() }
-    override fun match(agents: Collection<SurveyPerson<T>>): List<StandardLocation> {
+    private val filteredLocations: Collection<LocationId> = potentialLocations.filter { it.hasCommunityMapping() }
+
+    override fun match(agents: Collection<SurveyPerson<T>>): List<LocationId> {
         val targets = agents.groupBy { it.homeLocation.toCommunity() }
         verifyDemand(targets.keys)
         verifyLocationsPresent(targets.keys)
@@ -48,7 +49,7 @@ class CommunityBasedGroupLocator<T : MinimumPersonAttributes>(
         }
     }
 
-    private fun StandardLocation.toCommunity(): CommunityNumber = demands.convert(this)
+    private fun LocationId.toCommunity(): CommunityNumber = demands.convert(this)
 
-    private fun StandardLocation.hasCommunityMapping(): Boolean = runCatching { toCommunity() }.isSuccess
+    private fun LocationId.hasCommunityMapping(): Boolean = runCatching { toCommunity() }.isSuccess
 }

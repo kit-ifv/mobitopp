@@ -1,5 +1,5 @@
 package edu.kit.ifv.application.steps.parser
-import TEST_ZONE
+import edu.kit.ifv.TEST_ZONE
 import edu.kit.ifv.domain.shared.data.person.PersonId
 import edu.kit.ifv.domain.shared.enums.LegacyMode
 import edu.kit.ifv.domain.shared.enums.household.EconomicStatus
@@ -16,6 +16,7 @@ import edu.kit.ifv.domain.simulation.data.sharing.SharingProvider
 import edu.kit.ifv.domain.simulation.data.sharing.SharingProviderId
 import edu.kit.ifv.domain.simulation.parser.binary.BinaryPersonReader
 import edu.kit.ifv.domain.simulation.parser.parseMemberships
+import edu.kit.ifv.generateHousehold
 import edu.kit.ifv.units.CurrencyUnit
 import edu.kit.ifv.units.euros
 import edu.kit.ifv.utils.binary.CSVBinaryConverter
@@ -28,7 +29,6 @@ import edu.kit.ifv.utils.csv.decode
 import edu.kit.ifv.utils.csv.decodeName
 import edu.kit.ifv.utils.csv.int
 import edu.kit.ifv.utils.csv.unitShare
-import generateHousehold
 import org.junit.jupiter.api.Test
 import java.io.DataOutputStream
 import kotlin.io.path.Path

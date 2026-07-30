@@ -1,10 +1,12 @@
 @file:Suppress("FunctionNameMaxLength")
 
 package edu.kit.ifv.domain.synthesis.fixedDestinations
-import ZoneTestAttributesFake
+import edu.kit.ifv.ZoneTestAttributesFake
 import edu.kit.ifv.domain.shared.enums.ActivityType
 import edu.kit.ifv.domain.shared.enums.person.Sex
+import edu.kit.ifv.domain.shared.location.DistanceMetric
 import edu.kit.ifv.domain.shared.location.Location
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
@@ -33,11 +35,13 @@ class BandwidthLocatorTest : SynthesisTest() {
     }
     private lateinit var attractivenessModel: ControllableAttractiveness
 
-    private fun MaximalZone.spawnUTM(eOffset: Number, nOffset: Number): StandardLocation = StandardLocation(
-        Location.utm(500000.0 + eOffset.toDouble(), 5000000.0 + nOffset.toDouble()).position,
-        this,
-        RoadAccess.INVALID,
-    )
+    private fun MaximalZone.spawnUTM(id: LocationId, eOffset: Number, nOffset: Number): StandardLocation =
+        StandardLocation(
+            id,
+            Location.utm(id, 500000.0 + eOffset.toDouble(), 5000000.0 + nOffset.toDouble()).position,
+            this,
+            RoadAccess.INVALID,
+        )
 
     @BeforeTest
     fun setup() {
@@ -47,14 +51,17 @@ class BandwidthLocatorTest : SynthesisTest() {
 
     @Test
     fun testProperExtraction() {
-        val home = testZone.spawnUTM(0, 0)
-        val loc1 = testZone.spawnUTM(0, 1000)
-        val loc2 = testZone.spawnUTM(0, 2000)
-        val loc3 = testZone.spawnUTM(0, 3000)
-        val loc4 = testZone.spawnUTM(0, 4000)
-        val loc5 = testZone.spawnUTM(0, 5000)
-        val loc6 = testZone.spawnUTM(0, 6000)
-        val loc7 = testZone.spawnUTM(0, 7000)
+        val zoneId = testZone.zoneId
+        val home = testZone.spawnUTM(LocationId.next(zoneId), 0, 0)
+        val loc1 = testZone.spawnUTM(LocationId.next(zoneId), 0, 1000)
+        val loc2 = testZone.spawnUTM(LocationId.next(zoneId), 0, 2000)
+        val loc3 = testZone.spawnUTM(LocationId.next(zoneId), 0, 3000)
+        val loc4 = testZone.spawnUTM(LocationId.next(zoneId), 0, 4000)
+        val loc5 = testZone.spawnUTM(LocationId.next(zoneId), 0, 5000)
+        val loc6 = testZone.spawnUTM(LocationId.next(zoneId), 0, 6000)
+        val loc7 = testZone.spawnUTM(LocationId.next(zoneId), 0, 7000)
+
+        val locations = listOf(loc1, loc2, loc3, loc4, loc5, loc6, loc7)
         val hh = home.createHousehold(Attrs::copy) {
             person {
                 Attrs(
@@ -85,7 +92,11 @@ class BandwidthLocatorTest : SynthesisTest() {
             selectionFunction = SelectionFunction { o, _ -> o.maxBy { it.value }.key },
         )
         val locator = BandwidthLocator<Attrs>(
-            listOf(loc1, loc2, loc3, loc4, loc5, loc6, loc7),
+            distanceMetric = DistanceMetric { /* TODO */ },
+            locationResolver = { id ->
+                locations.find { id == it.id }!!
+            },
+            locations,
             attractivenessModel,
             myActivityType,
             parameters = parameters,
@@ -96,7 +107,7 @@ class BandwidthLocatorTest : SynthesisTest() {
         assertContentEquals(output, listOf(loc2, loc3, loc4))
 
         val location = locator.locate(person)
-        assertEquals(location, loc2)
+        assertEquals(location, loc2.id)
 
         val otherParameters = BandwidthParameters(
             poleRadius = 0.kilometers,
@@ -111,7 +122,7 @@ class BandwidthLocatorTest : SynthesisTest() {
         locator.model = model2
 
         val location2 = locator.locate(person2)
-        assertEquals(location2, loc1)
+        assertEquals(location2, loc1.id)
     }
 
     @Test

@@ -1,6 +1,6 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule.action
 import edu.kit.ifv.domain.shared.enums.Mode
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.utils.units.AbsoluteTime
 
 /**
@@ -12,8 +12,8 @@ import edu.kit.ifv.utils.units.AbsoluteTime
 sealed interface MovingAction : Action {
     override val startTime: AbsoluteTime
     override val endTime: AbsoluteTime
-    override val startLocation: StandardLocation
-    override val endLocation: StandardLocation
+    override val startLocation: LocationId
+    override val endLocation: LocationId
     override val actionType: ActionType
         get() = ActionType.LEG
 

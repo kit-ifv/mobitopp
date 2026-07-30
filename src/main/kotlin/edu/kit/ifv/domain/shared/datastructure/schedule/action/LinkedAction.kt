@@ -1,5 +1,5 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule.action
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.utils.units.AbsoluteTime
 import edu.kit.ifv.utils.units.max
 import kotlin.time.Duration
@@ -16,8 +16,8 @@ abstract class LinkedAction : Action {
     abstract var next: LinkedAction?
         internal set
 
-    abstract override var startLocation: StandardLocation
-    abstract override var endLocation: StandardLocation
+    abstract override var startLocation: LocationId
+    abstract override var endLocation: LocationId
     abstract override var startTime: AbsoluteTime
     abstract override var endTime: AbsoluteTime
 

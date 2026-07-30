@@ -6,7 +6,6 @@ import edu.kit.ifv.VisumLocale
 import edu.kit.ifv.ZoneType
 import edu.kit.ifv.domain.shared.enums.areatype.RegioStaR17
 import edu.kit.ifv.domain.shared.enums.areatype.RegionType
-import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
@@ -17,6 +16,7 @@ import edu.kit.ifv.domain.synthesis.behavior.householdlocation.ZoneDistributedLo
 import edu.kit.ifv.readPolyZones
 import edu.kit.ifv.units.Hemisphere
 import edu.kit.ifv.utils.csv.DefaultCsvReader
+import org.locationtech.jts.geom.Point
 import kotlin.io.path.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -77,7 +77,7 @@ class ZoneDistributedLocationsTest {
             ),
         )
 
-        override val centroidLocation: StandardLocation
+        override val centroidLocation: Point
             get() = throw UnsupportedOperationException()
     }
 

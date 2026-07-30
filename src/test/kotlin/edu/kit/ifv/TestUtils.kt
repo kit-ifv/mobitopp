@@ -4,10 +4,10 @@ import kotlin.test.asserter
 /**
  * Four example locations for testing
  */
-val START = StandardLocation.LOCATIONUNKNOWN
-val OTHER = StandardLocation.LOCATIONUNKNOWN
-val THIRD = StandardLocation.LOCATIONUNKNOWN
-val FOURTH = StandardLocation.LOCATIONUNKNOWN
+val START = StandardLocation.LOCATION_UNKNOWN
+val OTHER = StandardLocation.LOCATION_UNKNOWN
+val THIRD = StandardLocation.LOCATION_UNKNOWN
+val FOURTH = StandardLocation.LOCATION_UNKNOWN
 
 internal fun messagePrefix(message: String?) = if (message == null) "" else "$message. "
 

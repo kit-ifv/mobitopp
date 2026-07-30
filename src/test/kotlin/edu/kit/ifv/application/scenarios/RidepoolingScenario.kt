@@ -21,12 +21,12 @@ import edu.kit.ifv.domain.simulation.events.StandardDestinationImplementation
 import edu.kit.ifv.domain.simulation.events.StandardModeImplementation
 import edu.kit.ifv.domain.simulation.events.drtProviderStateMachine
 import edu.kit.ifv.domain.simulation.events.personStateMachine
+import edu.kit.ifv.generateActivitySchedule
+import edu.kit.ifv.generateHouseholds
+import edu.kit.ifv.generateZones
 import edu.kit.ifv.mobitopp.discretechoice.models.FixedOrderChoiceModel
 import edu.kit.ifv.mobitopp.discretechoice.models.RandomChoiceModel
 import edu.kit.ifv.utils.units.sinceStart
-import generateActivitySchedule
-import generateHouseholds
-import generateZones
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.RepeatedTest
 import kotlin.random.Random

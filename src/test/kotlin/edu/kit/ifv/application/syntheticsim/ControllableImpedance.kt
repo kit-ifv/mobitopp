@@ -8,8 +8,9 @@ import edu.kit.ifv.domain.shared.location.DurationMetric
 import edu.kit.ifv.domain.shared.location.Impedance
 import edu.kit.ifv.domain.shared.location.LocationMetric
 import edu.kit.ifv.domain.shared.location.zone.Zone
-import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.ZoneMetric
+import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
+import edu.kit.ifv.generateZones
 import edu.kit.ifv.units.Currency
 import edu.kit.ifv.units.Distance
 import edu.kit.ifv.units.euros
@@ -18,7 +19,6 @@ import edu.kit.ifv.utils.collections.cartesianProduct
 import edu.kit.ifv.utils.units.AbsoluteTime
 import edu.kit.ifv.utils.units.Time
 import edu.kit.ifv.utils.units.sinceStart
-import generateZones
 import org.junit.jupiter.api.Test
 import java.util.*
 import kotlin.random.Random
@@ -295,11 +295,16 @@ class ControllableImpedanceTest {
 }
 
 class MapMetric<R>(private val standardValue: () -> R) : ZoneMetric<R> {
-    private val fields: MutableMap<Pair<ZoneId, ZoneId>, R> = mutableMapOf()
+    private val fields: MutableMap<Pair<HasZoneCorrespondence, HasZoneCorrespondence>, R> = mutableMapOf()
 
-    operator fun set(origin: Zone<*>, destination: Zone<*>, content: R) {
-        fields[Pair(origin.id, destination.id)] = content
+    operator fun set(origin: HasZoneCorrespondence, destination: HasZoneCorrespondence, content: R) {
+        fields[Pair(origin, destination)] = content
     }
 
-    override fun evaluate(origin: ZoneId, destination: ZoneId): R = fields[Pair(origin, destination)] ?: standardValue()
+    override fun evaluate(origin: HasZoneCorrespondence, destination: HasZoneCorrespondence): R = fields[
+        Pair(
+        origin,
+        destination,
+    ),
+    ] ?: standardValue()
 }

@@ -1,8 +1,8 @@
 @file:Suppress("FunctionNameMaxLength")
 
 package edu.kit.ifv.domain.synthesis.fixedDestinations
-import BIELEFELD
-import ZoneTestAttributesFake
+import edu.kit.ifv.BIELEFELD
+import edu.kit.ifv.ZoneTestAttributesFake
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId

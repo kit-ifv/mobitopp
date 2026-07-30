@@ -3,6 +3,7 @@ import edu.kit.ifv.domain.shared.behavior.ChoiceModelPurposes
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.RawActivity
 import edu.kit.ifv.domain.shared.enums.areatype.RegionType
 import edu.kit.ifv.domain.shared.enums.areatype.ZoneRegionType
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.synthesis.attributes.household.HasNumberOfCars
 import edu.kit.ifv.domain.synthesis.attributes.household.MinimumHouseholdAttributes
@@ -84,6 +85,7 @@ class ActiToppNGGenerator<in S, in T>(
         ReusablePlanGeneration(it)
     },
     val maxCommute: Distance = 150.kilometers,
+    private val locationResolver: (LocationId) -> StandardLocation,
     private val actiToppAdapter: ActiToppAdapter,
     private val personIsAllowedToWork: (SurveyPerson<T>) -> Boolean = { true },
 ) : GenerateHouseholdActivitySchedule<S, T>
@@ -96,9 +98,14 @@ class ActiToppNGGenerator<in S, in T>(
     /**
      * Legacy constructor to allow the construction via a converter lambda expression rather than passing an adapter.
      */
-    constructor(purposes: ChoiceModelPurposes, converter: (RegionType) -> ZoneRegionType) : this(
+    constructor(
+        purposes: ChoiceModelPurposes,
+        locationResolver: (LocationId) -> StandardLocation,
+        converter: (RegionType) -> ZoneRegionType,
+    ) : this(
         purposes,
         actiToppAdapter = StandardActiToppAdapter(purposes, converter = converter),
+        locationResolver = locationResolver,
     )
 
     /** Generates a schedule for *all* members of the supplied [household]. */
@@ -117,7 +124,7 @@ class ActiToppNGGenerator<in S, in T>(
         return PreliminaryActivitySchedule(
             finishedActivities.map {
                 RawActivity(
-                    location = StandardLocation.LOCATIONUNKNOWN,
+                    location = StandardLocation.LOCATION_UNKNOWN.id,
                     startTime = it.startTime!!.sinceStart,
                     endTime = it.endTime!!.sinceStart,
 
@@ -137,7 +144,7 @@ class ActiToppNGGenerator<in S, in T>(
         val actHousehold = ActiToppHousehold(
             numMinorsUpTo10 = household.numberOfChilds,
             numMinorsBelow18 = household.numberOfYouths,
-            areaType = actiToppAdapter.encodeRegionType(household.attributes.location.regionType),
+            areaType = actiToppAdapter.encodeRegionType(locationResolver(household.attributes.location).regionType),
             numberOfCars = household.attributes.amountOfCars,
         )
         household.members.forEach {

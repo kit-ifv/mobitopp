@@ -1,5 +1,5 @@
 package edu.kit.ifv.application.syntheticsim
-import BIELEFELD
+import edu.kit.ifv.BIELEFELD
 import edu.kit.ifv.core.statemachine.State
 import edu.kit.ifv.core.statemachine.builder.StateData
 import edu.kit.ifv.core.statemachine.usage.RecordingStateMachineFactory
@@ -42,16 +42,16 @@ import edu.kit.ifv.domain.simulation.events.StartPerson
 import edu.kit.ifv.domain.simulation.events.StartingTrip
 import edu.kit.ifv.domain.simulation.events.personStateMachine
 import edu.kit.ifv.domain.synthesis.ControllableAttractiveness
+import edu.kit.ifv.generateHousehold
+import edu.kit.ifv.generatePersons
+import edu.kit.ifv.generateZones
+import edu.kit.ifv.point
+import edu.kit.ifv.spawnCar
+import edu.kit.ifv.spawnDrivers
 import edu.kit.ifv.utils.units.AbsoluteTime
 import edu.kit.ifv.utils.units.sinceStart
-import generateHousehold
-import generatePersons
-import generateZones
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
-import point
-import spawnCar
-import spawnDrivers
 import kotlin.reflect.KClass
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -117,9 +117,10 @@ abstract class Scenario(val zones: List<MaximalZone>, val impedance: Controllabl
     abstract val persons: List<Person>
 
     // When testing choice models with overridden utility calculation they still require activities for the signature.
+    val locationBielefeld = zones[0].point(BIELEFELD)
     val fakeActivity =
         Activity.fromDuration(
-            zones[0].point(BIELEFELD),
+            locationBielefeld.id,
             (-1).hours.sinceStart,
             (1).seconds,
             type = ActivityType.UNKNOWN,
@@ -288,8 +289,8 @@ class Synthetic {
             assertTrue(secondAgent.hasAccessToCar())
             assertNotNull(firstAgent.schedule.present)
             assertNotNull(secondAgent.schedule.present)
-
-            firstPerson.nextStep(1, zones[2].point(BIELEFELD), LegacyMode.CAR) {
+            val locationBielefeld = zones[2].point(BIELEFELD)
+            firstPerson.nextStep(1, locationBielefeld.id, LegacyMode.CAR) {
                 assertIs<EndActivityMessage>(it.content)
 
                 val visitedStates = popStatesOf(firstAgent)
@@ -308,7 +309,7 @@ class Synthetic {
                 val states = popStatesOf(firstAgent)
                 assert(PerformingActivity in states) { "PerformingActivity is expected in $states" }
 
-                assertEquals(firstAgent.locationBySchedule(), zones[2].point(BIELEFELD))
+                assertEquals(firstAgent.locationBySchedule(), locationBielefeld.id)
                 assertEquals(carAgent.driver, null)
                 assertEquals(carAgent.location, firstAgent.locationBySchedule())
                 assertTrue(firstAgent.hasAccessToCar())

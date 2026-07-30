@@ -9,7 +9,6 @@ import edu.kit.ifv.core.modelsteps.steps.repositoryDependentStep
 import edu.kit.ifv.domain.shared.behavior.ChoiceModelModes
 import edu.kit.ifv.domain.shared.datastructure.schedule.replanning.ReplanningStrategy
 import edu.kit.ifv.domain.shared.enums.Mode
-import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.simulation.behavior.AvailabilityModelWithSharing
@@ -24,6 +23,7 @@ import edu.kit.ifv.domain.simulation.events.StandardDestinationImplementation
 import edu.kit.ifv.domain.simulation.events.StandardModeImplementation
 import edu.kit.ifv.mobitopp.discretechoice.models.FixedChoiceModel
 import edu.kit.ifv.mobitopp.discretechoice.models.UtilityBasedChoiceModel
+import org.locationtech.jts.geom.Point
 
 // TODO split into model steps to define mode avail, mode choice, destination choice individually
 /**
@@ -52,7 +52,7 @@ import edu.kit.ifv.mobitopp.discretechoice.models.UtilityBasedChoiceModel
  */
 @Suppress("LongParameterList")
 fun <C> C.loadBehaviorModels(
-    destinationChoiceModel: UtilityBasedChoiceModel<StandardLocation, DestinationChoiceCharacteristics>,
+    destinationChoiceModel: UtilityBasedChoiceModel<Point, DestinationChoiceCharacteristics>,
     modeChoiceModel: FixedChoiceModel<Mode, ModeChoiceCharacteristics>,
     modes: ChoiceModelModes, // TODO remove ChoiceModelModes and replace by Context/Config requirements
     spawnDestinationChoiceCharacteristics: NewDestinationCharacteristics = StandardDestinationImplementation,
@@ -93,7 +93,6 @@ fun <C> C.loadBehaviorModels(
         val modeChoice = modeChoiceModel // .addFilter(availability.asResourceAvailabilityFilter())
 
         val destinationChoice = destinationChoiceModel.fixed(
-
             zoneRepository.elements.filter { it.isDestination }.map {
                 it.centroidLocation
             }.toSet(),

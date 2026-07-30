@@ -1,12 +1,12 @@
 package edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 
 /**
  * A read only view of the commute demand for an unknown input community number. This class provides all methods that
  * do not alter the state of the underlying demand.
  */
 open class CommunityDemand(
-    protected val converter: (StandardLocation) -> CommunityNumber,
+    protected val converter: (LocationId) -> CommunityNumber,
     protected val demands: MutableMap<CommunityNumber, Double> = mutableMapOf(),
     val communityID: CommunityNumber,
 ) {
@@ -27,7 +27,7 @@ open class CommunityDemand(
      */
     fun isSaturated(j: CommunityNumber): Boolean = get(j) <= 0.0
 
-    fun isSaturated(location: StandardLocation): Boolean = isSaturated(converter(location))
+    fun isSaturated(location: LocationId): Boolean = isSaturated(converter(location))
     fun isSaturated(j: Number): Boolean = isSaturated(j.toCommunity())
 
     override fun toString(): String = demands.toString()

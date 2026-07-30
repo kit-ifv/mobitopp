@@ -5,8 +5,8 @@ import edu.kit.ifv.domain.shared.enums.ActivityType
 import edu.kit.ifv.domain.shared.enums.LegacyMode
 import edu.kit.ifv.domain.shared.enums.Mode
 import edu.kit.ifv.domain.shared.enums.person.Employment
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneId
 import edu.kit.ifv.domain.simulation.data.person.isAdult
 import edu.kit.ifv.mobitopp.actitoppNG.utils.D
 import edu.kit.ifv.mobitopp.discretechoice.structure.RuleBasedStructure
@@ -147,7 +147,7 @@ val DestinationAlternative.attractivity: Double
             purpose,
         ).value
 val DestinationAlternative.distance: Distance get() = impedance.distance(origin, choice, LegacyMode.CAR)
-val DestinationAlternative.isIntrazonal: Double get() = (origin.zoneId == choice.zoneId).D
+val DestinationAlternative.isIntrazonal: Double get() = (origin == choice).D
 
 val DestinationAlternative.travelTimePed: Duration
     get() = impedance.duration(
@@ -176,8 +176,8 @@ val DestinationAlternative.travelCostCar: Currency get() = impedance.cost(origin
 
 // Next fixed destination properties
 val DestinationChoiceCharacteristics.nextFixedActivity
-    get() = person.schedule.activities().find { it.location != StandardLocation.LOCATIONUNKNOWN }
-val DestinationChoiceCharacteristics.nextFixedDestination: HasZoneId
+    get() = person.schedule.activities().find { it.location != StandardLocation.LOCATION_UNKNOWN.id }
+val DestinationChoiceCharacteristics.nextFixedDestination: LocationId
     get() = nextFixedActivity?.location ?: person.household.location
 val DestinationChoiceCharacteristics.nextFixedActivityEnd get() = nextFixedActivity?.endTime ?: time.plus(7.hours)
 
@@ -260,7 +260,7 @@ inline operator fun Boolean.plus(number: Number) = this.D + number.toDouble()
 @Deprecated("Dont use")
 @Suppress("MagicNumber")
 val legacyDestinationChoiceBuilder =
-    RuleBasedStructure<StandardLocation, DestinationChoiceCharacteristics, DestinationChoiceParameters> {
+    RuleBasedStructure<LocationId, DestinationChoiceCharacteristics, DestinationChoiceParameters> {
         ruleForAll { destination, tripchoice ->
             val it = tripchoice.with(destination)
 

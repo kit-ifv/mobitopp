@@ -35,7 +35,7 @@ class SynthesisHouseholdTest {
             attributes = TestAttributes(
                 income = 1.euros,
                 type = HouseholdType.UNDEFINED,
-                location = StandardLocation.LOCATIONUNKNOWN,
+                location = StandardLocation.LOCATION_UNKNOWN,
             ),
 
         )

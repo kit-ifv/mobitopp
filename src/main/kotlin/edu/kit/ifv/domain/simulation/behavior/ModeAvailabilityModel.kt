@@ -5,7 +5,7 @@ import edu.kit.ifv.domain.shared.behavior.AttractivenessModel
 import edu.kit.ifv.domain.shared.behavior.ChoiceModelModes
 import edu.kit.ifv.domain.shared.enums.Mode
 import edu.kit.ifv.domain.shared.location.Impedance
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.simulation.agent.DrtOffer
 import edu.kit.ifv.domain.simulation.agent.DrtProviderAgent
 import edu.kit.ifv.domain.simulation.agent.DrtRequest
@@ -25,7 +25,7 @@ import kotlin.random.Random
 interface DestinationChoiceCharacteristics {
     val person: PersonAgent
     val time: AbsoluteTime
-    val origin: StandardLocation
+    val origin: LocationId
     val impedance: Impedance
     val attractivityModel: AttractivenessModel
     val modeAvailabilityFilter: ChoiceFilter<Mode, DestinationAlternative>
@@ -35,7 +35,7 @@ interface DestinationChoiceCharacteristics {
         operator fun invoke(
             person: PersonAgent,
             time: AbsoluteTime,
-            origin: StandardLocation,
+            origin: LocationId,
             impedance: Impedance,
             attractivityModel: AttractivenessModel,
             modeAvailabilityFilter: ChoiceFilter<Mode, DestinationAlternative>,
@@ -50,12 +50,12 @@ interface DestinationChoiceCharacteristics {
     }
 }
 
-fun DestinationChoiceCharacteristics.with(choice: StandardLocation) = DestinationAlternative(this, choice)
+fun DestinationChoiceCharacteristics.with(choice: LocationId) = DestinationAlternative(this, choice)
 
 data class DestinationChoiceCharacteristicsImpl(
     override val person: PersonAgent,
     override val time: AbsoluteTime,
-    override val origin: StandardLocation,
+    override val origin: LocationId,
     override val impedance: Impedance,
     override val attractivityModel: AttractivenessModel,
     override val modeAvailabilityFilter: ChoiceFilter<Mode, DestinationAlternative>,
@@ -65,7 +65,7 @@ data class DestinationChoiceCharacteristicsImpl(
         get() = person.random
 }
 
-data class DestinationAlternative(val original: DestinationChoiceCharacteristics, val choice: StandardLocation) :
+data class DestinationAlternative(val original: DestinationChoiceCharacteristics, val choice: LocationId) :
     DestinationChoiceCharacteristics by original
 
 /**
@@ -77,8 +77,8 @@ data class DestinationAlternative(val original: DestinationChoiceCharacteristics
 interface ModeChoiceCharacteristics {
     val person: PersonAgent
     val time: AbsoluteTime
-    val origin: StandardLocation
-    val destination: StandardLocation
+    val origin: LocationId
+    val destination: LocationId
     val impedance: Impedance
     val currentChoices: Collection<Mode> // cache of filtered modes before mode choice
     val custom: Any?
@@ -88,8 +88,8 @@ interface ModeChoiceCharacteristics {
         operator fun invoke(
             person: PersonAgent,
             time: AbsoluteTime,
-            origin: StandardLocation,
-            destination: StandardLocation,
+            origin: LocationId,
+            destination: LocationId,
             impedance: Impedance,
             currentChoices: Collection<Mode>,
             custom: Any?,
@@ -111,8 +111,8 @@ interface ModeChoiceCharacteristics {
 data class ModeChoiceCharacteristicsImpl(
     override val person: PersonAgent,
     override val time: AbsoluteTime,
-    override val origin: StandardLocation,
-    override val destination: StandardLocation,
+    override val origin: LocationId,
+    override val destination: LocationId,
     override val impedance: Impedance,
     override val currentChoices: Collection<Mode>,
     override val custom: Any? = null,
@@ -131,8 +131,8 @@ data class ModeChoiceCharacteristicsImpl(
 data class ModeChoiceAlternative( // TODO check if this can be deleted?
     val person: PersonAgent,
     val time: AbsoluteTime,
-    val origin: StandardLocation,
-    val destination: StandardLocation,
+    val origin: LocationId,
+    val destination: LocationId,
     val choice: Mode,
     val impedance: Impedance,
 )
@@ -152,7 +152,7 @@ fun Collection<ProviderAvailability>.flatten() = mapNotNull {
     modes to resources
 }
 
-context(agent: PersonAgent, time: AbsoluteTime, destination: StandardLocation)
+context(agent: PersonAgent, time: AbsoluteTime, destination: LocationId)
 fun ModeAvailabilityModel.currentlyAffectedProviders(modes: Collection<Mode>): List<Any> =
     modes.mapNotNull { providerAvailability(it).providers }.flatten()
 
@@ -213,7 +213,7 @@ interface ModeAvailabilityModel {
      * @receiver situation = a [DestinationAlternative] characterizing the choice situation and potential destination
      * @return availability and possibly affected resource providers
      */
-    context(agent: PersonAgent, time: AbsoluteTime, destination: StandardLocation)
+    context(agent: PersonAgent, time: AbsoluteTime, destination: LocationId)
     fun providerAvailability(mode: Mode): ProviderAvailability
 
     /**
@@ -229,17 +229,14 @@ interface ModeAvailabilityModel {
 } // TODO implementation using composite of rules, caching of reduced choice sets in person data and choice situation
 
 fun interface BikeSharingConnectionSelector {
-    fun findConnection(
-        person: PersonAgent,
-        destination: StandardLocation,
-    ): Pair<SharingStationAgent, SharingStationAgent>?
+    fun findConnection(person: PersonAgent, destination: LocationId): Pair<SharingStationAgent, SharingStationAgent>?
 }
 
 interface DrtAvailabilitySelector {
-    context(agent: PersonAgent, time: AbsoluteTime, destination: StandardLocation)
+    context(agent: PersonAgent, time: AbsoluteTime, destination: LocationId)
     fun getDrtProvidersCurrentlyOperating(): List<DrtProviderAgent>
 
-    context(agent: PersonAgent, time: AbsoluteTime, destination: StandardLocation)
+    context(agent: PersonAgent, time: AbsoluteTime, destination: LocationId)
     fun findDrtOffers(): List<DrtOffer>
 }
 
@@ -264,7 +261,7 @@ class AvailabilityModelWithSharing(
         else -> mode in modes.options
     }
 
-    context(person: PersonAgent, time: AbsoluteTime, destination: StandardLocation)
+    context(person: PersonAgent, time: AbsoluteTime, destination: LocationId)
     override fun providerAvailability(mode: Mode): ProviderAvailability = takeIf {
         staticAvailability(mode) // TODO use cached static availability of agent
     }?.let {
@@ -322,7 +319,7 @@ class AvailabilityModelWithSharing(
         modes.car.available(setOf(person.household))
     } ?: modes.car.notAvailable
 
-    context(person: PersonAgent, destination: StandardLocation)
+    context(person: PersonAgent, destination: LocationId)
     private fun isBikeSharingCurrentlyAvailable(): ProviderAvailability = takeIf {
         isHome(person) || prevModeIsFlexible(person)
     }?.let {
@@ -344,14 +341,14 @@ class AvailabilityModelWithSharing(
         modes.bikeSharing.available(it)
     } ?: modes.bikeSharing.notAvailable
 
-    context(person: PersonAgent, time: AbsoluteTime, destination: StandardLocation)
+    context(person: PersonAgent, time: AbsoluteTime, destination: LocationId)
     private fun isPoolingCurrentlyAvailable(): ProviderAvailability = getDrtProvidersCurrentlyOperating().takeIf {
         it.isNotEmpty()
     }?.let {
         modes.ridePooling.available(it)
     } ?: modes.ridePooling.notAvailable
 
-    context(person: PersonAgent, time: AbsoluteTime, destination: StandardLocation)
+    context(person: PersonAgent, time: AbsoluteTime, destination: LocationId)
     override fun getDrtProvidersCurrentlyOperating(): List<DrtProviderAgent> = takeIf {
         isHome(person) || prevModeIsFlexible(person)
     }?.let {
@@ -388,7 +385,7 @@ class AvailabilityModelWithSharing(
 
     override fun findConnection(
         person: PersonAgent,
-        destination: StandardLocation,
+        destination: LocationId,
     ): Pair<SharingStationAgent, SharingStationAgent>? = context(
         person,
         destination,
@@ -396,7 +393,7 @@ class AvailabilityModelWithSharing(
         findStartEndStation()
     }
 
-    context(person: PersonAgent, destination: StandardLocation)
+    context(person: PersonAgent, destination: LocationId)
     private fun findStartEndStation(): Pair<SharingStationAgent, SharingStationAgent>? {
         val origin = person.location
 
@@ -439,7 +436,7 @@ class AvailabilityModelWithSharing(
         }
     }
 
-    context(agent: PersonAgent, time: AbsoluteTime, destination: StandardLocation)
+    context(agent: PersonAgent, time: AbsoluteTime, destination: LocationId)
     override fun findDrtOffers(): List<DrtOffer> {
         val memberProviders = agent.drtMemberships.filter {
             it.id in (drtProvidersByMode[modes.ridePooling] ?: emptySet())

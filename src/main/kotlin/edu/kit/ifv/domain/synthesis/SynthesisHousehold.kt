@@ -26,7 +26,7 @@ class SynthesisHousehold<S : MinimumHouseholdAttributes, T : MinimumPersonAttrib
     fun hasCars() = cars.isNotEmpty()
 
     @TestOnly
-    fun locationIsAssigned() = attributes.location != StandardLocation.Companion.LOCATIONUNKNOWN
+    fun locationIsAssigned() = attributes.location != StandardLocation.Companion.LOCATION_UNKNOWN.id
     fun addMember(member: SurveyPerson<T>, copyLambda: (T) -> T) {
         members.add(
             SynthesisPerson(

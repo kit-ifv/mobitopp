@@ -1,12 +1,12 @@
 package edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 
 /**
  * The Mutable Community Demand allows the alteration of demand, and provides the decreaseDemand method as a convenience
  * method to decrease the demand once an agent has been assigned.
  */
 class MutableCommunityDemand(
-    converter: (StandardLocation) -> CommunityNumber,
+    converter: (LocationId) -> CommunityNumber,
     demands: MutableMap<CommunityNumber, Double> = mutableMapOf(),
     communityID: CommunityNumber,
 ) : CommunityDemand(converter, demands, communityID) {
@@ -27,5 +27,5 @@ class MutableCommunityDemand(
         demands[j] = (demands[j] ?: 1.0) - 1.0
     }
 
-    fun decreaseDemandFor(location: StandardLocation) = decreaseDemandFor(converter(location))
+    fun decreaseDemandFor(location: LocationId) = decreaseDemandFor(converter(location))
 }

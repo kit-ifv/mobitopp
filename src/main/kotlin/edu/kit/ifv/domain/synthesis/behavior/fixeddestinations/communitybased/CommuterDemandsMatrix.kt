@@ -1,5 +1,8 @@
 package edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased
+import edu.kit.ifv.core.modelsteps.resources.Repository
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.toStandardLocation
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.utils.csv.DefaultCsvParser
 import java.nio.file.Path
@@ -11,11 +14,11 @@ import java.nio.file.Path
  */
 class CommuterDemandsMatrix(
     private val demands: MutableMap<CommunityNumber, MutableCommunityDemand> = mutableMapOf(),
-    private val converter: (StandardLocation) -> CommunityNumber,
+    private val converter: (LocationId) -> CommunityNumber,
 ) {
 
     val total get() = demands.values.sumOf { it.total }
-    fun convert(location: StandardLocation): CommunityNumber = converter(location)
+    fun convert(location: LocationId): CommunityNumber = converter(location)
 
     /**
      * Returns a mutable copy of the demands originating from the target community number. Note that the Mutable Demand
@@ -57,10 +60,11 @@ class CommuterDemandsMatrix(
          * The converter is converting the zoneId of the location based on the file mapping and thus requires the presence
          * of the zone field within the location.
          */
+        context(locationRepo: Repository<StandardLocation, LocationId>)
         fun parse(mappingFile: Path, commuterFile: Path): CommuterDemandsMatrix {
             val match = readZoneToCommunity(mappingFile)
             return readCommuters(commuterFile) {
-                val zoneID = it.zoneId
+                val zoneID = it.toStandardLocation().zoneId
 
                 match[zoneID] ?: CommunityNumber.INVALID.also {
                     "Zone id $zoneID cannot be converted to a community number." +
@@ -81,7 +85,7 @@ class CommuterDemandsMatrix(
             return parser.parse(file).toMap()
         }
 
-        private fun readCommuters(file: Path, converter: (StandardLocation) -> CommunityNumber): CommuterDemandsMatrix {
+        private fun readCommuters(file: Path, converter: (LocationId) -> CommunityNumber): CommuterDemandsMatrix {
             val communityDemand = CommuterDemandsMatrix(converter = converter)
             val parser = DefaultCsvParser { row ->
                 CommuterInfo(

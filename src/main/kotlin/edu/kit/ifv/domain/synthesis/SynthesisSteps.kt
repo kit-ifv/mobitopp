@@ -1,6 +1,7 @@
 package edu.kit.ifv.domain.synthesis
 
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Activity
+import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.synthesis.attributes.household.HasMutableEconomicStatus
 import edu.kit.ifv.domain.synthesis.attributes.household.HasMutableNumberOfCars
 import edu.kit.ifv.domain.synthesis.attributes.household.MinimumHouseholdAttributes
@@ -151,13 +152,20 @@ class SynthesisSteps<AREA, S : MinimumHouseholdAttributes, T : MinimumPersonAttr
      *
      * @param supplier supplies the household-location assignment strategy.
      */
-    fun assignLocations(supplier: () -> AssignHouseholdLocations<AREA, SynthesisHousehold<S, T>>) {
+    fun assignLocations(
+        saveLocations: (List<StandardLocation>) -> Unit,
+        supplier: () -> AssignHouseholdLocations<AREA, SynthesisHousehold<S, T>>,
+    ) {
+        val locations = mutableListOf<StandardLocation>()
         val strategy = supplier()
         householdsByZone.entries.forEach { (zone, households) ->
             households.forEach {
-                it.attributes.location = strategy.generateLocation(zone, it)
+                val location = strategy.generateLocation(zone, it)
+                locations.add(location)
+                it.attributes.location = location.id
             }
         }
+        saveLocations(locations)
     }
 
     /**
@@ -266,6 +274,7 @@ class SynthesisSteps<AREA, S : MinimumHouseholdAttributes, T : MinimumPersonAttr
      */
     fun writeStandardOutputCSV(targets: OutputWriters) {
         targets.run {
+            locationWriter // TODO
             householdWriter?.let { households.writeHouseholds(it) }
             personWriter?.let { people.writePersons(it) }
             carWriter?.let { households.writeCars(it) }

@@ -1,6 +1,6 @@
 package edu.kit.ifv.domain.synthesis.attributes.household
-import edu.kit.ifv.domain.shared.location.Location
+import edu.kit.ifv.domain.shared.location.LocationId
 
 interface HasLocation {
-    val location: Location<*>
+    val location: LocationId
 }

@@ -25,7 +25,7 @@ fun AttractivenessModel.sumAttractiveness(zone: ZoneId, vararg activityTypes: Ac
 
 @Suppress("MagicNumber")
 fun AttractivenessModel.parkingPressure(target: MaximalZone): Double {
-    val attractiveness = sumAttractiveness(target.id, work, privateVisit)
+    val attractiveness = sumAttractiveness(target.zoneId, work, privateVisit)
     if (target.parkingPlaces == 0) {
         return if (abs(attractiveness) < 1e-6) 0.0 else 999.0
     }

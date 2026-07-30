@@ -8,6 +8,7 @@ import edu.kit.ifv.domain.shared.enums.household.HouseholdType
 import edu.kit.ifv.domain.shared.enums.legacyChoiceModelPurposes
 import edu.kit.ifv.domain.shared.enums.person.Employment
 import edu.kit.ifv.domain.shared.enums.person.Sex
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.attributes.StandardLocationAttributes
 import edu.kit.ifv.domain.shared.location.jts.PointCreator
@@ -28,6 +29,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class BetterLocation constructor(
+    override val locationId: LocationId,
     override val position: Point,
     zoneId: ZoneId,
 
@@ -44,21 +46,23 @@ class BetterLocation constructor(
         override val roadAccess: RoadAccess = RoadAccess.INVALID
     }
 
-    constructor(position: Point, zone: Zone<HasRegionType>, roadAccess: RoadAccess) : this(
+    constructor(id: LocationId, position: Point, zone: Zone<HasRegionType>, roadAccess: RoadAccess) : this(
+        id,
         position,
         zone.id,
         zone.attributes.regionType,
     )
 
     companion object {
-        fun fromPoint(point: Point) = BetterLocation(
+        fun fromPoint(id: LocationId, point: Point) = BetterLocation(
+            locationId = id,
             position = point,
             zoneId = ZoneId(-1),
             regionType = RegioStaR17.MEDIUM_CITY_METRO,
             sizeClassification = SizebasedRegiostarClassification.CITY,
         )
 
-        fun wgs(x: Double, y: Double): BetterLocation = fromPoint(PointCreator.createWGS(x, y))
+        fun wgs(id: LocationId, x: Double, y: Double): BetterLocation = fromPoint(id, PointCreator.createWGS(x, y))
     }
 }
 
@@ -75,7 +79,7 @@ class ActiToppNGGeneratorTest {
             amountOfCars = 9001,
         ),
     ).apply {
-        attributes.location = BetterLocation.wgs(10.0, 50.0)
+        attributes.location = BetterLocation.wgs(LocationId.next(), 10.0, 50.0)
     }
 
     private val generator =

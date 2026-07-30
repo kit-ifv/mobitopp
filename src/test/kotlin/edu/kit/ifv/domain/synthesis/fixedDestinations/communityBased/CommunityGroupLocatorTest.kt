@@ -1,8 +1,8 @@
 @file:Suppress("FunctionNameMaxLength")
 
 package edu.kit.ifv.domain.synthesis.fixedDestinations.communityBased
-import TestZone
 import assertNotContains
+import edu.kit.ifv.TestZone
 import edu.kit.ifv.domain.shared.enums.person.Sex
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.synthesis.attributes.person.MinimumPersonAttributes

@@ -1,6 +1,6 @@
 package edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased
 import edu.kit.ifv.domain.shared.location.DistanceMetric
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.synthesis.attributes.person.HasCommuteDistance
 import edu.kit.ifv.domain.synthesis.attributes.person.MinimumPersonAttributes
 import edu.kit.ifv.domain.synthesis.behavior.SurveyPerson
@@ -13,7 +13,7 @@ import edu.kit.ifv.units.abs
 class MetricCommuterDistance<T>(private val metric: DistanceMetric) :
     CommuterDistance<T>() where T : HasCommuteDistance, T : MinimumPersonAttributes {
 
-    override fun differenceToCommuteDistance(agent: SurveyPerson<T>, location: StandardLocation): Distance = abs(
+    override fun differenceToCommuteDistance(agent: SurveyPerson<T>, location: LocationId): Distance = abs(
         metric.evaluate(
             agent.homeLocation,
             location,
