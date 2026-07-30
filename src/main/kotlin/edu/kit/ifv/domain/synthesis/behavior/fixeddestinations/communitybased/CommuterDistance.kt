@@ -1,4 +1,5 @@
 package edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased
+import edu.kit.ifv.domain.shared.location.DistanceMetric
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.synthesis.attributes.person.HasCommuteDistance
 import edu.kit.ifv.domain.synthesis.attributes.person.MinimumPersonAttributes
@@ -11,7 +12,7 @@ import edu.kit.ifv.units.abs
  * to find the location which most closely matches the specified commute distance, while still having unsaturated demand.
  * If all demands are saturated, the best location without regard to saturation is used as a fallback.
  */
-open class CommuterDistance<T> : AssignAgentsInCommunity<T> where T : HasCommuteDistance, T : MinimumPersonAttributes {
+open class CommuterDistance<T>(private val distanceMetric: DistanceMetric) : AssignAgentsInCommunity<T> where T : HasCommuteDistance, T : MinimumPersonAttributes {
 
     override fun assign(communityDemandPlaner: CommunityDemandPlaner<T>): List<LocationId> =
         communityDemandPlaner.plan { agent, demand, locations ->
@@ -27,7 +28,7 @@ open class CommuterDistance<T> : AssignAgentsInCommunity<T> where T : HasCommute
         }
 
     open fun differenceToCommuteDistance(agent: SurveyPerson<T>, location: LocationId): Distance = abs(
-        agent.homeLocation.distance(location) -
-            agent.attributes.distanceWork,
+        distanceMetric.evaluate(agent.homeLocation, location)
+                - agent.attributes.distanceWork,
     )
 }

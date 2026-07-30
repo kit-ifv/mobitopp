@@ -23,7 +23,7 @@ import kotlin.random.Random
  * for the discrete choice model can be found in [LocationAlternative]
  */
 class BandwidthLocator<T>(
-    private val distanceMetric: DistanceMetric, // TODO: DistanceMetric anstatt distance für Luftlinie
+    private val distanceMetric: DistanceMetric,
     private val locationResolver: (LocationId) -> StandardLocation,
     private val potentialLocations: List<StandardLocation>,
     val attractivenessModel: AttractivenessModel,

@@ -91,8 +91,9 @@ class BandwidthLocatorTest : SynthesisTest() {
         val model = standardBandwidthChoiceModel.build(parameters).copy(
             selectionFunction = SelectionFunction { o, _ -> o.maxBy { it.value }.key },
         )
+        val distanceMetric: DistanceMetric = DistanceMetric {} // TODO
         val locator = BandwidthLocator<Attrs>(
-            distanceMetric = DistanceMetric { /* TODO */ },
+            distanceMetric = distanceMetric,
             locationResolver = { id ->
                 locations.find { id == it.id }!!
             },

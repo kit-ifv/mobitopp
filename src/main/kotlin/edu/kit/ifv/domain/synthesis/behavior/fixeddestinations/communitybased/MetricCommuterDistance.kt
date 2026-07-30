@@ -11,7 +11,7 @@ import edu.kit.ifv.units.abs
  * If a metric is present, the commuter distance can also be extracted using said metric.
  */
 class MetricCommuterDistance<T>(private val metric: DistanceMetric) :
-    CommuterDistance<T>() where T : HasCommuteDistance, T : MinimumPersonAttributes {
+    CommuterDistance<T>(metric) where T : HasCommuteDistance, T : MinimumPersonAttributes {
 
     override fun differenceToCommuteDistance(agent: SurveyPerson<T>, location: LocationId): Distance = abs(
         metric.evaluate(

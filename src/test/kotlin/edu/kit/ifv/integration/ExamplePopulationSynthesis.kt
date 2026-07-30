@@ -11,6 +11,7 @@ import edu.kit.ifv.domain.shared.location.DistanceMetric
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.StandardLocationImpl
+import edu.kit.ifv.domain.shared.location.zone.DistanceZoneMetric
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasGeometricEmbedding
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
@@ -45,7 +46,6 @@ import edu.kit.ifv.domain.synthesis.behavior.transitpass.YesTransitPass
 import edu.kit.ifv.domain.synthesis.behavior.transitpass.transitPassChoiceModel
 import edu.kit.ifv.domain.synthesis.results.OpportunityOutput
 import edu.kit.ifv.domain.synthesis.results.legacy.writeLegacyOutput
-import edu.kit.ifv.units.kilometers
 import edu.kit.ifv.units.meters
 import org.locationtech.jts.geom.Geometry
 import kotlin.io.path.Path
@@ -162,6 +162,7 @@ fun examplePopulationSynthesis() {
             }
 
             assignFixedDestinations {
+                val distanceMetric: DistanceMetric = DistanceZoneMetric {  } // TODO
                 primarySchool {
                     activityType = LegacyActivityType.EDUCATION_PRIMARY
                     assignmentStrategy = UseClosestLocation(
@@ -173,7 +174,7 @@ fun examplePopulationSynthesis() {
                     activityType = LegacyActivityType.EDUCATION_SECONDARY
                     assignmentStrategy =
                         BandwidthLocator(
-                            DistanceMetric { _, _ -> 1.kilometers },
+                            distanceMetric,
                             locationRepository::require,
                             primarySchools,
                             attractivenessModel,
@@ -183,11 +184,11 @@ fun examplePopulationSynthesis() {
                 work {
                     activityType = LegacyActivityType.WORK
                     assignmentStrategy = CommunityBasedGroupLocator(
-                        demands = CommuterDemandsMatrix.Companion.parse(
+                        demands = CommuterDemandsMatrix.parse(
                             Path("src/test/resources/synthesis/zone-to-community.csv"),
                             Path("src/test/resources/synthesis/commuters-rastatt.csv"),
                         ),
-                        strategy = CommuterDistance(),
+                        strategy = CommuterDistance(distanceMetric = distanceMetric),
                         potentialLocations = works.map { it.id },
                     )
                 }
