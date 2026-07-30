@@ -1,4 +1,7 @@
 package edu.kit.ifv.application.syntheticsim
+import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.simulation.behavior.destinationchoice.DestinationAlternative
+import edu.kit.ifv.domain.simulation.behavior.destinationchoice.DestinationChoiceCharacteristics
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.simulation.behavior.DestinationAlternative
 import edu.kit.ifv.domain.simulation.behavior.DestinationChoiceCharacteristics
@@ -27,10 +30,6 @@ class OverridableDestinationChoiceModel(
         throw UnsupportedOperationException(
             "Not yet implemented",
         )
-
-    override fun addFilter(
-        filter: ChoiceFilter<LocationId, DestinationChoiceCharacteristics>,
-    ): FilteredChoiceModel<LocationId, DestinationChoiceCharacteristics> = original.addFilter(filter)
 
     context(_: DestinationChoiceCharacteristics, random: Random)
     override fun selectInjected(

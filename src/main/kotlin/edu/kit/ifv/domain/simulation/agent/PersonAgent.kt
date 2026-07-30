@@ -8,9 +8,11 @@ import edu.kit.ifv.domain.shared.datastructure.schedule.Schedule
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Action
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.MovingAction
 import edu.kit.ifv.domain.shared.enums.Mode
+import edu.kit.ifv.domain.shared.location.Location
+import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.simulation.behavior.availability.ModeResource
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.simulation.data.person.IPerson
-import edu.kit.ifv.domain.simulation.events.PersonBehavior
 import edu.kit.ifv.utils.random.StochasticActor
 import edu.kit.ifv.utils.units.AbsoluteTime
 import kotlin.random.Random
@@ -38,9 +40,9 @@ abstract class PersonAgent(
 
     abstract val schedule: Schedule // = Schedule(TrackableModel(BlockModel()))
 
-    abstract val behavior: PersonBehavior
-
     var inTransit: Boolean = false
+    var location: StandardLocation = household.location
+    var modeResource: ModeResource? = null
     var location: LocationId = household.location
 }
 
@@ -48,8 +50,8 @@ fun PersonAgent.lastTransportMode(action: Action? = null): Mode? = schedule.past
     action?.let { act -> it < act } ?: true
 }?.transportType
 
-fun PersonAgent.lastTransportModeDeprecated(): Mode? = schedule.past.filterIsInstance<MovingAction>().map {
-    it.transportType
+fun PersonAgent.lastTransportModeDeprecated(): Mode? = schedule.past.filter { it is MovingAction }.map {
+    (it as MovingAction).transportType
 }.lastOrNull()
 
 fun Schedule.location(): LocationId? = present?.startLocation ?: past.lastOrNull()?.endLocation
@@ -69,3 +71,5 @@ fun PersonAgent.getBestCar(): PrivateCarAgent = requireNotNull(this.getBestCarOr
         "Household at ${household.location} contains vehicles: " +
         "  ${household.cars.map { "${it.id} ${it.state} ${it.keyHolder?.id} ${it.location}" }}\n\n"
 }
+
+fun PersonAgent.isHome() = location == household.location
