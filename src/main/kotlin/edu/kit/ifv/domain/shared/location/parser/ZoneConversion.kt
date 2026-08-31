@@ -1,11 +1,10 @@
 package edu.kit.ifv.domain.shared.location.parser
 import edu.kit.ifv.domain.shared.enums.ZoneClassification
 import edu.kit.ifv.domain.shared.enums.areatype.RegionType
-import edu.kit.ifv.domain.shared.location.ZonedRoadAccessLocationRecord
+import edu.kit.ifv.domain.shared.location.LocationId
+import edu.kit.ifv.domain.shared.location.jts.PointCreator
 import edu.kit.ifv.domain.shared.location.parser.LocationUtils.decodeNakedLocation
-import edu.kit.ifv.domain.shared.location.parser.LocationUtils.encodeLocation
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
-import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.MaximumZoneAttributesImpl
 import edu.kit.ifv.units.meters
 import edu.kit.ifv.utils.binary.BinaryReader
@@ -27,7 +26,7 @@ class BinaryZoneReader(val seed: Long, private val regionCode: Decodable<RegionT
         val size = byteBuffer.int
         val stringLength = byteBuffer.int
 
-        var elements = ArrayList<MaximalZone>(size)
+        val elements = ArrayList<MaximalZone>(size)
         repeat(size) {
             elements.add(byteBuffer.decode(stringLength))
         }
@@ -36,8 +35,8 @@ class BinaryZoneReader(val seed: Long, private val regionCode: Decodable<RegionT
     }
 
     override fun ByteBuffer.decode(stringLength: Int): MaximalZone {
-        val zoneId = ZoneId(long)
-        val position = decodeNakedLocation().position
+        val locationId = LocationId(long)
+        val centroid = PointCreator.createWGS(double, double)
         val visumId = long // advance the reader, the visumId field is no longer needed in the construction of a zone
         val name = readString(stringLength) // advance and drop the name field
         val regionType = regionCode.decode(int)
@@ -56,25 +55,19 @@ class BinaryZoneReader(val seed: Long, private val regionCode: Decodable<RegionT
             relief = reliefInMeters.meters,
             regionType = regionType,
             parkingPlaces = parkingPlaces,
-            centroid = position,
+            centroid = centroid,
         )
 
         return MaximalZone(
-            zoneId = zoneId,
+            id = locationId,
             attributes = attributes,
         )
-//        return MaximalZone(
-//            zoneId,
-//            position,
-//            ZoneAttributes(regionType),
-//        )
     }
 }
 
 // TODO string really hampers the construction as the maxlength is unknown
 data class ZoneBinaryRecord(
     val id: Long,
-    val centroid: ZonedRoadAccessLocationRecord,
     val visumId: Long,
     val name: String,
     val regionTypeCode: Int,
@@ -87,7 +80,6 @@ data class ZoneBinaryRecord(
     override fun writeTo(outStream: DataOutputStream) {
         outStream.run {
             writeLong(id)
-            encodeLocation(centroid)
             writeLong(visumId)
             writeChars(name)
             writeInt(parkingPlaces)
@@ -112,7 +104,8 @@ class BinaryZoneWriter : BinaryWriter<MaximalZone> {
     fun DataOutputStream.encodeZone(zone: MaximalZone, maxNameLength: Int) {
         zone.run {
             writeLong(id.value)
-            encodeLocation(this.centroidLocation.toRecord())
+            writeDouble(attributes.centroid.x)
+            writeDouble(attributes.centroid.y)
             writeLong(attributes.visumId)
             // Note that the matrix column field is not written, it is simply an index, and can thus be parsed in the
             // reader

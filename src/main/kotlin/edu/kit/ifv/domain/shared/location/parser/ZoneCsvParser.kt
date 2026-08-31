@@ -2,6 +2,7 @@ package edu.kit.ifv.domain.shared.location.parser
 import edu.kit.ifv.domain.shared.enums.ZoneClassification
 import edu.kit.ifv.domain.shared.enums.areatype.RegioStaR17
 import edu.kit.ifv.domain.shared.enums.areatype.RegionType
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.PointAndRoadPositionParser
 import edu.kit.ifv.domain.shared.location.PointParser
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
@@ -56,7 +57,7 @@ fun createZoneCsvParser(csvConfig: ZoneCsvConfig): DefaultCsvParser<MaximalZone>
         )
 
         MaximalZone(
-            zoneId = ZoneId(row.long(columns.idColumn)),
+            id = LocationId(row.long(columns.idColumn)),
             attributes = attributes,
 
         )

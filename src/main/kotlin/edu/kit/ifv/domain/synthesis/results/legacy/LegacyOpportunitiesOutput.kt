@@ -9,7 +9,7 @@ object LegacyOpportunitiesOutput : CSVOutput<OpportunityOutput> {
 
     override fun convert(element: OpportunityOutput): String = element.run {
         toCSV(
-            location.zoneId.value,
+            location,
             activityType,
             location.legacyStringRepresentation(),
             attractiveness.value,

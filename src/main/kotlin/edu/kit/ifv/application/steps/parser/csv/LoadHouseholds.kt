@@ -1,5 +1,6 @@
 package edu.kit.ifv.application.steps.parser.csv
 import edu.kit.ifv.application.steps.HasHouseholdRepo
+import edu.kit.ifv.application.steps.HasLocationRepo
 import edu.kit.ifv.application.steps.HasZoneRepo
 import edu.kit.ifv.application.steps.HouseholdCodesConfig
 import edu.kit.ifv.application.steps.SimulationConfig
@@ -17,6 +18,7 @@ import edu.kit.ifv.core.modelsteps.scopes.filterStep
 import edu.kit.ifv.core.modelsteps.scopes.mutableRepositoryScope
 import edu.kit.ifv.domain.shared.data.household.HouseholdId
 import edu.kit.ifv.domain.shared.location.PointAndRoadPositionParser
+import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
 import edu.kit.ifv.domain.simulation.data.household.Household
@@ -85,6 +87,7 @@ fun <C, CFG> C.householdCsv(
     binaryCache: BinaryCacheConfig<MutableHousehold>? = binaryHouseholdFormat(),
 ): Resource<MutableHousehold>
         where C : HasZoneRepo<*, Zone<HasRegionType>>,
+              C : HasLocationRepo<StandardLocation, StandardLocation>,
               CFG : SourceFilesConfig,
               CFG : UnitConfig,
               CFG : HouseholdCodesConfig =
@@ -113,7 +116,6 @@ fun <C, CFG> C.binaryHouseholdFormat(): BinaryCacheConfig<MutableHousehold>
     BinaryCacheConfig<MutableHousehold>(
         cacheRootPath = config.cachePath,
         binaryReader = BinaryHouseholdReader(
-            zoneConverter = ::getZone,
             contextSimulationSeed = config.seed,
         ),
         binaryWriter = BinaryHouseholdWriter(),
@@ -135,6 +137,7 @@ fun <C, CFG> C.householdCsvParser(
     customizeCsvConfig: HouseholdCsvConfig.() -> Unit = {},
 ): CsvParser<MutableHousehold>
         where C : HasZoneRepo<*, Zone<HasRegionType>>,
+              C : HasLocationRepo<StandardLocation, StandardLocation>,
               CFG : SourceFilesConfig,
               CFG : UnitConfig,
               CFG : HouseholdCodesConfig =
@@ -142,6 +145,11 @@ fun <C, CFG> C.householdCsvParser(
         HouseholdCsvConfig(
             columns = HouseholdColumns(),
             getZone = ::getZone,
+            locationParser = { point, zone, roadAccess ->
+                val location = StandardLocation(point, zone, roadAccess)
+                mutableLocationRepository.addElements("Add household location", listOf(location))
+                location.id
+            },
             roadPositionParser = PointAndRoadPositionParser.parseWGS,
             incomeUnit = config.currencyUnit,
             economicStatusCodes = config.economicStatusCodes,

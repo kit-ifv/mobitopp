@@ -8,10 +8,11 @@ import edu.kit.ifv.core.modelsteps.steps.modelStep
 import edu.kit.ifv.domain.shared.behavior.AttractivenessModel
 import edu.kit.ifv.domain.shared.behavior.ParkingPressureByAttractiveness
 import edu.kit.ifv.domain.shared.enums.ActivityType
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
+import edu.kit.ifv.domain.shared.location.zone.attributes.HasLocationId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasNumberParkingPlaces
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneId
 
 /**
  * Loads and initializes the parking pressure model with an attractiveness model.
@@ -27,13 +28,13 @@ context(config: CFG)
 fun <C, CFG, Z> C.loadParkingPressureModel(
     work: ActivityType = config.work,
     privateVisit: ActivityType = config.privateVisit,
-    zoneProvider: (ZoneId) -> Zone<HasNumberParkingPlaces> = ::getZone,
+    zoneProvider: (LocationId) -> Zone<HasNumberParkingPlaces> = ::getZone,
     attractivenessModel: AttractivenessModel = attractiveness,
 )
         where C : HasZoneRepo<*, Z>,
               C : HasAttractivenessModel,
               C : HasParkingPressureModel,
-              Z : HasZoneId,
+              Z : HasLocationId,
               Z : Zone<HasNumberParkingPlaces>,
               CFG : PurposesConfig =
 

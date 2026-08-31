@@ -1,4 +1,5 @@
 package edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.bandwidth
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.mobitopp.discretechoice.structure.RuleBasedStructure
 import edu.kit.ifv.mobitopp.discretechoice.utilityassignment.openMultinomialLogit
@@ -9,7 +10,7 @@ import kotlin.math.ln
 import kotlin.math.pow
 
 val standardBandwidthChoiceModel = RuleBasedStructure<
-    WithMetric<StandardLocation, Distance>,
+    WithMetric<LocationId, Distance>,
     LocationAlternative,
     BandwidthParameters,
     > {

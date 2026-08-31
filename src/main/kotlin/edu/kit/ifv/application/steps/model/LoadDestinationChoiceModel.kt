@@ -6,6 +6,7 @@ import edu.kit.ifv.application.steps.HasMutableDestinationChoiceModel
 import edu.kit.ifv.application.steps.HasMutableModeAvailabilityModel
 import edu.kit.ifv.application.steps.HasZoneRepo
 import edu.kit.ifv.core.modelsteps.steps.repositoryDependentStep
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
 import edu.kit.ifv.domain.simulation.behavior.destinationchoice.DestinationChoiceCharacteristics
@@ -15,7 +16,7 @@ import edu.kit.ifv.mobitopp.discretechoice.models.DiscreteChoiceModel
 
 fun <C> C.loadDestinationChoiceModel(
     discreteChoiceModel:
-    DiscreteChoiceModel<StandardLocation, DestinationChoiceCharacteristics, DestinationChoiceParameters> =
+    DiscreteChoiceModel<LocationId, DestinationChoiceCharacteristics, DestinationChoiceParameters> =
         this.legacyDestinationChoice,
 ) where C : HasZoneRepo<*, MaximalZone>, C : HasMutableDestinationChoiceModel,
         C : HasImpedance, C : HasAttractivenessModel, C : HasMutableModeAvailabilityModel =
@@ -24,8 +25,6 @@ fun <C> C.loadDestinationChoiceModel(
         dependentRepositories = setOf(zoneRepository),
     ) {
         destinationChoiceModel = discreteChoiceModel.fixed(
-            zoneRepository.elements.filter { it.isDestination }.map {
-                it.centroidLocation
-            }.toSet(),
+            zoneRepository.elements.filter { it.isDestination }.map { it.id }.toSet(),
         )
     }

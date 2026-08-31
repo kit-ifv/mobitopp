@@ -10,7 +10,6 @@ import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneId
 import edu.kit.ifv.domain.synthesis.SynthesisHousehold
 import edu.kit.ifv.domain.synthesis.attributes.household.MinimumHouseholdAttributes
 import edu.kit.ifv.domain.synthesis.attributes.household.MinimumHouseholdAttributesImpl

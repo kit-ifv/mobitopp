@@ -2,6 +2,7 @@
 
 package edu.kit.ifv.domain.simulation.behavior.availability
 import edu.kit.ifv.domain.shared.enums.Mode
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.simulation.agent.PersonAgent
 import edu.kit.ifv.domain.simulation.behavior.destinationchoice.DestinationAlternative
@@ -86,7 +87,7 @@ interface ModeAvailabilityModel {
         mode: Mode,
         agent: PersonAgent,
         time: AbsoluteTime,
-        destination: StandardLocation,
+        destination: LocationId,
     ): ProviderAvailability
 
     /**

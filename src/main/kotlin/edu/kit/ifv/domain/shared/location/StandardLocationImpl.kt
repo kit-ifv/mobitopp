@@ -1,6 +1,7 @@
 package edu.kit.ifv.domain.shared.location
 import edu.kit.ifv.domain.shared.location.attributes.StandardLocationAttributes
 import edu.kit.ifv.domain.shared.location.attributes.ZoneDerivedLocationAttributes
+import edu.kit.ifv.domain.shared.location.parser.LocationBinaryRecord
 import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
@@ -16,4 +17,6 @@ data class StandardLocationImpl constructor(
     override val attributes: StandardLocationAttributes = ZoneDerivedLocationAttributes(zone, roadAccess)
 
     override fun toString(): String = "$id: ${position.x},${position.y},${zone.zoneId}"
+
+    override fun simplify() = LocationBinaryRecord(id = id, point = position, roadAccess = roadAccess)
 }

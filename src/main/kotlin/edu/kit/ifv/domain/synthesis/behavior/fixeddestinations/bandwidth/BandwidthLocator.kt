@@ -29,7 +29,7 @@ class BandwidthLocator<T>(
     val attractivenessModel: AttractivenessModel,
     val activityType: ActivityType,
     var parameters: BandwidthParameters = BandwidthParameters(),
-    var model: DiscreteChoiceModel<WithMetric<StandardLocation, Distance>, LocationAlternative, BandwidthParameters> =
+    var model: DiscreteChoiceModel<WithMetric<LocationId, Distance>, LocationAlternative, BandwidthParameters> =
         standardBandwidthChoiceModel.build(
             parameters,
         ),
@@ -47,11 +47,11 @@ class BandwidthLocator<T>(
             validTargetsForAgent(agent)
         if (validTargets.isEmpty()) {
             validTargets = potentialLocations.sortedBy { distanceMetric.evaluate(it.id, agent.homeLocation) }
-                .map { WithMetric(it, distanceMetric.evaluate(it, agent.homeLocation)) }.toSet()
+                .map { WithMetric(it.id, distanceMetric.evaluate(it.id, agent.homeLocation)) }.toSet()
         }
 
         return context(LocationAlternative(attractivenessModel, activityType), random) {
-            model.select(validTargets).item.id
+            model.select(validTargets).item
         }
     }
 
@@ -60,7 +60,7 @@ class BandwidthLocator<T>(
      * radius.
      */
 
-    fun validTargetsForAgent(agent: SurveyPerson<T>): Set<WithMetric<StandardLocation, Distance>> {
+    fun validTargetsForAgent(agent: SurveyPerson<T>): Set<WithMetric<LocationId, Distance>> {
         val poleRadius = parameters.poleRadius
         val homeLocation = agent.homeLocation
         return locationTree.sequenceFor(locationResolver(homeLocation))

@@ -2,9 +2,8 @@ package edu.kit.ifv.domain.simulation.parser
 import edu.kit.ifv.core.modelsteps.resources.Repository
 import edu.kit.ifv.domain.shared.enums.Mode
 import edu.kit.ifv.domain.shared.location.Impedance
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
-import edu.kit.ifv.domain.shared.location.jts.PointCreator
-import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
@@ -16,7 +15,6 @@ import edu.kit.ifv.units.Distance
 import edu.kit.ifv.utils.ErrorHandling
 import edu.kit.ifv.utils.csv.CsvParser
 import edu.kit.ifv.utils.csv.Row
-import edu.kit.ifv.utils.csv.double
 import edu.kit.ifv.utils.csv.int
 import edu.kit.ifv.utils.csv.long
 
@@ -36,7 +34,7 @@ object GlobalSharingStationIdCounter : (Row) -> SharingStationId {
 }
 
 // parsers for zones by foot
-fun onlySameZoneByFoot(): (Row, Mode, StandardLocation, GetZone) -> List<Zone<HasRegionType>> = {
+fun onlySameZoneByFoot(): (Row, Mode, LocationId, GetZone) -> List<Zone<HasRegionType>> = {
         _,
         _,
         stationLocation,
@@ -45,7 +43,7 @@ fun onlySameZoneByFoot(): (Row, Mode, StandardLocation, GetZone) -> List<Zone<Ha
     listOf(getZone(stationLocation.zoneId))
 }
 
-fun parseCommaSeparatedZones(column: String): (Row, Mode, StandardLocation, GetZone) -> List<Zone<HasRegionType>> = {
+fun parseCommaSeparatedZones(column: String): (Row, Mode, LocationId, GetZone) -> List<Zone<HasRegionType>> = {
         row,
         _,
         _,
@@ -56,7 +54,7 @@ fun parseCommaSeparatedZones(column: String): (Row, Mode, StandardLocation, GetZ
 
 fun filterZonesByFootInRadius(
     threshold: Distance,
-    zoneRepository: Repository<Zone<*>, ZoneId>,
+    zoneRepository: Repository<Zone<*>, LocationId>,
     impedance: Impedance,
 ): (
     Row,
@@ -66,25 +64,8 @@ fun filterZonesByFootInRadius(
 ) -> List<Zone<*>> = { _, mode, stationLocation, getZone ->
     val zone = getZone(stationLocation.zoneId)
     zoneRepository.elements.filter {
-        impedance.distance(zone, it, mode) <= threshold
+        impedance.distance(zone.id, it.id, mode) <= threshold
     }.toList()
-}
-
-// station location parser
-fun locationAtZoneCentroid(): (Row, Zone<HasRegionType>) -> StandardLocation = { _, zone ->
-    zone.centroidLocation
-}
-
-fun parseLocationXY(xColumn: String = "x", yColumn: String = "y"): (Row, Zone<HasRegionType>) -> StandardLocation = {
-        row,
-        zone,
-    ->
-
-    StandardLocation(
-        position = PointCreator.createWGS(row.double(xColumn), row.double(yColumn)),
-        zone = zone,
-        roadAccess = RoadAccess.INVALID,
-    )
 }
 
 typealias GetZone = (ZoneId) -> Zone<HasRegionType>
@@ -93,8 +74,8 @@ data class SharingProviderByStationCsvConfig(
     var columns: SharingProviderByStationCsvColumns = SharingProviderByStationCsvColumns(),
     var sharingMode: Mode,
     var getZone: GetZone,
-    var zonesByFoot: (Row, Mode, StandardLocation, GetZone) -> List<Zone<HasRegionType>>,
-    var locationParser: (Row, Zone<HasRegionType>) -> StandardLocation,
+    var zonesByFoot: (Row, Mode, LocationId, GetZone) -> List<Zone<HasRegionType>>,
+    var locationParser: (Row, Zone<HasRegionType>) -> LocationId,
     var providerIdSource: (Row) -> SharingProviderId,
     var stationIdSource: (Row) -> SharingStationId,
     var operatingHours: IntRange,

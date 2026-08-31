@@ -1,5 +1,6 @@
 package edu.kit.ifv.application.steps.parser.csv
 import edu.kit.ifv.application.steps.ActivityTypesConfig
+import edu.kit.ifv.application.steps.HasLocationRepo
 import edu.kit.ifv.application.steps.HasPersonRepo
 import edu.kit.ifv.application.steps.HasZoneRepo
 import edu.kit.ifv.application.steps.SourceFilesConfig
@@ -14,6 +15,8 @@ import edu.kit.ifv.domain.shared.data.activity.ActivityId
 import edu.kit.ifv.domain.shared.data.household.HouseholdId
 import edu.kit.ifv.domain.shared.data.person.PersonId
 import edu.kit.ifv.domain.shared.enums.ActivityType
+import edu.kit.ifv.domain.shared.location.LocationId
+import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
 import edu.kit.ifv.domain.simulation.data.ActivityLocation
@@ -55,8 +58,9 @@ context(
 fun <CTXT, CFG, P, H> CTXT.fixedDestinations(
     homeActivity: ActivityType,
     resource: Resource<ActivityLocation> = fixedDestinationCsv(),
-) where CTXT : HasZoneRepo<*, Zone<HasRegionType>>, CTXT : HasPersonRepo<*, *>, // TODO unify
-// HasPersonRepo with P
+) where CTXT : HasZoneRepo<*, Zone<HasRegionType>>,
+        CTXT : HasLocationRepo<StandardLocation, StandardLocation>,
+        CTXT : HasPersonRepo<*, *>, // TODO unify HasPersonRepo with P
         P : Identifiable<PersonId>, P : HasHousehold<H>,
         H : Identifiable<HouseholdId>, H : HasStandardLocation,
         CFG : ActivityTypesConfig, CFG : SourceFilesConfig {
@@ -106,9 +110,12 @@ fun <C, CFG> C.fixedDestinationCsv(
     path: Path = config.sourceFiles.fixedDestinationCSV,
     delimiter: String = config.sourceFiles.defaultCsvDelimiter,
     binaryCache: BinaryCacheConfig<ActivityLocation>? = binaryFixedDestinationFormat(),
-): Resource<ActivityLocation> where C : HasPersonRepo<*, *>, C : HasZoneRepo<*, Zone<HasRegionType>>, CFG :
-                                    SourceFilesConfig,
-                                    CFG : ActivityTypesConfig =
+): Resource<ActivityLocation> where
+        C : HasPersonRepo<*, *>,
+        C : HasZoneRepo<*, Zone<HasRegionType>>,
+        C : HasLocationRepo<StandardLocation, StandardLocation>,
+        CFG : SourceFilesConfig,
+        CFG : ActivityTypesConfig =
     CsvResource(path, parser, delimiter).let { csv ->
         binaryCache?.let {
             csv.cachedCsv(it)
@@ -131,6 +138,7 @@ fun <C, CFG> C.fixedDestinationCsvParser(
 ): CsvParser<ActivityLocation>
 where C : HasPersonRepo<*, *>,
       C : HasZoneRepo<*, Zone<HasRegionType>>,
+      C : HasLocationRepo<StandardLocation, StandardLocation>,
       CFG : ActivityTypesConfig =
     createFixedDestinationCsvParser(
         FixedDestinationCsvConfig(
@@ -138,6 +146,11 @@ where C : HasPersonRepo<*, *>,
             personsExists = personRepository::contains,
             activityTypes = config.activityTypes,
             zoneConverter = ::getZone,
+            locationConverter = { point, zone, roadAccess ->
+                val location = StandardLocation(point, zone, roadAccess)
+                mutableLocationRepository.addElements("Add fixed destinations", listOf(location))
+                location.id
+            },
             errorHandling = config.errorHandling,
         ).also {
             it.customizeCsvConfig()
@@ -160,8 +173,6 @@ fun <C, CFG> C.binaryFixedDestinationFormat(): BinaryCacheConfig<ActivityLocatio
         cacheRootPath = config.cachePath,
         binaryReader = FixedDestinationReader(
             activityTypeConverter = config.activityTypes,
-            zoneConverter = zoneRepository::getValue,
         ),
-
         binaryWriter = FixedDestinationWriter(),
     )

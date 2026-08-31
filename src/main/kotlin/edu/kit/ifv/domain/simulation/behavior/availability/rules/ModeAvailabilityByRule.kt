@@ -1,6 +1,7 @@
 package edu.kit.ifv.domain.simulation.behavior.availability.rules
 
 import edu.kit.ifv.domain.shared.enums.Mode
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.simulation.agent.PersonAgent
 import edu.kit.ifv.domain.simulation.behavior.availability.ModeAvailabilityModel
@@ -25,7 +26,7 @@ class ModeAvailabilityByRule(ruleByMode: Map<Mode, AvailabilityRule>) : ModeAvai
         mode: Mode,
         agent: PersonAgent,
         time: AbsoluteTime,
-        destination: StandardLocation,
+        destination: LocationId,
     ): ProviderAvailability = lookup[mode].providerAvailability(agent, time, destination)
 
     override fun resourceAvailability(mode: Mode, characteristics: ModeChoiceCharacteristics): ModeResource? =

@@ -6,7 +6,7 @@ import edu.kit.ifv.core.statemachine.StateMachineFactory
 import edu.kit.ifv.domain.shared.location.Impedance
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.zone.Zone
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneId
+import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import edu.kit.ifv.domain.simulation.data.drt.DrtProvider
 import edu.kit.ifv.units.Currency
 import edu.kit.ifv.utils.units.AbsoluteTime
@@ -128,9 +128,9 @@ class SimpleMatrixDrtAlgorithm(
     private fun hasCapacity() = numPickUps() + numDropOffs() < numVehicles
 
     override fun operatesAt(time: AbsoluteTime, origin: LocationId, destination: LocationId) = serviceArea.any {
-        (origin as HasZoneId) in it
+        origin in it
     } &&
-        serviceArea.any { (destination as HasZoneId) in it } &&
+        serviceArea.any { destination in it } &&
         timeInOperatingHours(time)
 
     private fun timeInOperatingHours(time: AbsoluteTime) = operationHours.let { (start, end) ->

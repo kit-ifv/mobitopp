@@ -1,13 +1,14 @@
 package edu.kit.ifv.domain.shared.location
-import edu.kit.ifv.core.modelsteps.resources.Repository
 import edu.kit.ifv.domain.shared.enums.areatype.RegioStaR17
 import edu.kit.ifv.domain.shared.enums.areatype.RegionType
 import edu.kit.ifv.domain.shared.location.attributes.StandardLocationAttributes
+import edu.kit.ifv.domain.shared.location.parser.LocationBinaryRecord
 import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
+import edu.kit.ifv.utils.binary.Simplifiable
 import org.locationtech.jts.geom.Coordinate
 import org.locationtech.jts.geom.Point
 import org.locationtech.jts.geom.PrecisionModel
@@ -18,12 +19,13 @@ import org.locationtech.jts.geom.PrecisionModel
 
 interface StandardLocation :
     Location<StandardLocationAttributes>,
+    Simplifiable<LocationBinaryRecord>,
     HasZoneCorrespondence {
-    override val zoneId get() = attributes.zoneId
+    override val zoneId get() = id.zoneId
     val regionType get() = attributes.regionType
 
     fun toRecord(): ZonedRoadAccessLocationRecord = ZonedRoadAccessLocationRecord(
-        this.zoneId,
+        this.id,
         this.attributes.roadAccess,
         this.position,
     )
@@ -40,6 +42,7 @@ interface StandardLocation :
             }
             override val centroidLocation: Point
                 get() = error("Accessing centroid on unknown location should not work")
+            override val id: LocationId = LocationId.next(zoneId)
         }
 
         operator fun invoke(
@@ -48,6 +51,13 @@ interface StandardLocation :
             zone: Zone<HasRegionType>,
             roadAccess: RoadAccess,
         ): StandardLocation = StandardLocationImpl(locationId, position, zone, roadAccess)
+
+        operator fun invoke(
+            position: Point,
+            zone: Zone<HasRegionType>,
+            roadAccess: RoadAccess,
+        ): StandardLocation = StandardLocationImpl(LocationId.next(zone), position, zone, roadAccess)
+
 
         val LOCATION_UNKNOWN = StandardLocation(
             invalidLocationId,
@@ -70,9 +80,3 @@ interface StandardLocation :
         private val zoneLookup: MutableMap<ZoneId, Zone<HasRegionType>> = mutableMapOf()
     }
 }
-
-context(locationRepo: Repository<StandardLocation, LocationId>)
-fun List<LocationId>.toStandardLocations(): List<StandardLocation> = map { locationRepo.require(it) }
-
-context(locationRepo: Repository<StandardLocation, LocationId>)
-fun LocationId.toStandardLocation(): StandardLocation = locationRepo.require(this)

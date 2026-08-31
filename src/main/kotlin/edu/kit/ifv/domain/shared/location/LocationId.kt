@@ -1,5 +1,6 @@
 package edu.kit.ifv.domain.shared.location
 
+import edu.kit.ifv.core.modelsteps.LOCATION_ID_GENERATOR
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import kotlinx.serialization.Serializable
@@ -14,9 +15,15 @@ value class LocationId(val value: Long) :
         get() = ZoneId(value ushr LOCATION_BITS)
 
     /**
-     * Returns the location id without ZoneId.
+     * Returns the location id without zone.
      */
-    fun getLocationLong() = value and LOCATION_MASK
+    fun getLocalId() = value and LOCATION_MASK
+
+    /**
+     * Checks if the location id only bears the [ZoneId].
+     */
+    fun containsOnlyZone() = (getLocalId() <= 0L) && (value ushr LOCATION_BITS != 0L)
+
 
     /**
      * Compares this object with the specified object for order. Returns zero if this object is equal
@@ -26,27 +33,19 @@ value class LocationId(val value: Long) :
     override fun compareTo(other: LocationId): Int = value.compareTo(other.value)
 
     companion object {
-        private const val LOCATION_BITS = 26
+        const val LOCATION_BITS = 26
 
-        private const val LOCATION_MASK = (1L shl LOCATION_BITS) - 1L
+        const val LOCATION_MASK = (1L shl LOCATION_BITS) - 1L
 
         /**
-         * Constructor for an id
+         * Constructor for an id.
          */
-        fun create(zoneId: ZoneId, locationId: Long): LocationId {
-            require(locationId in 0..LOCATION_MASK) {
-                "LocationId darf maximal $LOCATION_MASK sein."
-            }
-
-            val combined = (zoneId.value shl LOCATION_BITS) or (locationId and LOCATION_MASK)
-            return LocationId(combined)
+        fun create(zoneId: ZoneId, localId: Long = 0): LocationId {
+            return LOCATION_ID_GENERATOR.create(zoneId, localId)
         }
 
         val INVALID = LocationId(-1)
 
-        private var GLOBAL_LOCATION_ID_GENERATOR = 0L
-            get() = field.also { field++ }
-
-        fun next(zoneId: ZoneId): LocationId = create(zoneId, GLOBAL_LOCATION_ID_GENERATOR)
+        fun next(zone: HasZoneCorrespondence): LocationId = LOCATION_ID_GENERATOR.next(zone);
     }
 }

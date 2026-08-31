@@ -19,6 +19,7 @@ import edu.kit.ifv.domain.shared.car.CarId
 import edu.kit.ifv.domain.shared.data.activity.ActivityId
 import edu.kit.ifv.domain.shared.data.household.HouseholdId
 import edu.kit.ifv.domain.shared.data.person.PersonId
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.parser.BinaryZoneReader
 import edu.kit.ifv.domain.shared.location.parser.BinaryZoneWriter
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
@@ -97,7 +98,6 @@ context(
 fun <C> C.loadHouseholdFromBinary(path: Path)
     where C : HasZoneRepo<*, Zone<HasRegionType>> {
     val converter = BinaryHouseholdReader(
-        ::getZone,
         config.seed,
     )
 
@@ -118,7 +118,7 @@ fun <C> C.loadHouseholdFromBinary(path: Path)
  * @param config The configuration. Provided via context.
  * @param path The path to the binary file.
  */
-context(repository: MutableRepository<MaximalZone, ZoneId>, config: CFG)
+context(repository: MutableRepository<MaximalZone, LocationId>, config: CFG)
 fun <CFG> Context.loadZonesFromBinary(path: Path)
     where CFG : RegionCodesConfig, CFG : SourceFilesConfig {
     val converter = BinaryZoneReader(config.seed, config.regionTypeCodes)

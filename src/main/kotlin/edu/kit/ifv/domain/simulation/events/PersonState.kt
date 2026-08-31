@@ -24,7 +24,6 @@ import edu.kit.ifv.domain.shared.datastructure.schedule.action.StationaryAction
 import edu.kit.ifv.domain.shared.datastructure.schedule.alternateByImpedance
 import edu.kit.ifv.domain.shared.enums.MODEUNKOWN
 import edu.kit.ifv.domain.shared.enums.Mode
-import edu.kit.ifv.domain.shared.location.Impedance
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.simulation.agent.DrtRide
@@ -234,7 +233,7 @@ val <C> C.personStateMachine: StateMachineFactory<PersonAgent>
                     trip.elements.last().endLocation = person.household.location
                 }
 
-                if (trip.elements.last().endLocation == StandardLocation.LOCATIONUNKNOWN) {
+                if (trip.elements.last().endLocation == StandardLocation.LOCATION_UNKNOWN.id) {
                     val situation = spawnDestinationCharacteristics(person, time, trip)
                     context(situation, person.random) {
                         trip.elements.last().endLocation = destinationChoiceModel.select()

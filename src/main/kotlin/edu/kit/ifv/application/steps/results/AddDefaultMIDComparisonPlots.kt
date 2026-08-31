@@ -3,6 +3,7 @@
 package edu.kit.ifv.application.steps.results
 import edu.kit.ifv.application.steps.HasHouseholdRepo
 import edu.kit.ifv.application.steps.HasImpedance
+import edu.kit.ifv.application.steps.HasLocationRepo
 import edu.kit.ifv.application.steps.HasPersonAgentRepo
 import edu.kit.ifv.application.steps.ResultsConfig
 import edu.kit.ifv.core.modelsteps.Context
@@ -17,6 +18,7 @@ import edu.kit.ifv.domain.shared.enums.ActivityType
 import edu.kit.ifv.domain.shared.enums.MODEUNKOWN
 import edu.kit.ifv.domain.shared.enums.areatype.RegioStaR7
 import edu.kit.ifv.domain.shared.enums.person.Employment
+import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.simulation.agent.PersonAgent
 import edu.kit.ifv.domain.simulation.data.household.Household
 import edu.kit.ifv.domain.simulation.data.person.IPerson
@@ -36,7 +38,8 @@ fun <C> C.addDefaultMIDComparisonPlots(
 ) where C : Context,
         C : HasImpedance,
         C : HasPersonAgentRepo<*, PersonAgent>,
-        C : HasHouseholdRepo<*, Household> {
+        C : HasHouseholdRepo<*, Household>,
+        C : HasLocationRepo<*, StandardLocation> {
     fun <G> midPlotForPerson(
         personFilter: (IPerson) -> Boolean = { true },
         rowFilter: (MidPersonRow) -> Boolean = { true },
@@ -202,7 +205,7 @@ fun <C> C.addDefaultMIDComparisonPlots(
             personGroup = { it.carOwnershipMID() },
             midGroup = { it.hhNumberOfCars },
         ).overHousehold(
-            { location.regionType.toRegioStaR17().toRegioStaR7().code },
+            { locationRepository.require(location).regionType.toRegioStaR17().toRegioStaR7().code },
             { regioStaR7.code },
         ).asHistogram {
             name = "number of cars by region type"
@@ -266,7 +269,7 @@ fun <C> C.addDefaultMIDComparisonPlots(
             personGroup = { it.hasCommuterTicket },
             midGroup = { it.hasCommuterTicket },
         ).overHousehold(
-            { location.regionType.toRegioStaR17().toRegioStaR7().code },
+            { locationRepository.require(location).regionType.toRegioStaR17().toRegioStaR7().code },
             { regioStaR7.code },
         ).asHistogram {
             name = "commuter ticket by region type"
@@ -330,7 +333,7 @@ fun <C> C.addDefaultMIDComparisonPlots(
             personGroup = { it.sharingMembershipIds.isNotEmpty() },
             midGroup = { it.isCarsharingMember },
         ).overHousehold(
-            { location.regionType.toRegioStaR17().toRegioStaR7().code },
+            { locationRepository.require(location).regionType.toRegioStaR17().toRegioStaR7().code },
             { regioStaR7.code },
         ).asHistogram {
             name = "carsharing member by region type"
@@ -479,7 +482,7 @@ fun <C> C.addDefaultMIDComparisonPlots(
             midPlotForLegs(
                 legFilter = {
                     it.leg.transportType != MODEUNKOWN &&
-                        it.person.household.location.regionType.toRegioStaR17()?.toRegioStaR7() == regio
+                        locationRepository.require(it.person.household.location).regionType.toRegioStaR17()?.toRegioStaR7() == regio
                 },
                 rowFilter = { it.regioStaR7 == regio },
                 legGroup = { it.leg.transportType },

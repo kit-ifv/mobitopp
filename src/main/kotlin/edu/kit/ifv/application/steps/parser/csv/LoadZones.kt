@@ -11,6 +11,8 @@ import edu.kit.ifv.core.modelsteps.resources.Resource
 import edu.kit.ifv.core.modelsteps.resources.cachedCsv
 import edu.kit.ifv.core.modelsteps.scopes.addResourceStep
 import edu.kit.ifv.core.modelsteps.scopes.mutableRepositoryScope
+import edu.kit.ifv.core.modelsteps.steps.addResourceStep
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.PointAndRoadPositionParser
 import edu.kit.ifv.domain.shared.location.parser.BinaryZoneReader
 import edu.kit.ifv.domain.shared.location.parser.BinaryZoneWriter
@@ -32,8 +34,8 @@ import java.nio.file.Path
  */
 fun <C> C.zones(
     sealed: Boolean = false,
-    scope: context(MutableRepository<MaximalZone, ZoneId>) C.() -> Unit,
-) where C : HasZoneRepo<MaximalZone, MaximalZone> = mutableRepositoryScope<C, MaximalZone, ZoneId>(
+    scope: context(MutableRepository<MaximalZone, LocationId>) C.() -> Unit,
+) where C : HasZoneRepo<MaximalZone, MaximalZone> = mutableRepositoryScope(
     getter = { mutableZoneRepository },
     sealed = sealed,
     scope = scope,
@@ -47,8 +49,8 @@ fun <C> C.zones(
  * @param repository The mutable repository of zones to populate. Provided via context.
  * @param resource The resource (e.g., CSV) to load zones from.
  */
-context(repository: MutableRepository<MaximalZone, ZoneId>)
-fun <C : Context> C.loadZones(resource: Resource<MaximalZone>) = addResourceStep<C, MaximalZone, ZoneId>(
+context(repository: MutableRepository<MaximalZone, LocationId>)
+fun <C : Context> C.loadZones(resource: Resource<MaximalZone>) = addResourceStep(
     name = "load zones from ${resource.name}",
     resource = resource,
 )

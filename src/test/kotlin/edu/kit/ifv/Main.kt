@@ -15,6 +15,7 @@ import edu.kit.ifv.application.steps.HasChoiceModelModes
 import edu.kit.ifv.application.steps.HasDrtProviderAgentRepo
 import edu.kit.ifv.application.steps.HasDrtProviderRepo
 import edu.kit.ifv.application.steps.HasHouseholdRepo
+import edu.kit.ifv.application.steps.HasLocationRepo
 import edu.kit.ifv.application.steps.HasModeChoiceModel
 import edu.kit.ifv.application.steps.HasModes
 import edu.kit.ifv.application.steps.HasMutableAttractivenessModel
@@ -103,6 +104,8 @@ import edu.kit.ifv.domain.shared.enums.areatype.RegionType
 import edu.kit.ifv.domain.shared.enums.household.EconomicStatus
 import edu.kit.ifv.domain.shared.enums.legacyChoiceModelModes
 import edu.kit.ifv.domain.shared.location.Impedance
+import edu.kit.ifv.domain.shared.location.Location
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
@@ -155,6 +158,7 @@ val exampleChoiceModelModes = legacyChoiceModelModes.copy(options = MainModes.va
 // TODO discuss whether modes are context or config
 class MyContext :
     HasZoneRepo<MaximalZone, MaximalZone>,
+    HasLocationRepo<StandardLocation, StandardLocation>,
     HasHouseholdRepo<MutableHousehold, Household>,
     HasCarRepo<MutablePrivateCar, PrivateCar>,
     HasPersonRepo<MutablePerson, Person>,
@@ -184,7 +188,8 @@ class MyContext :
     override lateinit var impedance: Impedance
     override lateinit var attractiveness: AttractivenessModel
     override lateinit var parkingPressure: ParkingPressureModel
-    override val mutableZoneRepository: MutableRepository<MaximalZone, ZoneId> = MapRepository("zone")
+    override val mutableZoneRepository: MutableRepository<MaximalZone, LocationId> = MapRepository("zone")
+    override val mutableLocationRepository: MutableRepository<StandardLocation, LocationId> = MapRepository("location")
     override val mutableHouseholdRepository: MutableRepository<MutableHousehold, HouseholdId> =
         MapRepository("household")
     override val mutableCarRepository: MutableRepository<MutablePrivateCar, CarId> = MapRepository("car")
@@ -201,7 +206,7 @@ class MyContext :
     override lateinit var modeAvailability: ModeAvailabilityModel
     override val choiceModelModes: ChoiceModelModes = exampleChoiceModelModes
     override lateinit var modeChoiceModel: FixedChoiceModel<Mode, ModeChoiceCharacteristics>
-    override lateinit var destinationChoiceModel: FixedChoiceModel<StandardLocation, DestinationChoiceCharacteristics>
+    override lateinit var destinationChoiceModel: FixedChoiceModel<LocationId, DestinationChoiceCharacteristics>
     override val spawnModeCharacteristics: GenerateModeCharacteristics<ModeChoiceCharacteristics> =
         StandardModeImplementation
     override val spawnDestinationCharacteristics: GenerateDestinationCharacteristics<DestinationChoiceCharacteristics> =

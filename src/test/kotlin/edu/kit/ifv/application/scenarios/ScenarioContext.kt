@@ -19,6 +19,7 @@ import edu.kit.ifv.domain.shared.datastructure.schedule.replanning.ReplanningStr
 import edu.kit.ifv.domain.shared.enums.Mode
 import edu.kit.ifv.domain.shared.enums.legacyChoiceModelModes
 import edu.kit.ifv.domain.shared.location.Impedance
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.simulation.behavior.availability.ModeAvailabilityModel
 import edu.kit.ifv.domain.simulation.behavior.destinationchoice.DestinationChoiceCharacteristics
@@ -41,7 +42,7 @@ class ScenarioContext(
         StandardDestinationImplementation,
     override val replanningStrategy: ReplanningStrategy = ReplanningStrategy.SHIFT,
     override var impedance: Impedance = ControllableImpedance(),
-    override var destinationChoiceModel: FixedChoiceModel<StandardLocation, DestinationChoiceCharacteristics>,
+    override var destinationChoiceModel: FixedChoiceModel<LocationId, DestinationChoiceCharacteristics>,
     override var modeChoiceModel: FixedChoiceModel<Mode, ModeChoiceCharacteristics>,
 ) : HasImpedance,
     HasAttractivenessModel,

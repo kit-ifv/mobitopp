@@ -1,4 +1,5 @@
 package edu.kit.ifv.domain.shared.location.parser
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.ZonedRoadAccessLocationRecord
 import edu.kit.ifv.domain.shared.location.jts.PointCreator
@@ -18,6 +19,8 @@ import java.nio.ByteBuffer
  */
 @Suppress("MagicNumber")
 object LocationUtils {
+
+    @Deprecated("Use BinaryLocationReader instead")
     fun ByteBuffer.decodeLocation(converter: (ZoneId) -> Zone<HasRegionType>?): StandardLocation {
         val zoneId = ZoneId(long) // Reading zone ID
         val coordinate = PointCreator.createWGS(
@@ -35,7 +38,7 @@ object LocationUtils {
     }
 
     fun ByteBuffer.decodeNakedLocation(): ZonedRoadAccessLocationRecord {
-        val zoneId = ZoneId(long) // Reading zone ID
+        val zoneId = LocationId(long) // Reading zone ID
         val coordinate = PointCreator.createWGS(
             double,
             double,
@@ -57,8 +60,9 @@ object LocationUtils {
      *
      * @param location The `Location` object to write to the `DataOutputStream`.
      */
+    @Deprecated("Use BinaryLocationWriter instead")
     fun DataOutputStream.encodeLocation(location: ZonedRoadAccessLocationRecord) {
-        writeLong(location.zoneId.value)
+        writeLong(location.id.value)
         writeDouble(location.position.x)
         writeDouble(location.position.y)
         writeLong(location.roadAccess.roadId)

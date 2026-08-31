@@ -1,6 +1,7 @@
 package edu.kit.ifv.domain.simulation.behavior.modechoice
 
 import edu.kit.ifv.domain.shared.enums.Mode
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.simulation.agent.PersonAgent
 import edu.kit.ifv.utils.units.AbsoluteTime
@@ -15,8 +16,8 @@ import kotlin.random.Random
 interface ModeChoiceCharacteristics {
     val person: PersonAgent
     val time: AbsoluteTime
-    val origin: StandardLocation
-    val destination: StandardLocation
+    val origin: LocationId
+    val destination: LocationId
     val currentChoices: Collection<Mode> // cache of filtered modes before mode choice
     val custom: Any?
 
@@ -25,8 +26,8 @@ interface ModeChoiceCharacteristics {
         operator fun invoke(
             person: PersonAgent,
             time: AbsoluteTime,
-            origin: StandardLocation,
-            destination: StandardLocation,
+            origin: LocationId,
+            destination: LocationId,
             currentChoices: Collection<Mode>,
             custom: Any?,
         ): ModeChoiceCharacteristics = ModeChoiceCharacteristicsImpl(
@@ -46,8 +47,8 @@ interface ModeChoiceCharacteristics {
 data class ModeChoiceCharacteristicsImpl(
     override val person: PersonAgent,
     override val time: AbsoluteTime,
-    override val origin: StandardLocation,
-    override val destination: StandardLocation,
+    override val origin: LocationId,
+    override val destination: LocationId,
     override val currentChoices: Collection<Mode>,
     override val custom: Any? = null,
 ) : ModeChoiceCharacteristics {
@@ -64,7 +65,7 @@ data class ModeChoiceCharacteristicsImpl(
 data class ModeChoiceAlternative( // TODO check if this can be deleted?
     val person: PersonAgent,
     val time: AbsoluteTime,
-    val origin: StandardLocation,
-    val destination: StandardLocation,
+    val origin: LocationId,
+    val destination: LocationId,
     val choice: Mode,
 )

@@ -2,10 +2,7 @@ package edu.kit.ifv.domain.simulation.parser.binary
 
 import edu.kit.ifv.domain.shared.data.household.HouseholdId
 import edu.kit.ifv.domain.shared.enums.household.EconomicStatus
-import edu.kit.ifv.domain.shared.location.parser.LocationUtils.decodeLocation
-import edu.kit.ifv.domain.shared.location.zone.Zone
-import edu.kit.ifv.domain.shared.location.zone.ZoneId
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.simulation.data.household.MutableHousehold
 import edu.kit.ifv.units.euros
 import edu.kit.ifv.utils.binary.BinaryReader
@@ -21,7 +18,6 @@ import java.nio.ByteBuffer
  */
 @Suppress("MagicNumber")
 class BinaryHouseholdReader(
-    private val zoneConverter: (ZoneId) -> Zone<HasRegionType>,
     private val contextSimulationSeed: Long,
 ) : BinaryReader<MutableHousehold> {
 
@@ -33,7 +29,7 @@ class BinaryHouseholdReader(
         val type = int
         val incomePerMonth = double.euros
         val economicStatus = EconomicStatus.Companion.decode(int)
-        val location = decodeLocation(converter = zoneConverter)
+        val location = LocationId(long)
         return MutableHousehold(
             id,
             contextSimulationSeed,

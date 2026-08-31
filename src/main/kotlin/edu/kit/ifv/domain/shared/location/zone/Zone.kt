@@ -1,11 +1,15 @@
 package edu.kit.ifv.domain.shared.location.zone
+import edu.kit.ifv.domain.shared.location.LocationId
+import edu.kit.ifv.domain.shared.location.zone.attributes.HasLocationId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneId
 import org.locationtech.jts.geom.Point
 
-interface Zone<out T> : HasZoneId {
+interface Zone<out T> : HasLocationId, HasZoneCorrespondence {
     val attributes: T
     val centroidLocation: Point
+
+    override val zoneId: ZoneId
+        get() = id.zoneId
 
     operator fun contains(location: HasZoneCorrespondence): Boolean = zoneId == location.zoneId
 }

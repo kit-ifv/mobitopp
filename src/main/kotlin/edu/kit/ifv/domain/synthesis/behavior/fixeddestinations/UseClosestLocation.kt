@@ -19,5 +19,5 @@ class UseClosestLocation(
 
     override fun locate(agent: SurveyPerson<*>): LocationId = locationTree.nearestNeighbor(
         locationResolver(agent.homeLocation),
-    ).id
+    )
 }

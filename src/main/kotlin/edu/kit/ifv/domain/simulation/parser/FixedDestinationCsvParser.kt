@@ -1,8 +1,9 @@
 package edu.kit.ifv.domain.simulation.parser
 import edu.kit.ifv.domain.shared.data.person.PersonId
 import edu.kit.ifv.domain.shared.enums.ActivityType
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.PointAndRoadPositionParser
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
@@ -13,6 +14,7 @@ import edu.kit.ifv.utils.csv.CsvParser
 import edu.kit.ifv.utils.csv.decodeName
 import edu.kit.ifv.utils.csv.long
 import edu.kit.ifv.utils.csv.withFilter
+import org.locationtech.jts.geom.Point
 
 data class FixedDestinationColumns(
     val personOid: String = "personOid",
@@ -25,6 +27,7 @@ data class FixedDestinationCsvConfig(
     var columns: FixedDestinationColumns = FixedDestinationColumns(),
     var personsExists: (PersonId) -> Boolean,
     var zoneConverter: (ZoneId) -> Zone<HasRegionType>,
+    var locationConverter: (Point, Zone<HasRegionType>, RoadAccess) -> LocationId,
     var activityTypes: CodePlan<ActivityType>,
     var pointAndRoadPositionParser: PointAndRoadPositionParser = PointAndRoadPositionParser.parseWGS,
     var errorHandling: ErrorHandling = ErrorHandling.WARNING,
@@ -41,7 +44,7 @@ fun createFixedDestinationCsvParser(csvConfig: FixedDestinationCsvConfig): CsvPa
 
         val (position, roadAccess) =
             row(columns.location, pointAndRoadPositionParser::parse)
-        val location = StandardLocation(position, zone, roadAccess)
+        val location = locationConverter(position, zone, roadAccess)
 
         ActivityLocation(personId, activityType, location)
     }.withFilter { row ->

@@ -11,7 +11,6 @@ import edu.kit.ifv.domain.shared.location.DistanceMetric
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.StandardLocationImpl
-import edu.kit.ifv.domain.shared.location.zone.DistanceZoneMetric
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasGeometricEmbedding
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
@@ -46,6 +45,7 @@ import edu.kit.ifv.domain.synthesis.behavior.transitpass.YesTransitPass
 import edu.kit.ifv.domain.synthesis.behavior.transitpass.transitPassChoiceModel
 import edu.kit.ifv.domain.synthesis.results.OpportunityOutput
 import edu.kit.ifv.domain.synthesis.results.legacy.writeLegacyOutput
+import edu.kit.ifv.units.kilometers
 import edu.kit.ifv.units.meters
 import org.locationtech.jts.geom.Geometry
 import kotlin.io.path.Path
@@ -66,7 +66,7 @@ fun <
         generatedLocations.map {
             OpportunityOutput(
                 it,
-                attractivenessModel.attractivenessFor(it.attributes.zoneId, activityType),
+                attractivenessModel.attractivenessFor(it.id, activityType),
                 activityType,
             )
         },
@@ -96,7 +96,7 @@ fun examplePopulationSynthesis() {
 
     val locationRepository: MutableRepository<StandardLocation, LocationId> = MapRepository("locations")
 
-    context(locationRepository) {
+
         val primarySchools =
             populationSynthesis.generateLocations(
                 LegacyActivityType.EDUCATION_PRIMARY,
@@ -151,7 +151,9 @@ fun examplePopulationSynthesis() {
             }
 
             assignAmountOfCars {
-                standardAssignmentByRegionSize
+                standardAssignmentByRegionSize {
+                    locationRepository.require(it)
+                }
             }
 
             assignTransitCardOwnership {
@@ -162,7 +164,9 @@ fun examplePopulationSynthesis() {
             }
 
             assignFixedDestinations {
-                val distanceMetric: DistanceMetric = DistanceZoneMetric {  } // TODO
+                val distanceMetric: DistanceMetric = DistanceMetric { lo1, lo2 ->
+                    1.kilometers
+                }
                 primarySchool {
                     activityType = LegacyActivityType.EDUCATION_PRIMARY
                     assignmentStrategy = UseClosestLocation(
@@ -195,7 +199,10 @@ fun examplePopulationSynthesis() {
             }
 
             spawnCars(
-                generationStrategy = SamplingCarGeneration(randomGenerator = { Random(it.hashCode()) }),
+                generationStrategy = SamplingCarGeneration(
+                    resolveLocation = locationRepository::require,
+                    randomGenerator = { Random(it.hashCode()) }
+                ),
                 assignStrategy = UnfilteredSeniority(),
             )
             assignActivities {
@@ -217,7 +224,7 @@ fun examplePopulationSynthesis() {
             writeLegacyOutput()
             println("Finished")
         }
-    }
+
 }
 
 fun main() {

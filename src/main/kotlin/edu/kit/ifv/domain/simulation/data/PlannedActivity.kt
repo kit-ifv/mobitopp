@@ -4,6 +4,7 @@ import edu.kit.ifv.domain.shared.data.activity.ActivityBinaryRecord
 import edu.kit.ifv.domain.shared.data.activity.ActivityId
 import edu.kit.ifv.domain.shared.data.person.PersonId
 import edu.kit.ifv.domain.shared.enums.ActivityType
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.utils.Identifiable
 import edu.kit.ifv.utils.binary.Simplifiable
@@ -25,7 +26,7 @@ abstract class PlannedActivity(override val id: ActivityId, val person: PersonId
     abstract val observedTripDuration: Duration
     abstract val startTime: AbsoluteTime
     abstract val duration: Duration
-    abstract val location: StandardLocation?
+    abstract val location: LocationId?
 
     val endTime: AbsoluteTime
         get() = startTime + duration

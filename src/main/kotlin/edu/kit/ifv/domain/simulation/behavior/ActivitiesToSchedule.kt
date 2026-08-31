@@ -84,7 +84,7 @@ fun List<PlannedActivity>.toSchedule(
 
 // TODO this should be exposed in a factory so that the system can handle different start end time logics.
 fun PlannedActivity.toActivity(): Activity = Activity.fromDuration(
-    location = (location ?: StandardLocation.LOCATION_UNKNOWN).id,
+    location = location ?: StandardLocation.LOCATION_UNKNOWN.id,
     startTime = startTime,
     duration = duration,
     type = activityType,

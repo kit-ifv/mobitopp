@@ -1,6 +1,6 @@
 package edu.kit.ifv.domain.simulation.behavior.destinationchoice
 
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.simulation.agent.PersonAgent
 import edu.kit.ifv.utils.units.AbsoluteTime
 import kotlin.random.Random
@@ -8,14 +8,14 @@ import kotlin.random.Random
 interface DestinationChoiceCharacteristics {
     val person: PersonAgent
     val time: AbsoluteTime
-    val origin: StandardLocation
+    val origin: LocationId
 
     companion object {
         @Suppress("LongParameterList")
         operator fun invoke(
             person: PersonAgent,
             time: AbsoluteTime,
-            origin: StandardLocation,
+            origin: LocationId,
         ): DestinationChoiceCharacteristics = DestinationChoiceCharacteristicsImpl(
             person,
             time,
@@ -24,17 +24,17 @@ interface DestinationChoiceCharacteristics {
     }
 }
 
-fun DestinationChoiceCharacteristics.with(choice: StandardLocation) = DestinationAlternative(this, choice)
+fun DestinationChoiceCharacteristics.with(choice: LocationId) = DestinationAlternative(this, choice)
 
 data class DestinationChoiceCharacteristicsImpl(
     override val person: PersonAgent,
     override val time: AbsoluteTime,
-    override val origin: StandardLocation,
+    override val origin: LocationId,
 ) : DestinationChoiceCharacteristics {
 
     val random: Random
         get() = person.random
 }
 
-data class DestinationAlternative(val original: DestinationChoiceCharacteristics, val choice: StandardLocation) :
+data class DestinationAlternative(val original: DestinationChoiceCharacteristics, val choice: LocationId) :
     DestinationChoiceCharacteristics by original

@@ -7,16 +7,16 @@ import edu.kit.ifv.utils.units.Time
 import kotlin.time.Duration
 
 interface Impedance {
-    fun cost(from: HasZoneCorrespondence, to: HasZoneCorrespondence, mode: Mode, time: Time): Currency = costMetric(
+    fun cost(from: LocationId, to: LocationId, mode: Mode, time: Time): Currency = costMetric(
         mode,
         time,
     ).evaluate(from, to)
 
-    fun distance(from: HasZoneCorrespondence, to: HasZoneCorrespondence, mode: Mode): Distance = distanceMetric(
+    fun distance(from: LocationId, to: LocationId, mode: Mode): Distance = distanceMetric(
         mode,
     ).evaluate(from, to)
 
-    fun duration(from: HasZoneCorrespondence, to: HasZoneCorrespondence, mode: Mode, time: Time): Duration =
+    fun duration(from: LocationId, to: LocationId, mode: Mode, time: Time): Duration =
         durationMetric(
             mode,
             time,

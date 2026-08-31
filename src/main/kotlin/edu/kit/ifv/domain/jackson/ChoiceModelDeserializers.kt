@@ -6,6 +6,7 @@ import edu.kit.ifv.application.config.ModeChoiceFactory
 import edu.kit.ifv.domain.shared.behavior.AttractivenessModel
 import edu.kit.ifv.domain.shared.enums.Mode
 import edu.kit.ifv.domain.shared.location.Impedance
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.simulation.behavior.availability.ModeAvailabilityModel
 import edu.kit.ifv.domain.simulation.behavior.destinationchoice.DestinationChoiceCharacteristics
@@ -29,7 +30,7 @@ fun getDestinationChoiceModelType(): JavaType = TypeFactory.defaultInstance().co
     DestinationChoiceCharacteristics::class.java,
 )
 
-val legacyDestinationChoiceFactory = DestinationChoiceFactory<StandardLocation, DestinationChoiceCharacteristics> {
+val legacyDestinationChoiceFactory = DestinationChoiceFactory<LocationId, DestinationChoiceCharacteristics> {
         impedance: Impedance,
         attractivenessModel: AttractivenessModel,
         availabilityModel: ModeAvailabilityModel,

@@ -2,6 +2,8 @@ package edu.kit.ifv.domain.synthesis.behavior.cars.choicemodels
 import edu.kit.ifv.domain.shared.enums.areatype.SizebasedRegiostarClassification
 import edu.kit.ifv.domain.shared.enums.person.Employment
 import edu.kit.ifv.domain.shared.enums.person.Sex
+import edu.kit.ifv.domain.shared.location.LocationId
+import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.synthesis.attributes.household.HasNumberOfCars
 import edu.kit.ifv.domain.synthesis.attributes.household.MinimumHouseholdAttributes
 import edu.kit.ifv.domain.synthesis.attributes.person.MaximumPersonAttributes
@@ -30,6 +32,7 @@ data class EngineAlternative(
 
     companion object {
         fun <X> fromHousehold(
+            resolveLocation: (LocationId) -> StandardLocation,
             person: MaximumPersonAttributes,
             household: MinimalistHousehold<X, MaximumPersonAttributes>,
         ): EngineAlternative where X : MinimumHouseholdAttributes, X : HasNumberOfCars {
@@ -42,7 +45,7 @@ data class EngineAlternative(
                 age = person.age,
                 householdNumberOfCars = household.attributes.amountOfCars,
                 householdSize = household.size,
-                regionType = household.attributes.location.attributes.sizebasedRegiostarClassification,
+                regionType = resolveLocation(household.attributes.location).attributes.sizebasedRegiostarClassification,
                 isWorking = employment == Employment.FULLTIME,
                 isParttime = employment == Employment.PARTTIME,
                 isHomekeeper = employment == Employment.HOMEKEEPER,

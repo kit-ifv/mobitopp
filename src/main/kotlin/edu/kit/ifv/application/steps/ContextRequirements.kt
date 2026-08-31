@@ -12,9 +12,10 @@ import edu.kit.ifv.domain.shared.data.person.PersonId
 import edu.kit.ifv.domain.shared.datastructure.schedule.replanning.ReplanningStrategy
 import edu.kit.ifv.domain.shared.enums.Mode
 import edu.kit.ifv.domain.shared.location.Impedance
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.road.LocatableGraph
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
+import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import edu.kit.ifv.domain.simulation.agent.DrtProviderMessage
 import edu.kit.ifv.domain.simulation.agent.PersonMessage
 import edu.kit.ifv.domain.simulation.behavior.availability.ModeAvailabilityModel
@@ -116,20 +117,44 @@ interface HasPersonRepo<M : P, out P : Identifiable<PersonId>> : Context {
     }
 }
 
-interface HasZoneRepo<M : Z, out Z : Identifiable<ZoneId>> : Context {
-    val zoneRepository: Repository<Z, ZoneId>
+interface HasZoneRepo<M : Z, out Z : Identifiable<LocationId>> : Context {
+    val zoneRepository: Repository<Z, LocationId>
         get() = mutableZoneRepository
 
-    fun getZone(zoneId: ZoneId) = requireNotNull(zoneRepository[zoneId]) {
+    fun getZone(zoneId: LocationId) = requireNotNull(zoneRepository[zoneId]) {
         "Zone referenced id $zoneId could not be found in ${zoneRepository.name}: " +
             reportList(zoneRepository.elements.map { it.id }.toList())
     }
 
-    val mutableZoneRepository: MutableRepository<M, ZoneId>
+    fun getZone(zoneId: ZoneId) = requireNotNull(zoneRepository[zoneId.toLocationId()]) {
+        "Zone referenced id $zoneId could not be found in ${zoneRepository.name}: " +
+                reportList(zoneRepository.elements.map { it.id }.toList())
+    }
 
-    fun getMutableZone(zoneId: ZoneId) = requireNotNull(mutableZoneRepository[zoneId]) {
+    fun getZone(any: HasZoneCorrespondence) = getZone(any.zoneId)
+
+    val mutableZoneRepository: MutableRepository<M, LocationId>
+
+    fun getMutableZone(zoneId: LocationId) = requireNotNull(mutableZoneRepository[zoneId]) {
         "Mutable zone referenced id $zoneId could not be found in ${mutableZoneRepository.name}: " +
             reportList(mutableZoneRepository.elements.map { it.id }.toList())
+    }
+}
+
+interface HasLocationRepo<M : P, out P : Identifiable<LocationId>> : Context {
+    val locationRepository: Repository<M, LocationId>
+        get() = mutableLocationRepository
+
+    fun getLocation(id: LocationId) = requireNotNull(locationRepository[id]) {
+        "Location referenced id $id could not be found in ${locationRepository.name}: " +
+                reportList(locationRepository.elements.map { it.id }.toList())
+    }
+
+    val mutableLocationRepository: MutableRepository<M, LocationId>
+
+    fun getMutableLocation(id: LocationId) = requireNotNull(mutableLocationRepository[id]) {
+        "Mutable location referenced id $id could not be found in ${mutableLocationRepository.name}: " +
+                reportList(mutableLocationRepository.elements.map { it.id }.toList())
     }
 }
 
@@ -245,11 +270,11 @@ interface HasMutableAttractivenessModel : HasAttractivenessModel {
 }
 
 interface HasDestinationChoiceModel : Context {
-    val destinationChoiceModel: FixedChoiceModel<StandardLocation, DestinationChoiceCharacteristics>
+    val destinationChoiceModel: FixedChoiceModel<LocationId, DestinationChoiceCharacteristics>
 }
 
 interface HasMutableDestinationChoiceModel : HasDestinationChoiceModel {
-    override var destinationChoiceModel: FixedChoiceModel<StandardLocation, DestinationChoiceCharacteristics>
+    override var destinationChoiceModel: FixedChoiceModel<LocationId, DestinationChoiceCharacteristics>
 }
 
 interface HasModeChoiceModel : Context {

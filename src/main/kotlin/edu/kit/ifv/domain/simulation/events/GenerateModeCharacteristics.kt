@@ -1,6 +1,7 @@
 package edu.kit.ifv.domain.simulation.events
 import edu.kit.ifv.domain.shared.datastructure.schedule.LinkTrip
 import edu.kit.ifv.domain.shared.enums.Mode
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.simulation.agent.PersonAgent
 import edu.kit.ifv.domain.simulation.behavior.destinationchoice.DestinationChoiceCharacteristics
@@ -16,8 +17,8 @@ fun interface GenerateModeCharacteristics<out T> {
     operator fun invoke(
         person: PersonAgent,
         time: Time,
-        origin: StandardLocation,
-        destination: StandardLocation,
+        origin: LocationId,
+        destination: LocationId,
         currentChoices: Collection<Mode>,
         custom: Any?,
     ): T

@@ -1,6 +1,7 @@
 package edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.bandwidth
 import edu.kit.ifv.domain.shared.behavior.AttractivenessModel
 import edu.kit.ifv.domain.shared.enums.ActivityType
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 
 /**
@@ -11,7 +12,7 @@ data class LocationAlternative(val attractivenessModel: AttractivenessModel, val
     /**
      * We can extrapolate the attractiveness by simply evaluating the location.
      */
-    fun attractiveness(location: StandardLocation) = location.zoneId.let {
+    fun attractiveness(location: LocationId) = location.let {
         attractivenessModel.attractivenessFor(it, activityType)
     }
 }

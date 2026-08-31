@@ -1,8 +1,5 @@
 package edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased
-import edu.kit.ifv.core.modelsteps.resources.Repository
 import edu.kit.ifv.domain.shared.location.LocationId
-import edu.kit.ifv.domain.shared.location.StandardLocation
-import edu.kit.ifv.domain.shared.location.toStandardLocation
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.utils.csv.DefaultCsvParser
 import java.nio.file.Path
@@ -60,14 +57,12 @@ class CommuterDemandsMatrix(
          * The converter is converting the zoneId of the location based on the file mapping and thus requires the presence
          * of the zone field within the location.
          */
-        context(locationRepo: Repository<StandardLocation, LocationId>)
         fun parse(mappingFile: Path, commuterFile: Path): CommuterDemandsMatrix {
             val match = readZoneToCommunity(mappingFile)
-            return readCommuters(commuterFile) {
-                val zoneID = it.toStandardLocation().zoneId
+            return readCommuters(commuterFile) { location ->
 
-                match[zoneID] ?: CommunityNumber.INVALID.also {
-                    "Zone id $zoneID cannot be converted to a community number." +
+                match[location.zoneId] ?: CommunityNumber.INVALID.also {
+                    "Location id $location cannot be converted to a community number." +
                         " Check that the file: $mappingFile contains the zone ID"
                 }
             }

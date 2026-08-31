@@ -4,6 +4,7 @@ import edu.kit.ifv.core.datastructure.matrix.IndexEncoder
 import edu.kit.ifv.core.datastructure.matrix.MappedDoubleMatrix
 import edu.kit.ifv.domain.shared.datastructure.matrix.visum.VisumMatrixParser
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
+import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import java.nio.file.Path
 
 class StandardMatrix private constructor(
@@ -11,9 +12,9 @@ class StandardMatrix private constructor(
     private val indexLookup: Map<ZoneId, Int>,
     private val sourcePath: Path?,
 ) : ZoneIdMatrix,
-    MappedDoubleMatrix<ZoneId> {
+    MappedDoubleMatrix<HasZoneCorrespondence> {
 
-    override val converter: IndexEncoder<ZoneId> = IndexEncoder {
+    override val converter: IndexEncoder<HasZoneCorrespondence> = IndexEncoder {
         indexLookup[it] ?: throw NoSuchElementException(
             "There is no zone id in the lookup $it. Source: ${sourcePath ?: "undefined"}",
         )
