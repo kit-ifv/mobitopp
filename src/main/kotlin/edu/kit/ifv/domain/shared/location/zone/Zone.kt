@@ -1,5 +1,4 @@
 package edu.kit.ifv.domain.shared.location.zone
-import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasLocationId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import org.locationtech.jts.geom.Point

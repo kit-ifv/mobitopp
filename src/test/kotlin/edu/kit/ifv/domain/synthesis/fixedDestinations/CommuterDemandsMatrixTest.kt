@@ -3,6 +3,7 @@
 package edu.kit.ifv.domain.synthesis.fixedDestinations
 import edu.kit.ifv.BIELEFELD
 import edu.kit.ifv.ZoneTestAttributesFake
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
@@ -53,7 +54,7 @@ class CommuterDemandsMatrixTest {
         assertEquals(concreteDemands[3], 1.5)
         val copy = concreteDemands.copy()
 
-        copy.decreaseDemandFor(bielefeld)
+        copy.decreaseDemandFor(bielefeld.id)
         assertEquals(concreteDemands[2], 1.0)
         assertEquals(concreteDemands[3], 1.5)
         assertEquals(copy[1], 0.0)
@@ -68,7 +69,7 @@ class CommuterDemandsMatrixTest {
     fun decreaseDemandForNonexistingDoesNothing() {
         val demands = CommuterDemandsMatrix(converter = { CommunityNumber(1) })
         val demandFor = demands[1]
-        demandFor.decreaseDemandFor(bielefeld)
+        demandFor.decreaseDemandFor(bielefeld.id)
         assertEquals(demandFor[1], 0.0)
         demandFor[1] = 1.0
         assertEquals(demandFor.total, 1.0)
@@ -85,7 +86,7 @@ class CommuterDemandsMatrixTest {
         assertTrue(concreteDemands.contains(2))
         assertTrue(concreteDemands.contains(3))
         assertEquals(demands.total, 2.5)
-        concreteDemands.decreaseDemandFor(bielefeld)
+        concreteDemands.decreaseDemandFor(bielefeld.id)
         assertEquals(demands.total, 2.5) // Should be copied and thus unaffected
         assertEquals(concreteDemands.total, 1.5)
 
@@ -105,10 +106,10 @@ class CommuterDemandsMatrixTest {
     @Test
     fun properParsing() {
         val demands = CommuterDemandsMatrix.parseRastatt()
-        assertEquals(demands.convert(6113.toZone().centroidLocation), CommunityNumber(8216043))
-        assertEquals(demands.convert(10015.toZone().centroidLocation), CommunityNumber(10015))
-        assertEquals(demands.convert(6650.toZone().centroidLocation), CommunityNumber(8211000))
-        assertEquals(demands.convert(6114.toZone().centroidLocation), CommunityNumber(8216043))
+        assertEquals(demands.convert(6113.toZone().id), CommunityNumber(8216043))
+        assertEquals(demands.convert(10015.toZone().id), CommunityNumber(10015))
+        assertEquals(demands.convert(6650.toZone().id), CommunityNumber(8211000))
+        assertEquals(demands.convert(6114.toZone().id), CommunityNumber(8216043))
 
         val demandFor = demands[8216052]
         assertTrue(10002 in demandFor)
@@ -121,11 +122,11 @@ class CommuterDemandsMatrixTest {
     @Test
     fun parseNonexistingCommunity() {
         val demands = CommuterDemandsMatrix.parseRastatt()
-        assertEquals(CommunityNumber.INVALID, demands.convert(42.toZone().centroidLocation))
+        assertEquals(CommunityNumber.INVALID, demands.convert(42.toZone().id))
     }
 
     private fun Number.toZone(): MaximalZone = MaximalZone(
-        ZoneId(toLong()),
+        LocationId(toLong()),
         ZoneTestAttributesFake(),
     )
 

@@ -80,7 +80,7 @@ class RidepoolingScenario {
                 scenarioName = "RidepoolingScenario",
                 destinationChoiceModel = RandomChoiceModel(
                     "random destination",
-                    zones.map { it.centroidLocation }.toSet(),
+                    zones.map { it.id }.toSet(),
                 ),
                 modeChoiceModel = FixedOrderChoiceModel(
                     "prefer ridepooling",
@@ -99,12 +99,12 @@ class RidepoolingScenario {
             val agents = builder.buildPersonAgents(households)
 
             agents.forEach { person ->
-                val dest = zones.first { it.id != person.location.zoneId }
+                val dest = zones.first { it.id != person.location }
                 val sharedResources = availability.currentlyAffectedProviders(
                     legacyChoiceModelModes.options,
                     person,
                     5.hours.sinceStart,
-                    dest.centroidLocation,
+                    dest.id,
                 )
 
                 if (!sharedResources.any { it is DrtProviderAgent }) {
@@ -113,7 +113,7 @@ class RidepoolingScenario {
                         legacyChoiceModelModes.options,
                         person,
                         5.hours.sinceStart,
-                        dest.centroidLocation,
+                        dest.id,
                     )
                     print(res)
                 }

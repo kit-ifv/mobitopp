@@ -62,7 +62,7 @@ class ActConfig {
     lateinit var location2: StandardLocation
 
     fun toActivity(): Activity = Activity.fromDuration(
-        location,
+        location.id,
         startTime.toDouble().hours.sinceStart,
         duration.toDouble().hours,
         earliestStartTime.toDouble().hours.sinceStart,

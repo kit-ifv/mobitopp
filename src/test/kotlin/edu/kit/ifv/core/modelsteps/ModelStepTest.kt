@@ -1,5 +1,5 @@
 package edu.kit.ifv.core.modelsteps
-import assertNotContains
+import edu.kit.ifv.utils.assertNotContains
 import edu.kit.ifv.core.modelsteps.resources.CsvResource
 import edu.kit.ifv.core.modelsteps.resources.MapRepository
 import edu.kit.ifv.core.modelsteps.resources.MutableRepository

@@ -28,7 +28,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 
 class BandwidthLocatorTest : SynthesisTest() {
-    private val testZone = MaximalZone(ZoneId(1L), ZoneTestAttributesFake())
+    private val testZone = MaximalZone(LocationId.next(ZoneId(1L)), ZoneTestAttributesFake())
     private val myActivityType = object : ActivityType {
         override val description: String = "A test Activity"
         override val code: Int = 42
@@ -46,7 +46,7 @@ class BandwidthLocatorTest : SynthesisTest() {
     @BeforeTest
     fun setup() {
         attractivenessModel = ControllableAttractiveness()
-        attractivenessModel[testZone.zoneId, myActivityType] = E
+        attractivenessModel[testZone.id, myActivityType] = E
     }
 
     @Test
@@ -91,9 +91,8 @@ class BandwidthLocatorTest : SynthesisTest() {
         val model = standardBandwidthChoiceModel.build(parameters).copy(
             selectionFunction = SelectionFunction { o, _ -> o.maxBy { it.value }.key },
         )
-        val distanceMetric: DistanceMetric = DistanceMetric {} // TODO
         val locator = BandwidthLocator<Attrs>(
-            distanceMetric = distanceMetric,
+            distanceMetric = { id1, id2 -> 1.kilometers }, // TODO: Richtige DistanceMetric finden !!!!
             locationResolver = { id ->
                 locations.find { id == it.id }!!
             },
@@ -105,7 +104,7 @@ class BandwidthLocatorTest : SynthesisTest() {
         )
 
         val output = locator.validTargetsForAgent(person).discardMetric()
-        assertContentEquals(output, listOf(loc2, loc3, loc4))
+        assertContentEquals(output, listOf(loc2.id, loc3.id, loc4.id))
 
         val location = locator.locate(person)
         assertEquals(location, loc2.id)
@@ -135,11 +134,11 @@ class BandwidthLocatorTest : SynthesisTest() {
         )
         val model = standardBandwidthChoiceModel.build(parameters)
         val sit1 = WithMetric(
-            testZone.spawnFakeLoc(),
+            testZone.spawnFakeLoc().id,
             1.kilometers,
         )
-        val sit2 = WithMetric(testZone.spawnFakeLoc(), 2.kilometers)
-        val sit3 = WithMetric(testZone.spawnFakeLoc(), 3.kilometers)
+        val sit2 = WithMetric(testZone.spawnFakeLoc().id, 2.kilometers)
+        val sit3 = WithMetric(testZone.spawnFakeLoc().id, 3.kilometers)
         context(LocationAlternative(attractivenessModel, myActivityType)) {
             assertEquals(1.0, model.utility(sit1))
             assertEquals(0.5, model.utility(sit2))

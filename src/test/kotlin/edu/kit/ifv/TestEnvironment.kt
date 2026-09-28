@@ -62,13 +62,17 @@ fun main() {
     println(b)
 }
 val TEST_ZONE =
-    MaximalZone(42.toZoneId(), ZoneTestAttributesFake())
+    MaximalZone(LocationId.create(42.toZoneId()), ZoneTestAttributesFake())
 
-class TestZone(override val zoneId: ZoneId, override val attributes: HasRegionType) : Zone<HasRegionType> {
+class TestZone(
+    override val id: LocationId,
+    override val attributes: HasRegionType
+) : Zone<HasRegionType> {
+    override val zoneId: ZoneId = id.zoneId
     private class AttributeImpl(override val regionType: RegionType) : HasRegionType
 
     constructor(zoneId: Number, regionType: RegionType = RegioStaR17.URBAN_AREA_METRO) : this(
-        ZoneId(zoneId.toLong()),
+        LocationId.create(zoneId.toZoneId()),
         AttributeImpl(regionType),
     )
 
@@ -76,7 +80,7 @@ class TestZone(override val zoneId: ZoneId, override val attributes: HasRegionTy
 }
 
 fun generateZones(numElements: Int): List<MaximalZone> = (0..<numElements).map {
-    MaximalZone(it.toZoneId(), attributes = ZoneTestAttributesFake())
+    MaximalZone(LocationId.create(it.toZoneId()), attributes = ZoneTestAttributesFake())
 }
 
 class ZoneTestAttributesFake(

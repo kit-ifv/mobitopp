@@ -1,6 +1,4 @@
 package edu.kit.ifv.domain.shared.location
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasLocationId
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import edu.kit.ifv.units.Currency
 import edu.kit.ifv.units.Distance
 import kotlin.time.Duration

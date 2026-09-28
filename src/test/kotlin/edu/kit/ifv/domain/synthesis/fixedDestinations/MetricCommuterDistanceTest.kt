@@ -210,8 +210,8 @@ class MetricCommuterDistanceTest : SynthesisTest() {
 
     @Test
     fun testLocationBased() {
-        val strategy = CommuterDistance<Attrs>()
-        val home = testZone1.spawnLocation(PointCreator.createWGS(0.0, 0.0))
+        val strategy = CommuterDistance<Attrs>(distances)
+        val home = testZone1.spawnLocation(coordinate = PointCreator.createWGS(0.0, 0.0))
         val household = home.createHousehold(Attrs::copy) {
             person {
                 Attrs(
@@ -221,7 +221,7 @@ class MetricCommuterDistanceTest : SynthesisTest() {
                 )
             }
         }
-        val work1 = testZone1.spawnLocation(PointCreator.createWGS(0.0, 0.0))
+        val work1 = testZone1.spawnLocation(coordinate = PointCreator.createWGS(0.0, 0.0))
 
         assertEquals(strategy.differenceToCommuteDistance(household[0], work1.id), 1.0.kilometers)
     }
@@ -271,7 +271,7 @@ open class AsymmetricMockDistance(private val default: Distance = 0.kilometers) 
     operator fun get(origin: HasZoneCorrespondence, destination: HasZoneCorrespondence): Distance =
         (map[origin] ?: mutableMapOf())[destination] ?: default
 
-    override fun evaluate(origin: HasZoneCorrespondence, destination: HasZoneCorrespondence): Distance = get(
+    override fun evaluate(origin: LocationId, destination: LocationId): Distance = get(
         origin,
         destination,
     )

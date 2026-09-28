@@ -1,7 +1,7 @@
 @file:Suppress("FunctionNameMaxLength")
 
 package edu.kit.ifv.utils.csv
-import assertEmpty
+import edu.kit.ifv.utils.assertEmpty
 import edu.kit.ifv.utils.ConsoleCaptor
 import edu.kit.ifv.utils.ErrorHandling
 import edu.kit.ifv.utils.collections.muteProgressBars

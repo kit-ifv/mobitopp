@@ -95,7 +95,7 @@ class BinaryConversionTest {
     fun testHousehold() {
         val path = Path("src/test/resources/tempOutput/household.bin")
         val writer = BinaryHouseholdWriter()
-        val reader = BinaryHouseholdReader({ zone }, 1L)
+        val reader = BinaryHouseholdReader( 1L)
         writer.toBinary(path, listOf(hh1, hh2))
         val households = reader.fromBinary(path)
         households[0].let {

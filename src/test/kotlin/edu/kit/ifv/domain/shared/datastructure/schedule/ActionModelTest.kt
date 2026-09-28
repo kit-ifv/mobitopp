@@ -1,5 +1,5 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule
-import START
+import edu.kit.ifv.utils.START
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Action
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Activity
 import edu.kit.ifv.domain.shared.datastructure.schedule.plans.ActionModel

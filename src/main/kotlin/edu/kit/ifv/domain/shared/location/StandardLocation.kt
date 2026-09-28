@@ -1,6 +1,7 @@
 package edu.kit.ifv.domain.shared.location
 import edu.kit.ifv.domain.shared.enums.areatype.RegioStaR17
 import edu.kit.ifv.domain.shared.enums.areatype.RegionType
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.attributes.StandardLocationAttributes
 import edu.kit.ifv.domain.shared.location.parser.LocationBinaryRecord
 import edu.kit.ifv.domain.shared.location.road.RoadAccess
@@ -28,6 +29,10 @@ interface StandardLocation :
         this.id,
         this.attributes.roadAccess,
         this.position,
+    )
+
+    override fun simplify() = LocationBinaryRecord(
+        this.id, this.position, this.attributes.roadAccess
     )
 
     companion object {
@@ -58,7 +63,10 @@ interface StandardLocation :
             roadAccess: RoadAccess,
         ): StandardLocation = StandardLocationImpl(LocationId.next(zone), position, zone, roadAccess)
 
-
+        /**
+         * Represents an invalid Location.
+         * Caution: Only with invalid locationId
+         */
         val LOCATION_UNKNOWN = StandardLocation(
             invalidLocationId,
             invalidPoint,
@@ -66,10 +74,25 @@ interface StandardLocation :
             RoadAccess.INVALID,
         )
 
-        fun fromId(zoneId: ZoneId) = StandardLocation(
+        /**
+         * Only for testing. Has a valid LocationId.
+         */
+        fun createTestLocation(
+            id: Number? = null,
+            zone: Zone<HasRegionType> = invalidZone,
+            position: Point = invalidPoint,
+            roadAccess: RoadAccess = RoadAccess.INVALID
+        ) = StandardLocation(
+            locationId = if (id == null) LocationId.next(zone) else LocationId.create(zone.zoneId, id.toLong()),
+            position,
+            zone,
+            roadAccess,
+        )
+
+        fun fromZoneId(any: HasZoneCorrespondence) = StandardLocation(
             invalidLocationId,
             invalidPoint,
-            zoneLookup.getOrPut(zoneId) {
+            zoneLookup.getOrPut(any.zoneId) {
                 invalidZone
             },
             RoadAccess.INVALID,

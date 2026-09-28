@@ -1,7 +1,7 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule
-import OTHER
-import START
-import THIRD
+import edu.kit.ifv.utils.OTHER
+import edu.kit.ifv.utils.START
+import edu.kit.ifv.utils.THIRD
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Activity
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Leg
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.isConsistent

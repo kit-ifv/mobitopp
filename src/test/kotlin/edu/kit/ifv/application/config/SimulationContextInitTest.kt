@@ -18,6 +18,7 @@ import edu.kit.ifv.core.modelsteps.resources.MapRepository
 import edu.kit.ifv.core.modelsteps.resources.MutableRepository
 import edu.kit.ifv.domain.shared.enums.areatype.RegioStaR17
 import edu.kit.ifv.domain.shared.enums.areatype.RegionType
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.units.CurrencyUnit
@@ -45,8 +46,7 @@ data class MyContext(
 
     override fun clone(): MyContext = this.copy()
 
-    override val mutableZoneRepository: MutableRepository<MaximalZone, ZoneId> =
-        MapRepository<MaximalZone, ZoneId>("zones")
+    override val mutableZoneRepository: MutableRepository<MaximalZone, LocationId> = MapRepository("zones")
 }
 
 @Suppress("LongParameterList")

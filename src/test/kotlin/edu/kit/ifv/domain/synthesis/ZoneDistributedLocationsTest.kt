@@ -6,6 +6,7 @@ import edu.kit.ifv.VisumLocale
 import edu.kit.ifv.ZoneType
 import edu.kit.ifv.domain.shared.enums.areatype.RegioStaR17
 import edu.kit.ifv.domain.shared.enums.areatype.RegionType
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
@@ -67,10 +68,13 @@ class ZoneDistributedLocationsTest {
         HasVisumId,
         HasRegionType
 
-    private class AdvancedZone(override val zoneId: ZoneId, override val attributes: NecessaryAttributes) :
+    private class AdvancedZone(override val id: LocationId, override val attributes: NecessaryAttributes) :
         Zone<NecessaryAttributes> {
+
+            override val zoneId: ZoneId = id.zoneId
+
         constructor(id: Number, visumId: Number) : this(
-            zoneId = id.toZoneId(),
+            id = LocationId.create(id.toZoneId()),
             NecessaryAttributes(
                 visumId.toInt(),
                 RegioStaR17.URBAN_AREA_METRO,

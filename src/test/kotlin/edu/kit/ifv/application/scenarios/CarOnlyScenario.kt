@@ -10,6 +10,7 @@ import edu.kit.ifv.core.statemachine.usage.renderAsPumlTimingDiagram
 import edu.kit.ifv.core.statemachine.usage.withRecording
 import edu.kit.ifv.domain.shared.enums.LegacyMode
 import edu.kit.ifv.domain.shared.enums.legacyChoiceModelModes
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.simulation.agent.BuildAgents
 import edu.kit.ifv.domain.simulation.behavior.availability.defaultAvailabilityModel
@@ -58,9 +59,9 @@ class CarOnlyScenario {
         val car = legacyModes.car
 
         context(impedance) {
-            val destinationChoice = RandomChoiceModel<StandardLocation, DestinationChoiceCharacteristics>(
+            val destinationChoice = RandomChoiceModel<LocationId, DestinationChoiceCharacteristics>(
                 "random destination",
-                zones.map { it.centroidLocation }.toSet(),
+                zones.map { it.id }.toSet(),
             )
             val modeChoice = FixedOrderChoiceModel(
                 "prefer car",

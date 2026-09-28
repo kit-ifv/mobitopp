@@ -1,13 +1,22 @@
+package edu.kit.ifv.utils
+
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import kotlin.test.asserter
 
 /**
  * Four example locations for testing
  */
-val START = StandardLocation.LOCATION_UNKNOWN
-val OTHER = StandardLocation.LOCATION_UNKNOWN
-val THIRD = StandardLocation.LOCATION_UNKNOWN
-val FOURTH = StandardLocation.LOCATION_UNKNOWN
+val START_REF = StandardLocation.createTestLocation(1)
+val OTHER_REF = StandardLocation.createTestLocation(2)
+val THIRD_REF = StandardLocation.createTestLocation(3)
+val FOURTH_REF = StandardLocation.createTestLocation(4)
+
+val START = START_REF.id
+val OTHER = OTHER_REF.id
+val THIRD = THIRD_REF.id
+val FOURTH = FOURTH_REF.id
+
+
 
 internal fun messagePrefix(message: String?) = if (message == null) "" else "$message. "
 

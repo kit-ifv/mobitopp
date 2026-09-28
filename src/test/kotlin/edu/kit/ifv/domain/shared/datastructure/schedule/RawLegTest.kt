@@ -1,6 +1,6 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule
-import OTHER
-import START
+import edu.kit.ifv.utils.OTHER
+import edu.kit.ifv.utils.START
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Leg
 import edu.kit.ifv.utils.units.sinceStart
 import kotlin.test.Test

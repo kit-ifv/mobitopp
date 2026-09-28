@@ -95,15 +95,15 @@ open class SynthesisTest {
     }
 
     protected fun fakeLocation() = FakeCoord()
-    protected fun Zone<HasRegionType>.spawnFakeLoc(): StandardLocation {
+    protected fun Zone<HasRegionType>.spawnFakeLoc(id: LocationId = LocationId.next(this.zoneId)): StandardLocation {
         val point: Point = GeometryFactory().createPoint(Coordinate(counter, counter)).also { counter++ }
-        return StandardLocation(LocationId.next(this.zoneId), point, this, RoadAccess.INVALID)
+        return StandardLocation(id, point, this, RoadAccess.INVALID)
     }
 
     private var counter: Double = .0
 
-    protected fun Zone<HasRegionType>.spawnLocation(coordinate: Point): StandardLocation =
-        StandardLocation(LocationId.next(this.zoneId), coordinate, this, RoadAccess.INVALID)
+    protected fun Zone<HasRegionType>.spawnLocation(id: LocationId = LocationId.next(this.zoneId), coordinate: Point): StandardLocation =
+        StandardLocation(id, coordinate, this, RoadAccess.INVALID)
 
     protected class FakeCoord :
         Location<HasZoneCorrespondence>,
@@ -115,7 +115,7 @@ open class SynthesisTest {
             get() = attributes.zoneId
         override val position: Point
             get() = error("The Fake Coord should never have to resolve its point")
-        override val attributes: HasZoneId = object : HasZoneId {
+        override val attributes: HasZoneCorrespondence = object : HasZoneCorrespondence {
             override val zoneId: ZoneId = ZoneId(idx)
         }
         override val id: LocationId

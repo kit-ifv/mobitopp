@@ -1,7 +1,8 @@
 package edu.kit.ifv.domain.synthesis.behavior.domain
-import assertNotContains
+import edu.kit.ifv.utils.assertNotContains
 import edu.kit.ifv.domain.shared.enums.household.EconomicStatus
 import edu.kit.ifv.domain.shared.enums.household.HouseholdType
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.synthesis.SynthesisHousehold
 import edu.kit.ifv.domain.synthesis.attributes.household.MinimumHouseholdAttributes
@@ -20,13 +21,12 @@ class SynthesisHouseholdTest {
         override val income: Currency,
         override val type: HouseholdType,
         @CsvIgnore
-        override var location: StandardLocation,
+        override var location: LocationId,
         val economicStatus: EconomicStatus = EconomicStatus.MIDDLE,
     ) : MinimumHouseholdAttributes {
-        val zoneID get() = location.zoneId
 
-        @CsvIgnore
-        val x get() = location.position.x
+        //@CsvIgnore
+        // val x get() = location.position.x
     }
 
     @Test
@@ -35,7 +35,7 @@ class SynthesisHouseholdTest {
             attributes = TestAttributes(
                 income = 1.euros,
                 type = HouseholdType.UNDEFINED,
-                location = StandardLocation.LOCATION_UNKNOWN,
+                location = StandardLocation.LOCATION_UNKNOWN.id,
             ),
 
         )

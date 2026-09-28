@@ -72,7 +72,7 @@ class RidesharingOnlyScenario {
                 scenarioName = "RidesharingOnlyScenario",
                 destinationChoiceModel = RandomChoiceModel(
                     "random destination",
-                    zones.map { it.centroidLocation }.toSet(),
+                    zones.map { it.id }.toSet(),
                 ),
                 modeChoiceModel = FixedOrderChoiceModel(
                     "prefer ridesharing",
@@ -90,12 +90,12 @@ class RidesharingOnlyScenario {
             val agents = builder.buildPersonAgents(households)
 
             agents.forEach { person ->
-                val dest = zones.first { it.id != person.location.zoneId }
+                val dest = zones.first { it.id != person.location }
                 val sharedResources = availability.currentlyAffectedProviders(
                     legacyChoiceModelModes.options,
                     person,
                     AbsoluteTime.START,
-                    dest.centroidLocation,
+                    dest.id,
                 )
 
                 assertTrue(
