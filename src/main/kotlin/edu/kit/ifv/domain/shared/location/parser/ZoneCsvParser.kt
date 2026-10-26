@@ -57,7 +57,7 @@ fun createZoneCsvParser(csvConfig: ZoneCsvConfig): DefaultCsvParser<MaximalZone>
         )
 
         MaximalZone(
-            id = LocationId(row.long(columns.idColumn)),
+            id = LocationId.create(ZoneId(row.long(columns.idColumn))),
             attributes = attributes,
 
         )

@@ -38,14 +38,14 @@ object LocationUtils {
     }
 
     fun ByteBuffer.decodeNakedLocation(): ZonedRoadAccessLocationRecord {
-        val zoneId = LocationId(long) // Reading zone ID
+        val locationId = LocationId(long) // Reading zone ID
         val coordinate = PointCreator.createWGS(
             double,
             double,
         ) // Reading latitude and longitude
         val roadAccess = RoadAccess(long, double.share()) // Reading roadId and position
 
-        return ZonedRoadAccessLocationRecord(zoneId, roadAccess, coordinate)
+        return ZonedRoadAccessLocationRecord(locationId, roadAccess, coordinate)
     }
 
     /**

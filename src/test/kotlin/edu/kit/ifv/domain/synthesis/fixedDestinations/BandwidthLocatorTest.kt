@@ -4,7 +4,6 @@ package edu.kit.ifv.domain.synthesis.fixedDestinations
 import edu.kit.ifv.ZoneTestAttributesFake
 import edu.kit.ifv.domain.shared.enums.ActivityType
 import edu.kit.ifv.domain.shared.enums.person.Sex
-import edu.kit.ifv.domain.shared.location.DistanceMetric
 import edu.kit.ifv.domain.shared.location.Location
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
@@ -62,6 +61,7 @@ class BandwidthLocatorTest : SynthesisTest() {
         val loc7 = testZone.spawnUTM(LocationId.next(zoneId), 0, 7000)
 
         val locations = listOf(loc1, loc2, loc3, loc4, loc5, loc6, loc7)
+        val locationsToId = locations.associateBy { it.id }
         val hh = home.createHousehold(Attrs::copy) {
             person {
                 Attrs(
@@ -92,7 +92,7 @@ class BandwidthLocatorTest : SynthesisTest() {
             selectionFunction = SelectionFunction { o, _ -> o.maxBy { it.value }.key },
         )
         val locator = BandwidthLocator<Attrs>(
-            distanceMetric = { id1, id2 -> 1.kilometers }, // TODO: Richtige DistanceMetric finden !!!!
+            distanceMetric = { id1, id2 -> locationsToId[id1]?.distance(locationsToId[id2]!!) ?: 0.kilometers},
             locationResolver = { id ->
                 locations.find { id == it.id }!!
             },

@@ -5,6 +5,7 @@ import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.jts.PointCreator
 import edu.kit.ifv.domain.shared.location.parser.LocationUtils.decodeNakedLocation
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
+import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.MaximumZoneAttributesImpl
 import edu.kit.ifv.units.meters
 import edu.kit.ifv.utils.binary.BinaryReader
@@ -35,7 +36,7 @@ class BinaryZoneReader(val seed: Long, private val regionCode: Decodable<RegionT
     }
 
     override fun ByteBuffer.decode(stringLength: Int): MaximalZone {
-        val locationId = LocationId(long)
+        val locationId = LocationId.create(ZoneId(long))
         val centroid = PointCreator.createWGS(double, double)
         val visumId = long // advance the reader, the visumId field is no longer needed in the construction of a zone
         val name = readString(stringLength) // advance and drop the name field
@@ -103,7 +104,7 @@ class BinaryZoneWriter : BinaryWriter<MaximalZone> {
 
     fun DataOutputStream.encodeZone(zone: MaximalZone, maxNameLength: Int) {
         zone.run {
-            writeLong(id.value)
+            writeLong(id.zoneId.value)
             writeDouble(attributes.centroid.x)
             writeDouble(attributes.centroid.y)
             writeLong(attributes.visumId)
