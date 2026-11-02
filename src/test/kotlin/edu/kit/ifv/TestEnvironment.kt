@@ -80,7 +80,7 @@ class TestZone(
 }
 
 fun generateZones(numElements: Int): List<MaximalZone> = (0..<numElements).map {
-    MaximalZone(LocationId.create(it.toZoneId()), attributes = ZoneTestAttributesFake())
+    MaximalZone(it.toZoneId().toLocationId(), attributes = ZoneTestAttributesFake())
 }
 
 class ZoneTestAttributesFake(

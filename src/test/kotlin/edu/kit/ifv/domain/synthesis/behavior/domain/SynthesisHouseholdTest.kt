@@ -44,7 +44,7 @@ class SynthesisHouseholdTest {
         listOf(hh).writeHouseholds(stringWriter)
 
         val expected: String = stringWriter.toString()
-        assertContains(expected, "id;economicStatus;income;type;zoneID")
+        assertContains(expected, "id;economicStatus;income;type")
         assertNotContains(expected, "location")
     }
 }

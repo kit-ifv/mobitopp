@@ -13,6 +13,6 @@ data class LocationAlternative(val attractivenessModel: AttractivenessModel, val
      * We can extrapolate the attractiveness by simply evaluating the location.
      */
     fun attractiveness(location: LocationId) = location.let {
-        attractivenessModel.attractivenessFor(it, activityType)
+        attractivenessModel.attractivenessFor(location.getZoneIdLocation(), activityType)
     }
 }

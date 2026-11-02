@@ -78,12 +78,12 @@ interface StandardLocation :
          * Only for testing. Has a valid LocationId.
          */
         fun createTestLocation(
-            id: Number? = null,
+            id: LocationId,
             zone: Zone<HasRegionType> = invalidZone,
             position: Point = invalidPoint,
             roadAccess: RoadAccess = RoadAccess.INVALID
         ) = StandardLocation(
-            locationId = if (id == null) LocationId.next(zone) else LocationId.create(zone.zoneId, id.toLong()),
+            locationId = id,
             position,
             zone,
             roadAccess,

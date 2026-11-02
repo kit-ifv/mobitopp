@@ -23,20 +23,20 @@ class CommuterDemandsMatrixTest {
         val c1 = CommunityNumber(1)
         val c2 = CommunityNumber(2)
         val demands = CommuterDemandsMatrix(converter = { throw NotImplementedError() })
-        assertEquals(demands[1, 2], 0.0)
-        assertEquals(demands[c1, c2], 0.0)
+        assertEquals(0.0, demands[1, 2])
+        assertEquals(0.0, demands[c1, c2])
         demands[1, 2] = 1.0
 
-        assertEquals(demands[1, 2], 1.0)
-        assertEquals(demands[c1, c2], 1.0)
-        assertEquals(demands[2, 1], 0.0)
-        assertEquals(demands[c2, c1], 0.0)
+        assertEquals(1.0, demands[1, 2])
+        assertEquals(1.0, demands[c1, c2])
+        assertEquals(0.0, demands[2, 1])
+        assertEquals(0.0, demands[c2, c1])
 
         demands[c2, c1] = 2.0
 
-        assertEquals(demands[2, 1], 2.0)
-        assertEquals(demands[c2, c1], 2.0)
-        assertEquals(demands.total, 3.0)
+        assertEquals(2.0, demands[2, 1])
+        assertEquals(2.0, demands[c2, c1])
+        assertEquals(3.0, demands.total)
     }
 
     @Test
@@ -113,10 +113,10 @@ class CommuterDemandsMatrixTest {
 
         val demandFor = demands[8216052]
         assertTrue(10002 in demandFor)
-        assertEquals(demandFor[10002], 0.0)
+        assertEquals(0.0, demandFor[10002])
 
         assertTrue(10006 in demandFor)
-        assertEquals(demandFor[10006], 42.0)
+        assertEquals(42.0, demandFor[10006])
     }
 
     @Test

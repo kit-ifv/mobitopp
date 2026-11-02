@@ -23,7 +23,9 @@ value class ZoneId(val value: Long) : Comparable<ZoneId>, HasZoneCorrespondence 
      */
     fun toLocationId(): LocationId = LocationId.create(this)
 
-
+    companion object {
+        val INVALID = ZoneId(-1)
+    }
 }
 
 fun Number.toZoneId() = ZoneId(this.toLong())

@@ -24,6 +24,11 @@ value class LocationId(val value: Long) :
      */
     fun containsOnlyZone() = (getLocalId() <= 0L) && (value ushr LOCATION_BITS != 0L)
 
+    /**s
+     * Returns the zoneId as LocationId instance.
+     */
+    fun getZoneIdLocation(): LocationId = create(zoneId)
+
 
     /**
      * Compares this object with the specified object for order. Returns zero if this object is equal
@@ -49,3 +54,5 @@ value class LocationId(val value: Long) :
         fun next(zone: HasZoneCorrespondence): LocationId = LOCATION_ID_GENERATOR.next(zone);
     }
 }
+
+fun Number.toLocationId(zoneId: ZoneId = ZoneId.INVALID): LocationId = LocationId.create(zoneId,this.toLong())

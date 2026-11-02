@@ -10,5 +10,8 @@ interface Zone<out T> : HasLocationId, HasZoneCorrespondence {
     override val zoneId: ZoneId
         get() = id.zoneId
 
+    /**
+     * Checks if a location contains to a zone by its id.
+     */
     operator fun contains(location: HasZoneCorrespondence): Boolean = zoneId == location.zoneId
 }

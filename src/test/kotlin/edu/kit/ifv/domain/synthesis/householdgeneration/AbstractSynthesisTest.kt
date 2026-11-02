@@ -2,14 +2,11 @@ package edu.kit.ifv.domain.synthesis.householdgeneration
 import edu.kit.ifv.TestZone
 import edu.kit.ifv.domain.shared.enums.household.HouseholdType
 import edu.kit.ifv.domain.shared.enums.person.Sex
-import edu.kit.ifv.domain.shared.location.Location
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.Zone
-import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import edu.kit.ifv.domain.synthesis.SynthesisHousehold
 import edu.kit.ifv.domain.synthesis.attributes.household.MinimumHouseholdAttributes
 import edu.kit.ifv.domain.synthesis.attributes.household.MinimumHouseholdAttributesImpl
@@ -52,14 +49,14 @@ class ToolTest : SynthesisTest() {
                 )
             }
         }
-        assertEquals(household.size, 2)
+        assertEquals(2, household.size)
         val firstPerson = household.members[0]
-        assertEquals(firstPerson.age, firstAge)
-        assertEquals(firstPerson.sex, firstSex)
+        assertEquals(firstAge, firstPerson.age)
+        assertEquals(firstSex, firstPerson.sex)
 
         val secondPerson = household.members[1]
-        assertEquals(secondPerson.age, secondAge)
-        assertEquals(secondPerson.sex, secondSex)
+        assertEquals(secondAge, secondPerson.age)
+        assertEquals(secondSex, secondPerson.sex)
     }
 }
 
@@ -94,39 +91,15 @@ open class SynthesisTest {
         return synthesisHousehold
     }
 
-    protected fun fakeLocation() = FakeCoord()
-    protected fun Zone<HasRegionType>.spawnFakeLoc(id: LocationId = LocationId.next(this.zoneId)): StandardLocation {
+    protected fun Zone<HasRegionType>.spawnFakeLoc(id: Long): StandardLocation {
         val point: Point = GeometryFactory().createPoint(Coordinate(counter, counter)).also { counter++ }
-        return StandardLocation(id, point, this, RoadAccess.INVALID)
+        return StandardLocation(LocationId.create(this.zoneId, id), point, this, RoadAccess.INVALID)
     }
 
     private var counter: Double = .0
 
     protected fun Zone<HasRegionType>.spawnLocation(id: LocationId = LocationId.next(this.zoneId), coordinate: Point): StandardLocation =
         StandardLocation(id, coordinate, this, RoadAccess.INVALID)
-
-    protected class FakeCoord :
-        Location<HasZoneCorrespondence>,
-        HasZoneCorrespondence {
-        val idx = counter
-
-        override fun toString(): String = "FakeLoc($idx)"
-        override val zoneId: ZoneId
-            get() = attributes.zoneId
-        override val position: Point
-            get() = error("The Fake Coord should never have to resolve its point")
-        override val attributes: HasZoneCorrespondence = object : HasZoneCorrespondence {
-            override val zoneId: ZoneId = ZoneId(idx)
-        }
-        override val id: LocationId
-            get() = error("The Fake Coord should never have to resolve its location id")
-
-        companion object {
-            var counter: Long = 0
-                get() = field++
-                private set
-        }
-    }
 
     private data class HAttrs(
         override val income: Currency = 1.euros,

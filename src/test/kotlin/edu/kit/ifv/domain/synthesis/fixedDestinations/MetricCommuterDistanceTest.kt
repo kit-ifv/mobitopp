@@ -6,6 +6,7 @@ import edu.kit.ifv.domain.shared.enums.person.Sex
 import edu.kit.ifv.domain.shared.location.DistanceMetric
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.jts.PointCreator
+import edu.kit.ifv.domain.shared.location.toLocationId
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased.CommunityNumber
@@ -34,11 +35,11 @@ class MetricCommuterDistanceTest : SynthesisTest() {
     private val testZone1 = TestZone(1)
     private val testZone2 = TestZone(2)
     private val testZone3 = TestZone(3)
-    private val home1 = testZone1.spawnFakeLoc()
-    private val home2 = testZone1.spawnFakeLoc()
-    private val work1 = testZone1.spawnFakeLoc()
-    private val work2 = testZone2.spawnFakeLoc()
-    private val work3 = testZone3.spawnFakeLoc()
+    private val home1 = testZone1.spawnFakeLoc(1)
+    private val home2 = testZone1.spawnFakeLoc(2)
+    private val work1 = testZone1.spawnFakeLoc(3)
+    private val work2 = testZone2.spawnFakeLoc(1)
+    private val work3 = testZone3.spawnFakeLoc(1)
 
     private val defaultHome = home1.createHousehold(Attrs::copy) {
         person {
@@ -266,9 +267,7 @@ open class AsymmetricMockDistance(private val default: Distance = 0.kilometers) 
             value.toDouble().toDistance(DistanceUnit.KILOMETERS)
     }
 
-//    operator fun get(origin: ZoneId, destination: ZoneId): Distance =
-//        (map[origin] ?: mutableMapOf())[destination] ?: default
-    operator fun get(origin: HasZoneCorrespondence, destination: HasZoneCorrespondence): Distance =
+    operator fun get(origin: LocationId, destination: LocationId): Distance =
         (map[origin] ?: mutableMapOf())[destination] ?: default
 
     override fun evaluate(origin: LocationId, destination: LocationId): Distance = get(
@@ -280,9 +279,9 @@ open class AsymmetricMockDistance(private val default: Distance = 0.kilometers) 
 class MockDistanceTest : SynthesisTest() {
     @Test
     fun setAndGet() {
-        val l1 = fakeLocation()
-        val l2 = fakeLocation()
-        val l3 = fakeLocation()
+        val l1 = 1.toLocationId()
+        val l2 = 2.toLocationId()
+        val l3 = 3.toLocationId()
 
         assertNotEquals(l1, l2)
         assertNotEquals(l1, l3)
@@ -296,20 +295,20 @@ class MockDistanceTest : SynthesisTest() {
         assertEquals(distances[l3, l1], 0.kilometers)
         assertEquals(distances[l3, l2], 0.kilometers)
 
-        distances[l1.id, l2.id] = 1
+        distances[l1, l2] = 1
         assertEquals(distances[l1, l2], 1.kilometers)
         assertEquals(distances[l2, l1], 0.kilometers)
 
-        distances[l1.id, l2.id] = 2
+        distances[l1, l2] = 2
         assertEquals(distances[l1, l2], 2.kilometers)
         assertEquals(distances[l2, l1], 0.kilometers)
     }
 
     @Test
     fun setAndGetSymmetric() {
-        val l1 = fakeLocation()
-        val l2 = fakeLocation()
-        val l3 = fakeLocation()
+        val l1 = 1.toLocationId()
+        val l2 = 2.toLocationId()
+        val l3 = 3.toLocationId()
 
         assertNotEquals(l1, l2)
         assertNotEquals(l1, l3)
@@ -323,11 +322,11 @@ class MockDistanceTest : SynthesisTest() {
         assertEquals(distances[l3, l1], 0.kilometers)
         assertEquals(distances[l3, l2], 0.kilometers)
 
-        distances[l1.id, l2.id] = 1
+        distances[l1, l2] = 1
         assertEquals(distances[l1, l2], 1.kilometers)
         assertEquals(distances[l2, l1], 1.kilometers)
 
-        distances[l1.id, l2.id] = 2
+        distances[l1, l2] = 2
         assertEquals(distances[l1, l2], 2.kilometers)
         assertEquals(distances[l2, l1], 2.kilometers)
     }

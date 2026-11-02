@@ -25,12 +25,12 @@ class CommunityGroupLocatorTest : SynthesisTest() {
     private val testZone2 = TestZone(2)
     private val testZone3 = TestZone(3)
 
-    private val home1 = testZone1.spawnFakeLoc()
-    private val home2 = testZone2.spawnFakeLoc()
+    private val home1 = testZone1.spawnFakeLoc(1)
+    private val home2 = testZone2.spawnFakeLoc(2)
 
-    private val work1 = testZone1.spawnFakeLoc()
-    private val work2 = testZone2.spawnFakeLoc()
-    private val work3 = testZone3.spawnFakeLoc()
+    private val work1 = testZone1.spawnFakeLoc(3)
+    private val work2 = testZone2.spawnFakeLoc(4)
+    private val work3 = testZone3.spawnFakeLoc(5)
 
     private val household1 = home1.createHousehold(Attrs::copy) {
         person {
@@ -95,7 +95,7 @@ class CommunityGroupLocatorTest : SynthesisTest() {
     fun noFittingLocationsPromptsErrorMessage() {
         demand[c1, c1] = 1.0
         demand[c2, c2] = 1.0
-        val location = testZone1.spawnFakeLoc()
+        val location = testZone1.spawnFakeLoc(0)
         val exception = assertThrows<IllegalArgumentException> {
             val locator = CommunityBasedGroupLocator(demand, strategy, listOf(location.id))
             locator.match(listOf(person1, person2))
