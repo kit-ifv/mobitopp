@@ -1,10 +1,7 @@
 package edu.kit.ifv.utils
 
-import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.toLocationId
-import kotlin.test.Test
-import kotlin.test.assertTrue
 import kotlin.test.asserter
 
 /**

@@ -8,7 +8,6 @@ import edu.kit.ifv.domain.shared.location.Location
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.road.RoadAccess
-import edu.kit.ifv.domain.shared.location.toLocationId
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.synthesis.ControllableAttractiveness
@@ -61,7 +60,7 @@ class BandwidthLocatorTest : SynthesisTest() {
         val loc7 = testZone.spawnUTM(7, 0, 7000)
 
         val locations = listOf(loc1, loc2, loc3, loc4, loc5, loc6, loc7)
-        val locationsWithHome = listOf(home, loc1, loc2, loc3, loc4, loc5, loc6, loc7)
+        val locationsWithHome = listOf(home) + locations
         val locationsToId = locationsWithHome.associateBy { it.id }
         val hh = home.createHousehold(Attrs::copy) {
             person {

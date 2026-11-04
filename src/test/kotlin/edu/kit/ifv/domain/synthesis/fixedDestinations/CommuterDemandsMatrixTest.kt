@@ -6,7 +6,6 @@ import edu.kit.ifv.ZoneTestAttributesFake
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
-import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased.CommunityNumber
 import edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased.CommuterDemandsMatrix
 import org.junit.jupiter.api.Test
@@ -50,19 +49,19 @@ class CommuterDemandsMatrixTest {
         assertFalse(concreteDemands.isSaturated(2))
         assertFalse(concreteDemands.isSaturated(3))
 
-        assertEquals(concreteDemands[2], 1.0)
-        assertEquals(concreteDemands[3], 1.5)
+        assertEquals(1.0, concreteDemands[2])
+        assertEquals(1.5, concreteDemands[3])
         val copy = concreteDemands.copy()
 
         copy.decreaseDemandFor(bielefeld.id)
-        assertEquals(concreteDemands[2], 1.0)
-        assertEquals(concreteDemands[3], 1.5)
-        assertEquals(copy[1], 0.0)
-        assertEquals(copy[2], 0.0)
+        assertEquals(1.0, concreteDemands[2])
+        assertEquals(1.5, concreteDemands[3])
+        assertEquals(0.0, copy[1])
+        assertEquals(0.0, copy[2])
         assertTrue(copy.isSaturated(2))
         assertFalse(concreteDemands.isSaturated(2))
 
-        assertEquals(copy[3], 1.5)
+        assertEquals(1.5, copy[3])
     }
 
     @Test
@@ -70,10 +69,10 @@ class CommuterDemandsMatrixTest {
         val demands = CommuterDemandsMatrix(converter = { CommunityNumber(1) })
         val demandFor = demands[1]
         demandFor.decreaseDemandFor(bielefeld.id)
-        assertEquals(demandFor[1], 0.0)
+        assertEquals(0.0, demandFor[1])
         demandFor[1] = 1.0
-        assertEquals(demandFor.total, 1.0)
-        assertEquals(demandFor[1], 1.0)
+        assertEquals(1.0, demandFor.total)
+        assertEquals(1.0, demandFor[1])
     }
 
     @Test
@@ -85,12 +84,12 @@ class CommuterDemandsMatrixTest {
         assertFalse(concreteDemands.contains(1))
         assertTrue(concreteDemands.contains(2))
         assertTrue(concreteDemands.contains(3))
-        assertEquals(demands.total, 2.5)
+        assertEquals(2.5, demands.total)
         concreteDemands.decreaseDemandFor(bielefeld.id)
-        assertEquals(demands.total, 2.5) // Should be copied and thus unaffected
-        assertEquals(concreteDemands.total, 1.5)
+        assertEquals(2.5, demands.total) // Should be copied and thus unaffected
+        assertEquals(1.5, concreteDemands.total)
 
-        assertEquals(concreteDemands[2], 0.0)
+        assertEquals(0.0, concreteDemands[2])
         assertTrue(concreteDemands.contains(2))
     }
 
@@ -100,7 +99,7 @@ class CommuterDemandsMatrixTest {
         val demandFor = demands[1]
         demandFor[2] = 1.5
         demandFor.decreaseDemandFor(CommunityNumber(2))
-        assertEquals(demandFor[2], 0.5)
+        assertEquals(0.5, demandFor[2])
     }
 
     @Test

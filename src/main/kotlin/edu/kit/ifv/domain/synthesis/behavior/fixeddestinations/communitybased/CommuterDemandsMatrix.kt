@@ -1,6 +1,5 @@
 package edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased
 import edu.kit.ifv.domain.shared.location.LocationId
-import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.utils.csv.DefaultCsvParser
 import java.nio.file.Path
 
@@ -61,17 +60,17 @@ class CommuterDemandsMatrix(
             val match = readZoneToCommunity(mappingFile)
             return readCommuters(commuterFile) { location ->
 
-                match[location.zoneId] ?: CommunityNumber.INVALID.also {
+                match[location] ?: CommunityNumber.INVALID.also {
                     "Location id $location cannot be converted to a community number." +
                         " Check that the file: $mappingFile contains the zone ID"
                 }
             }
         }
 
-        private fun readZoneToCommunity(file: Path): Map<ZoneId, CommunityNumber> {
+        private fun readZoneToCommunity(file: Path): Map<LocationId, CommunityNumber> {
             val parser = DefaultCsvParser { row ->
                 Pair(
-                    row("partId") { ZoneId(it.toLong()) },
+                    row("partId") { LocationId(it.toLong()) },
                     row("regionId") { CommunityNumber.parse(it) },
 
                 )

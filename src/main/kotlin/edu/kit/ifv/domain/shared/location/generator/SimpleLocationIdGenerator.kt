@@ -28,5 +28,12 @@ class SimpleLocationIdGenerator : LocationIdGenerator {
         return create(zone.zoneId, nextLocalId())
     }
 
+    override fun setMinId(
+        zoneId: ZoneId,
+        localId: Long
+    ) {
+        idCounter = localId
+    }
+
     private fun nextLocalId() = idCounter++
 }
