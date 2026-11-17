@@ -37,9 +37,6 @@ data class ShortTermConfig<CSVFiles : BaseCSVFiles>(
     /*  paths to individual csv files   */
     val sourceFiles: CSVFiles,
 
-    /* ChoiceParameters */
-    val destinationChoiceModel: DestinationChoiceFactory<StandardLocation, DestinationChoiceCharacteristics>,
-    val modeChoiceModel: ModeChoiceFactory<Mode, ModeChoiceCharacteristics>,
 
 ) {
 

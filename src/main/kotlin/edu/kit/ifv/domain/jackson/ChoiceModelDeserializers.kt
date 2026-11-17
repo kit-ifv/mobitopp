@@ -40,14 +40,6 @@ val legacyDestinationChoiceFactory = DestinationChoiceFactory<LocationId, Destin
     )
 }
 
-val DestinationChoiceModule = GenericKeyValueBuilder(
-    getDestinationChoiceModelType(),
-    mapOf(
-        "legacyDestinationChoiceModel" to
-            legacyDestinationChoiceFactory,
-    ),
-    loadFromSubmodules = true,
-).getModule()
 
 /**
  * Getter for the `ModeChoiceModelType` aka `FixedChoiceModel<Mode, ModeChoiceCharacteristics>`.
@@ -66,10 +58,3 @@ val legacyModeChoiceFactory = ModeChoiceFactory<Mode, ModeChoiceCharacteristics>
     createLegacyModeChoiceBuilder(impedance).build(ModeChoiceParameters())
 }
 
-val ModeChoiceModule = GenericKeyValueBuilder(
-    getModeChoiceModelType(),
-    mapOf(
-        "legacyModeChoiceModel" to legacyModeChoiceFactory,
-    ),
-    loadFromSubmodules = true,
-).getModule()
