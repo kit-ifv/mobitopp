@@ -73,6 +73,7 @@ data class CoreCSVConfig(
         val paths = listOf(
             personCSV,
             householdCSV,
+            locationCSV,
             activityCSV,
             privateCarsCSV,
             fixedDestinationCSV,
@@ -158,6 +159,7 @@ data class CoreCSVConfig(
             ZONE_REPO_PARAM,
             PERSON_PARAM,
             HOUSEHOLD_PARAM,
+            LOCATION_PARAM,
             ACTIVITY_PARAM,
             CAR_PARAM,
             DESTINATION_PARAM,

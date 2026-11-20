@@ -122,6 +122,7 @@ class SimulationContextInitTest {
                 loadZones(
                     zoneCsv(
                         path = Path("src/test/resources/testDemand/zone-repository/zones.csv"),
+                        binaryCache = null,
                     ),
                 )
             }

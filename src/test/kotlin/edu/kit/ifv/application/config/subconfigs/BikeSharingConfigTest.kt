@@ -22,6 +22,7 @@ class BikeSharingConfigTest {
     val instatiatedWithSingleParam: BikeSharingConfig = BikeSharingConfig(
         personCSV = Path("a"),
         householdCSV = Path("b"),
+        locationCSV = Path("i"),
         activityCSV = Path("c"),
         privateCarsCSV = Path("d"),
         fixedDestinationCSV = Path("e"),

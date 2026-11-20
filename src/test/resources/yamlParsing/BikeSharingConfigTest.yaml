@@ -8,6 +8,7 @@
   sharingProviderName: name
   vehicleCountColumn: column
   householdCSV: b
+  locationCSV: i
   activityCSV: c
   privateCarsCSV: d
   fixedDestinationCSV: e
@@ -23,6 +24,7 @@
   sharingProviderName: name
   vehicleCountColumn: column
   householdCSV: b
+  locationCSV: i
   bikeSharingStationsCSV: g
   attractivitiesCSV: f
   activityCSV: c

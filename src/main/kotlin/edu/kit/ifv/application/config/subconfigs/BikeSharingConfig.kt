@@ -34,6 +34,7 @@ data class BikeSharingConfig(
         vehicleCountColumn: String,
         personCSV: Path? = null,
         householdCSV: Path? = null,
+        locationCSV: Path? = null,
         activityCSV: Path? = null,
         privateCarsCSV: Path? = null,
         fixedDestinationCSV: Path? = null,
@@ -48,16 +49,18 @@ data class BikeSharingConfig(
             defaultBikeSharingStationsCSV,
             zoneRepo,
         ),
+        // named, so a new CoreCSVConfig parameter cannot shift the others into the wrong slot
         coreCSVConfig = CoreCSVConfig(
-            dataRepo,
-            zoneRepo,
-            personCSV,
-            householdCSV,
-            activityCSV,
-            privateCarsCSV,
-            fixedDestinationCSV,
-            attractivitiesCSV,
-            zonesCSV,
+            dataRepo = dataRepo,
+            zoneRepo = zoneRepo,
+            personCSV = personCSV,
+            householdCSV = householdCSV,
+            locationCSV = locationCSV,
+            activityCSV = activityCSV,
+            privateCarsCSV = privateCarsCSV,
+            fixedDestinationCSV = fixedDestinationCSV,
+            attractivitiesCSV = attractivitiesCSV,
+            zonesCSV = zonesCSV,
         ),
     )
 
@@ -66,6 +69,7 @@ data class BikeSharingConfig(
         vehicleCountColumn: String,
         personCSV: Path,
         householdCSV: Path,
+        locationCSV: Path,
         activityCSV: Path,
         privateCarsCSV: Path,
         fixedDestinationCSV: Path,
@@ -77,13 +81,14 @@ data class BikeSharingConfig(
         vehicleCountColumn = vehicleCountColumn,
         bikeSharingStationsCSV = bikeSharingStationsCSV,
         coreCSVConfig = CoreCSVConfig(
-            personCSV,
-            householdCSV,
-            activityCSV,
-            privateCarsCSV,
-            fixedDestinationCSV,
-            attractivitiesCSV,
-            zonesCSV,
+            personCSV = personCSV,
+            householdCSV = householdCSV,
+            locationCSV = locationCSV,
+            activityCSV = activityCSV,
+            privateCarsCSV = privateCarsCSV,
+            fixedDestinationCSV = fixedDestinationCSV,
+            attractivitiesCSV = attractivitiesCSV,
+            zonesCSV = zonesCSV,
         ),
     )
 
@@ -143,19 +148,23 @@ data class BikeSharingConfig(
      * absolute path.
      * @param householdCSV The path to household.csv relative to the new dataRepo, or an
      * absolute path.
+     * @param locationCSV The path to location.csv relative to the new dataRepo, or an
+     * absolute path.
      * @param activityCSV The path to activity.csv relative to the new dataRepo, or an
      * absolute path.
      * @param privateCarsCSV The path to car.csv relative to the new dataRepo, or an
      * absolute path.
      * @param fixedDestinationCSV The path to fixedDestination.csv relative to the new dataRepo, or an
      * absolute path.
-     * @return A new BikeSharingConfig with person, household, activity, cars and fixed_destinations based on the given dataRepo.
+     * @return A new BikeSharingConfig with person, household, location, activity, cars and fixed_destinations based
+     * on the given dataRepo.
      */
     @Suppress("LongParameterList")
     fun overwriteDataRepo(
         dataRepo: Path,
         personCSV: Path,
         householdCSV: Path,
+        locationCSV: Path,
         activityCSV: Path,
         privateCarsCSV: Path,
         fixedDestinationCSV: Path,
@@ -164,12 +173,13 @@ data class BikeSharingConfig(
         vehicleCountColumn = vehicleCountColumn,
         bikeSharingStationsCSV = bikeSharingStationsCSV,
         coreCSVConfig = coreCSVConfig.overwriteDataRepo(
-            dataRepo,
-            personCSV,
-            householdCSV,
-            activityCSV,
-            privateCarsCSV,
-            fixedDestinationCSV,
+            dataRepo = dataRepo,
+            personCSV = personCSV,
+            householdCSV = householdCSV,
+            locationCSV = locationCSV,
+            activityCSV = activityCSV,
+            privateCarsCSV = privateCarsCSV,
+            fixedDestinationCSV = fixedDestinationCSV,
         ),
     )
 
