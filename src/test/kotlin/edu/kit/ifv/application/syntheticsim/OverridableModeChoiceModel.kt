@@ -26,8 +26,6 @@ class OverridableModeChoiceModel constructor(val original: UtilityBasedChoiceMod
         "Not yet implemented",
     )
 
-
-
     context(_: ModeChoiceCharacteristics, random: Random)
     override fun selectInjected(choices: Set<Mode>, injections: Map<Mode, (Double) -> Double>): Mode =
         throw UnsupportedOperationException("Not yet implemented")

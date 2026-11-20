@@ -6,4 +6,5 @@ import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
  */
 class ConstantZoneIdMatrix(val value: Double) : ZoneIdMatrix {
     override fun get(row: HasZoneCorrespondence, column: HasZoneCorrespondence): Double = value
+    override fun getIndexed(rowIndex: Int, columnIndex: Int): Double = value
 }

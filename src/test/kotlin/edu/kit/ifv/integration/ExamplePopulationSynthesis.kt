@@ -5,7 +5,6 @@ import edu.kit.ifv.domain.shared.behavior.AttractivenessModel
 import edu.kit.ifv.domain.shared.enums.ActivityType
 import edu.kit.ifv.domain.shared.enums.LegacyActivityType
 import edu.kit.ifv.domain.shared.enums.areatype.RegionType
-import edu.kit.ifv.domain.shared.enums.areatype.ZoneRegionType
 import edu.kit.ifv.domain.shared.enums.legacyChoiceModelPurposes
 import edu.kit.ifv.domain.shared.location.DistanceMetric
 import edu.kit.ifv.domain.shared.location.LocationId
@@ -46,6 +45,7 @@ import edu.kit.ifv.domain.synthesis.behavior.transitpass.transitPassChoiceModel
 import edu.kit.ifv.domain.synthesis.results.OpportunityOutput
 import edu.kit.ifv.domain.synthesis.results.legacy.writeLegacyOutput
 import edu.kit.ifv.units.kilometers
+import edu.kit.ifv.mobitopp.actitoppNG.enums.AreaType
 import edu.kit.ifv.units.meters
 import org.locationtech.jts.geom.Geometry
 import kotlin.io.path.Path
@@ -206,8 +206,8 @@ fun examplePopulationSynthesis() {
                 assignStrategy = UnfilteredSeniority(),
             )
             assignActivities {
-                ActiToppNGGenerator(legacyChoiceModelPurposes, locationResolver = locationRepository::require) {
-                    ZoneRegionType.DEFAULT
+                ActiToppNGGenerator(legacyChoiceModelPurposes) {
+                    AreaType.UNKNOWN
                 }
             }
             // TODO reenable sharing memberships. MAybe in restatt

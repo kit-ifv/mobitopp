@@ -105,7 +105,7 @@ fun <C, CFG> C.binaryLocationFormat(): BinaryCacheConfig<StandardLocation>
         binaryReader = BinaryLocationReader(
             zoneConverter = ::getZone,
         ),
-        binaryWriter = BinaryLocationWriter(),
+        binaryWriter = BinaryLocationWriter,
     )
 
 

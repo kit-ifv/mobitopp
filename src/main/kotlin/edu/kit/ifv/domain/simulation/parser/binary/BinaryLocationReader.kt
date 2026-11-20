@@ -7,14 +7,13 @@ import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
-import edu.kit.ifv.domain.simulation.data.household.MutableHousehold
 import edu.kit.ifv.units.share
-import edu.kit.ifv.utils.binary.BinaryReader
+import edu.kit.ifv.binary.ElementWiseBinaryReader
 import java.nio.ByteBuffer
 
 class BinaryLocationReader(
     private val zoneConverter: (ZoneId) -> Zone<HasRegionType>,
-) : BinaryReader<StandardLocation> {
+) : ElementWiseBinaryReader<StandardLocation> {
 
     override fun ByteBuffer.decode(stringLength: Int): StandardLocation {
         val locationId = LocationId(long)

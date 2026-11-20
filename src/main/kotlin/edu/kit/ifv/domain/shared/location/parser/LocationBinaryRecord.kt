@@ -2,7 +2,7 @@ package edu.kit.ifv.domain.shared.location.parser
 
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.road.RoadAccess
-import edu.kit.ifv.utils.binary.BinaryWritable
+import edu.kit.ifv.binary.BinaryWritable
 import org.locationtech.jts.geom.Point
 import java.io.DataOutputStream
 

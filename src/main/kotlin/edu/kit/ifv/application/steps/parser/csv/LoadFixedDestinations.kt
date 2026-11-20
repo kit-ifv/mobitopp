@@ -174,5 +174,6 @@ fun <C, CFG> C.binaryFixedDestinationFormat(): BinaryCacheConfig<ActivityLocatio
         binaryReader = FixedDestinationReader(
             activityTypeConverter = config.activityTypes,
         ),
-        binaryWriter = FixedDestinationWriter(),
+
+        binaryWriter = FixedDestinationWriter,
     )

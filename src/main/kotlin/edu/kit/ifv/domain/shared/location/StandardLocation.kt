@@ -9,7 +9,7 @@ import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
-import edu.kit.ifv.utils.binary.Simplifiable
+import edu.kit.ifv.binary.Simplifiable
 import org.locationtech.jts.geom.Coordinate
 import org.locationtech.jts.geom.Point
 import org.locationtech.jts.geom.PrecisionModel
