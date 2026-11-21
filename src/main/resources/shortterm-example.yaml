@@ -21,6 +21,4 @@ resultName: mobitopp-main.csv
 errorHandling: WARNING
 
 
-destinationChoiceModel: legacyDestinationChoiceModel
-modeChoiceModel: legacyModeChoiceModel
 choiceModelModes: legacyChoiceModelModes

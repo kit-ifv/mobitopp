@@ -13,8 +13,6 @@ cachePath: data/data-cache
 #  simulationEnd: 500Days 20Hours 2Seconds
 #  timeStep: 0d 8h 30m
 choiceModelModes: legacyChoiceModelModes
-# destinationChoiceModel: legacyDestinationChoiceModel
-# modeChoiceModel: legacyModeChoiceModel
 
 matrixConfig:
   matrixRepo: "data/matrix"

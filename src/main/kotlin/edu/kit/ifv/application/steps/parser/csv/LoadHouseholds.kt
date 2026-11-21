@@ -118,7 +118,7 @@ fun <C, CFG> C.binaryHouseholdFormat(): BinaryCacheConfig<MutableHousehold>
         binaryReader = BinaryHouseholdReader(
             contextSimulationSeed = config.seed,
         ),
-        binaryWriter = BinaryHouseholdWriter(),
+        binaryWriter = BinaryHouseholdWriter,
     )
 
 /**

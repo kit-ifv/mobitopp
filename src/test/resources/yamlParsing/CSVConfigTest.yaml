@@ -16,7 +16,7 @@
   zonesCSV: g
   personCSV: a
   householdCSV: b
-  locationCSV: : h
+  locationCSV: h
   attractivitiesCSV: f
   activityCSV: c
   privateCarsCSV: d

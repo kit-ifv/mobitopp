@@ -2,6 +2,7 @@ package edu.kit.ifv.domain.synthesis
 
 import edu.kit.ifv.core.modelsteps.resources.MapRepository
 import edu.kit.ifv.core.modelsteps.resources.MutableRepository
+import edu.kit.ifv.binary.BinaryWriter
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Activity
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
@@ -11,7 +12,9 @@ import edu.kit.ifv.domain.synthesis.attributes.household.MinimumHouseholdAttribu
 import edu.kit.ifv.domain.synthesis.attributes.person.HasMutableTransitPass
 import edu.kit.ifv.domain.synthesis.attributes.person.MinimumPersonAttributes
 import edu.kit.ifv.domain.synthesis.behavior.ISurveyHousehold
+import edu.kit.ifv.domain.synthesis.behavior.activitygeneration.ActivityGeneratorSelector
 import edu.kit.ifv.domain.synthesis.behavior.activitygeneration.GenerateHouseholdActivitySchedule
+import edu.kit.ifv.domain.synthesis.behavior.activitygeneration.withOverride
 import edu.kit.ifv.domain.synthesis.behavior.cars.SynthesisCar
 import edu.kit.ifv.domain.synthesis.behavior.cars.generation.GenerateCars
 import edu.kit.ifv.domain.synthesis.behavior.cars.ownership.AssignMainUser
@@ -20,6 +23,17 @@ import edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.AssignFixedDestin
 import edu.kit.ifv.domain.synthesis.behavior.householdlocation.AssignHouseholdLocations
 import edu.kit.ifv.domain.synthesis.behavior.sharingmemberships.SharingMembershipsBuilder
 import edu.kit.ifv.domain.synthesis.results.FixedDestinationElements
+import edu.kit.ifv.domain.synthesis.results.binary.ActivitiesBinaryRecord
+import edu.kit.ifv.domain.synthesis.results.binary.FixedDestinationBinaryRecord
+import edu.kit.ifv.domain.synthesis.results.binary.StandardFixedDestinationWriter
+import edu.kit.ifv.domain.synthesis.results.binary.StandardOutputBinaryCarWriter
+import edu.kit.ifv.domain.synthesis.results.binary.StandardSynthesisBinaryActivitiesWriter
+import edu.kit.ifv.domain.synthesis.results.binary.SynthesisCarBinaryRecord
+import edu.kit.ifv.domain.synthesis.results.binary.writeActivitiesBinary
+import edu.kit.ifv.domain.synthesis.results.binary.writeCarsBinary
+import edu.kit.ifv.domain.synthesis.results.binary.writeFixedDestinations
+import edu.kit.ifv.domain.synthesis.results.binary.writeHouseholdsBinary
+import edu.kit.ifv.domain.synthesis.results.binary.writePersonsBinary
 import edu.kit.ifv.domain.synthesis.results.fastcsv.OutputWriters
 import edu.kit.ifv.domain.synthesis.results.fastcsv.writers.writeActivities
 import edu.kit.ifv.domain.synthesis.results.fastcsv.writers.writeCars
@@ -238,7 +252,7 @@ class SynthesisSteps<AREA, S : MinimumHouseholdAttributes, T : MinimumPersonAttr
         val workerCount = Runtime.getRuntime().availableProcessors()
         val localHouseholdCopy = households // Keep a local copy, because otherwise each thread access would go
         // through the getter function
-        val progressBar = standardProgressBar("Generate Activities", (localHouseholdCopy.size / workerCount))
+        val progressBar = standardProgressBar("Generate Activities", (localHouseholdCopy.size))
         runBlocking {
             (0 until workerCount).map { workerId ->
 
@@ -252,9 +266,6 @@ class SynthesisSteps<AREA, S : MinimumHouseholdAttributes, T : MinimumPersonAttr
                             person.plannedActivities = activities
                         }
                         localIndex += workerCount
-                        if (workerId == 0) {
-                            progressBar.stepBy(1)
-                        }
                         progressBar.step()
                     }
                 }
@@ -267,12 +278,40 @@ class SynthesisSteps<AREA, S : MinimumHouseholdAttributes, T : MinimumPersonAttr
         }
     }
 
+    fun assignActivities(
+        override: ActivityGeneratorSelector<S, T>,
+        supplier: () -> GenerateHouseholdActivitySchedule<S, T>,
+    ) {
+        assignActivities {
+            supplier().withOverride(override)
+        }
+    }
+
     /**
      * Writes the standard CSV output files into [path].
      *
      * @param path directory used by [OutputWriters.useDirectoryForCSV].
      */
     fun writeStandardOutputCSV(path: Path) = writeStandardOutputCSV(OutputWriters.useDirectoryForCSV(path))
+
+    /**
+     * Writes the standard outputs(persons, households, activities, cars, fixedDestinations) into files at the
+     * [outputPath].
+     */
+    fun writeStandardOutputBinary(
+        personWriter: BinaryWriter<SynthesisPerson<S, T>>,
+        householdWriter: BinaryWriter<SynthesisHousehold<S, T>>,
+        activityWriter: BinaryWriter<ActivitiesBinaryRecord> = StandardSynthesisBinaryActivitiesWriter,
+        carWriter: BinaryWriter<SynthesisCarBinaryRecord> = StandardOutputBinaryCarWriter,
+        fixedDestinationWriter: BinaryWriter<FixedDestinationBinaryRecord> = StandardFixedDestinationWriter,
+        outputPath: Path = this.outputDirectory.resolve("binary"),
+    ) {
+        writePersonsBinary(outputPath, personWriter, people)
+        writeHouseholdsBinary(outputPath, householdWriter, households)
+        writeActivitiesBinary(outputPath, activityWriter, activities)
+        writeCarsBinary(outputPath, carWriter, households)
+        writeFixedDestinations(outputPath, fixedDestinationWriter, fixedDestinations)
+    }
 
     /**
      * Writes available synthesis results to the configured output writers.
@@ -326,7 +365,6 @@ fun <S, T : MinimumPersonAttributes> SynthesisSteps<*, S, T>.assignAmountOfCars(
 )
         where
               S : MinimumHouseholdAttributes,
-
               S : HasMutableNumberOfCars {
     val strategy = supplier()
     households.forEach {

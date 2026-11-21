@@ -11,4 +11,5 @@ import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
  */
 interface ZoneIdMatrix : TranslatedDoubleMatrix<HasZoneCorrespondence> {
     override operator fun get(row: HasZoneCorrespondence, column: HasZoneCorrespondence): Double
+    fun getIndexed(rowIndex: Int, columnIndex: Int): Double
 }

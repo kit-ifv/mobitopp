@@ -1,7 +1,6 @@
 package edu.kit.ifv.application.config
 import edu.kit.ifv.application.config.subconfigs.BaseCSVFiles
 import edu.kit.ifv.application.config.subconfigs.MatrixConfig
-import edu.kit.ifv.domain.shared.behavior.AttractivenessModel
 import edu.kit.ifv.domain.shared.behavior.ChoiceModelModes
 import edu.kit.ifv.domain.shared.datastructure.matrix.KeyBasedMatrixCreation
 import edu.kit.ifv.domain.shared.datastructure.matrix.ZoneMatrixCreation
@@ -32,8 +31,6 @@ data class ShortTermConfig<CSVFiles : BaseCSVFiles>(
 
     /*  paths to individual csv files   */
     val sourceFiles: CSVFiles,
-
-
 ) {
 
     lateinit var matrixConfig: MatrixConfig
@@ -52,16 +49,4 @@ data class ShortTermConfig<CSVFiles : BaseCSVFiles>(
                 sourceFiles.getNonexistentPaths()
         require(nonExistentPaths.isEmpty()) { "The following paths are not existing: $nonExistentPaths" }
     }
-}
-
-fun interface DestinationChoiceFactory<L, C> {
-    fun create(
-        impedance: Impedance,
-        attractivenessModel: AttractivenessModel,
-        modeAvailabilityModel: ModeAvailabilityModel,
-    ): UtilityBasedChoiceModel<L, C>
-}
-
-fun interface ModeChoiceFactory<M, C> {
-    fun create(impedance: Impedance): FixedChoiceModel<M, C>
 }
