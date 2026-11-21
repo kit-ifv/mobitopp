@@ -19,14 +19,11 @@ import edu.kit.ifv.domain.shared.location.PointAndRoadPositionParser
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
-import edu.kit.ifv.domain.simulation.data.household.MutableHousehold
-import edu.kit.ifv.domain.simulation.parser.LocationColumns
 import edu.kit.ifv.domain.simulation.parser.LocationCsvConfig
-import edu.kit.ifv.domain.simulation.parser.binary.BinaryHouseholdReader
-import edu.kit.ifv.domain.simulation.parser.binary.BinaryHouseholdWriter
 import edu.kit.ifv.domain.simulation.parser.binary.BinaryLocationReader
 import edu.kit.ifv.domain.simulation.parser.binary.BinaryLocationWriter
 import edu.kit.ifv.domain.simulation.parser.createLocationCsvParser
+import edu.kit.ifv.domain.synthesis.results.fastcsv.writers.LocationColumns
 import edu.kit.ifv.utils.csv.CsvParser
 import java.nio.file.Path
 
@@ -49,7 +46,7 @@ fun <C> C.locations(
  */
 context(repository: MutableRepository<StandardLocation, LocationId>)
 fun <C : Context> C.loadLocations(resource: Resource<StandardLocation>) =
-    addResourceStep<C, StandardLocation, LocationId>(
+    addResourceStep(
         name = "load locations from ${resource.name}",
         resource = resource,
     )

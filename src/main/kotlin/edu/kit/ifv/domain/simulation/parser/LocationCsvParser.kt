@@ -3,12 +3,17 @@ package edu.kit.ifv.domain.simulation.parser
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.PointAndRoadPositionParser
 import edu.kit.ifv.domain.shared.location.StandardLocationImpl
+import edu.kit.ifv.domain.shared.location.jts.PointCreator
+import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
+import edu.kit.ifv.domain.synthesis.results.fastcsv.writers.LocationColumns
+import edu.kit.ifv.units.share
 import edu.kit.ifv.utils.ErrorHandling
 import edu.kit.ifv.utils.csv.CsvParser
 import edu.kit.ifv.utils.csv.Row
+import edu.kit.ifv.utils.csv.double
 import edu.kit.ifv.utils.csv.long
 import edu.kit.ifv.utils.csv.withFilter
 
@@ -22,8 +27,15 @@ data class LocationCsvConfig(
 
 fun createLocationCsvParser(locationCsvConfig: LocationCsvConfig) = locationCsvConfig.run {
     val parser = CsvParser.Companion(errorHandling) { row ->
-        val id = LocationId(row.long(columns.idColumn))
-        val (point, roadAccess) = row(columns.locationColumn, roadPositionParser::parse)
+        val id = LocationId(row.long(columns.id))
+        val point = PointCreator.createWGS(
+            x = row.long(columns.x),
+            y = row.long(columns.y)
+        )
+        val roadAccess = RoadAccess(
+            roadId = row.long(columns.roadId),
+            position = row.double(columns.roadPos).share(),
+        )
 
         StandardLocationImpl(
             id = id,
@@ -36,7 +48,3 @@ fun createLocationCsvParser(locationCsvConfig: LocationCsvConfig) = locationCsvC
     parser.withFilter(filterWrap)
 }
 
-data class LocationColumns(
-    val idColumn: String = "id",
-    val locationColumn: String = "location",
-)

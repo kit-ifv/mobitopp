@@ -1,6 +1,7 @@
 package edu.kit.ifv.domain.synthesis.behavior.cars.amount
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.synthesis.AssignmentStep
 import edu.kit.ifv.domain.synthesis.attributes.household.MaximumHouseholdAttributes
 import edu.kit.ifv.domain.synthesis.attributes.person.MaximumPersonAttributes
 import edu.kit.ifv.domain.synthesis.behavior.MinimalistHousehold

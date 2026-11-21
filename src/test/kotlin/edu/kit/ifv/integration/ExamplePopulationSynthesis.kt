@@ -43,7 +43,6 @@ import edu.kit.ifv.domain.synthesis.behavior.householdlocation.AssignAroundPoint
 import edu.kit.ifv.domain.synthesis.behavior.transitpass.AssignByDiscreteChoice
 import edu.kit.ifv.domain.synthesis.behavior.transitpass.YesTransitPass
 import edu.kit.ifv.domain.synthesis.behavior.transitpass.transitPassChoiceModel
-import edu.kit.ifv.domain.synthesis.results.OpportunityOutput
 import edu.kit.ifv.domain.synthesis.results.legacy.writeLegacyOutput
 import edu.kit.ifv.units.kilometers
 import edu.kit.ifv.units.meters
@@ -61,16 +60,13 @@ fun <
     generationFunction: (AREA, AttractivenessModel, ActivityType) -> List<StandardLocation>,
 ): List<StandardLocation> {
     // TODO reenable generation and put more thought into how the locations are generated.
+
     val generatedLocations = zones.flatMap { generationFunction(it, attractivenessModel, activityType) }
-    opportunities.addAll(
-        generatedLocations.map {
-            OpportunityOutput(
-                it,
-                attractivenessModel.attractivenessFor(it.id, activityType),
-                activityType,
-            )
-        },
-    )
+
+    require(generatedLocations.isNotEmpty()) { // Has been primary school before, now generally
+        "Somehow no locations are generated"
+    }
+    locations += generatedLocations
     return generatedLocations
 }
 
@@ -94,136 +90,125 @@ fun examplePopulationSynthesis() {
         outputDirectory = Path("src/test/resources/tempOutput")
     }
 
-    val locationRepository: MutableRepository<StandardLocation, LocationId> = MapRepository("locations")
-
-
-        val primarySchools =
-            populationSynthesis.generateLocations(
-                LegacyActivityType.EDUCATION_PRIMARY,
-                attractivenessModel,
-            ) { zone, _, _ ->
-                zone.generateLocations(amount = 1)
-            }
-        locationRepository.addElements("add primary education", primarySchools)
-
-        val works =
-            populationSynthesis.generateLocations(
-                LegacyActivityType.WORK,
-                attractivenessModel,
-            ) { zone, _, _ ->
-                zone.generateLocations(amount = 1)
-            }
-
-        locationRepository.addElements("add work", works)
-
-        require(primarySchools.isNotEmpty()) {
-            "Somehow no primary schools are generated"
+    val primarySchools =
+        populationSynthesis.generateLocations(
+            LegacyActivityType.EDUCATION_PRIMARY,
+            attractivenessModel,
+        ) { zone, _, _ ->
+            zone.generateLocations(amount = 1)
         }
-        populationSynthesis.execute(
-            randomProvider = SeededProvider(42L, personRandomSpawner = { l, pers ->
-                Random(l + pers.hashCode())
-            }),
-        ) {
-            synthesize {
-                TrivialSynthesis(
-                    surveyHouseholds.map {
-                        HouseholdFactory(
-                            MaximumHouseholdAttributes::copy,
-                            MaximumPersonAttributes::copy,
-                        )
-                            .createFrom(it)
-                    },
-                    zones,
 
-                )
-            }
+    val works =
+        populationSynthesis.generateLocations(
+            LegacyActivityType.WORK,
+            attractivenessModel,
+        ) { zone, _, _ ->
+            zone.generateLocations(amount = 1)
+        }
 
-            assignLocations(
-                saveLocations = {
-                    locationRepository.addElements("add assigned Locations ", it)
+    populationSynthesis.execute(
+        randomProvider = SeededProvider(42L, personRandomSpawner = { l, pers ->
+            Random(l + pers.hashCode())
+        }),
+    ) {
+
+
+        synthesize {
+            TrivialSynthesis(
+                surveyHouseholds.map {
+                    HouseholdFactory(
+                        MaximumHouseholdAttributes::copy,
+                        MaximumPersonAttributes::copy,
+                    )
+                        .createFrom(it)
                 },
-            ) {
-                AssignAroundPoint(100.meters)
-            }
+                zones,
 
-            assignEconomicStatus {
-                OECDAssigner.default()
-            }
+            )
+        }
 
-            assignAmountOfCars {
-                standardAssignmentByRegionSize {
-                    locationRepository.require(it)
-                }
-            }
+        assignLocations {
+            AssignAroundPoint(100.meters)
+        }
 
-            assignTransitCardOwnership {
-                AssignByDiscreteChoice(
-                    parameters = YesTransitPass,
-                    model = transitPassChoiceModel,
+        assignEconomicStatus {
+            OECDAssigner.default()
+        }
+
+        assignAmountOfCars {
+            standardAssignmentByRegionSize {
+                locationRepository.require(it)
+            }
+        }
+
+        assignTransitCardOwnership {
+            AssignByDiscreteChoice(
+                parameters = YesTransitPass,
+                model = transitPassChoiceModel,
+            )
+        }
+
+        assignFixedDestinations {
+            val distanceMetric: DistanceMetric = DistanceMetric { lo1, lo2 ->
+                1.kilometers
+            }
+            primarySchool {
+                activityType = LegacyActivityType.EDUCATION_PRIMARY
+                assignmentStrategy = UseClosestLocation(
+                    primarySchools,
+                    locationResolver = locationRepository::require,
                 )
             }
-
-            assignFixedDestinations {
-                val distanceMetric: DistanceMetric = DistanceMetric { lo1, lo2 ->
-                    1.kilometers
-                }
-                primarySchool {
-                    activityType = LegacyActivityType.EDUCATION_PRIMARY
-                    assignmentStrategy = UseClosestLocation(
+            secondarySchool {
+                activityType = LegacyActivityType.EDUCATION_SECONDARY
+                assignmentStrategy =
+                    BandwidthLocator(
+                        distanceMetric,
+                        locationRepository::require,
                         primarySchools,
-                        locationResolver = locationRepository::require,
+                        attractivenessModel,
+                        LegacyActivityType.EDUCATION_SECONDARY,
                     )
-                }
-                secondarySchool {
-                    activityType = LegacyActivityType.EDUCATION_SECONDARY
-                    assignmentStrategy =
-                        BandwidthLocator(
-                            distanceMetric,
-                            locationRepository::require,
-                            primarySchools,
-                            attractivenessModel,
-                            LegacyActivityType.EDUCATION_SECONDARY,
-                        )
-                }
-                work {
-                    activityType = LegacyActivityType.WORK
-                    assignmentStrategy = CommunityBasedGroupLocator(
-                        demands = CommuterDemandsMatrix.parse(
-                            Path("src/test/resources/synthesis/zone-to-community.csv"),
-                            Path("src/test/resources/synthesis/commuters-rastatt.csv"),
-                        ),
-                        strategy = CommuterDistance(distanceMetric = distanceMetric),
-                        potentialLocations = works.map { it.id },
-                    )
-                }
             }
-
-            spawnCars(
-                generationStrategy = SamplingCarGeneration(
-                    resolveLocation = locationRepository::require,
-                    randomGenerator = { Random(it.hashCode()) }
-                ),
-                assignStrategy = UnfilteredSeniority(),
-            )
-            assignActivities {
-                ActiToppNGGenerator(legacyChoiceModelPurposes, locationResolver = locationRepository::require) {
-                    ZoneRegionType.DEFAULT
-                }
+            work {
+                activityType = LegacyActivityType.WORK
+                assignmentStrategy = CommunityBasedGroupLocator(
+                    demands = CommuterDemandsMatrix.parse(
+                        Path("src/test/resources/synthesis/zone-to-community.csv"),
+                        Path("src/test/resources/synthesis/commuters-rastatt.csv"),
+                    ),
+                    strategy = CommuterDistance(distanceMetric = distanceMetric),
+                    potentialLocations = works.map { it.id },
+                )
             }
-            // TODO reenable sharing memberships. MAybe in restatt
-            //        assignSharingMemberships {
-            //            provider("Stadtmobil") {
-            //                AssignmentStrategy.viaChoiceModel(
-            //                    modelStructure = TODO(),
-            //                    parameters = TODO()
-            //                ) {
-            //                    it.household
-            //                }
-            //            }
-            //        }
-            writeLegacyOutput()
-            println("Finished")
         }
+
+        spawnCars(
+            generationStrategy = SamplingCarGeneration(
+                resolveLocation = locationRepository::require,
+                randomGenerator = { Random(it.hashCode()) }
+            ),
+            assignStrategy = UnfilteredSeniority(),
+        )
+        assignActivities {
+            ActiToppNGGenerator(legacyChoiceModelPurposes, locationResolver = locationRepository::require) {
+                ZoneRegionType.DEFAULT
+            }
+        }
+        // TODO reenable sharing memberships. MAybe in restatt
+        //        assignSharingMemberships {
+        //            provider("Stadtmobil") {
+        //                AssignmentStrategy.viaChoiceModel(
+        //                    modelStructure = TODO(),
+        //                    parameters = TODO()
+        //                ) {
+        //                    it.household
+        //                }
+        //            }
+        //        }
+        writeLegacyOutput()
+        println("Finished")
+    }
 
 }
 

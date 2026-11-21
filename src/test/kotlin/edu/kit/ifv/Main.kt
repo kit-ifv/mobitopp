@@ -62,8 +62,11 @@ import edu.kit.ifv.application.steps.parser.csv.loadActivities
 import edu.kit.ifv.application.steps.parser.csv.loadAttractivenessModelFromCsv
 import edu.kit.ifv.application.steps.parser.csv.loadCars
 import edu.kit.ifv.application.steps.parser.csv.loadHouseholds
+import edu.kit.ifv.application.steps.parser.csv.loadLocations
 import edu.kit.ifv.application.steps.parser.csv.loadPersons
 import edu.kit.ifv.application.steps.parser.csv.loadZones
+import edu.kit.ifv.application.steps.parser.csv.locationCsv
+import edu.kit.ifv.application.steps.parser.csv.locations
 import edu.kit.ifv.application.steps.parser.csv.personCsv
 import edu.kit.ifv.application.steps.parser.csv.persons
 import edu.kit.ifv.application.steps.parser.csv.plannedActivities
@@ -303,6 +306,10 @@ fun main(args: Array<String>) {
 
         zones(sealed = true) {
             loadZones(zoneCsv())
+        }
+
+        locations {
+            loadLocations(locationCsv())
         }
 
         loadImpedance()

@@ -91,7 +91,7 @@ open class SynthesisTest {
         return synthesisHousehold
     }
 
-    protected fun Zone<HasRegionType>.spawnFakeLoc(id: Long): StandardLocation {
+    protected fun Zone<HasRegionType>.spawnFakeLoc(id: Long = LocationId.next(this).getLocalId()): StandardLocation {
         val point: Point = GeometryFactory().createPoint(Coordinate(counter, counter)).also { counter++ }
         return StandardLocation(LocationId.create(this.zoneId, id), point, this, RoadAccess.INVALID)
     }
