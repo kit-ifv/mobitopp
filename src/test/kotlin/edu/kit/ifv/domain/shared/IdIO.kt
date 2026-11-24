@@ -20,6 +20,7 @@ import edu.kit.ifv.core.modelsteps.Simulation
 import edu.kit.ifv.core.modelsteps.initReport
 import edu.kit.ifv.core.modelsteps.resources.MapRepository
 import edu.kit.ifv.core.modelsteps.resources.MutableRepository
+import edu.kit.ifv.core.modelsteps.resources.Repository
 import edu.kit.ifv.domain.shared.enums.areatype.RegioStaR17
 import edu.kit.ifv.domain.shared.enums.areatype.RegionType
 import edu.kit.ifv.domain.shared.enums.household.EconomicStatus
@@ -52,6 +53,7 @@ import org.junit.jupiter.api.Test
 import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.random.Random
+import kotlin.test.assertEquals
 import kotlin.time.DurationUnit
 
 // Test Config for IdIO
@@ -102,7 +104,6 @@ class IdIO : SynthesisTest() {
 
         /*--------------- SYNTHESIS ---------------*/
 
-        val locationRepository: MutableRepository<StandardLocation, LocationId> = MapRepository("locations")
         val fakeZone = TEST_ZONE
 
         val populationSynthesis = PopulationSynthesis.configure(
@@ -151,6 +152,9 @@ class IdIO : SynthesisTest() {
 
         /*--------------- SIMULATION ---------------*/
 
+        // steps {} also runs once in validation mode, where loading steps load nothing, so the checks happen after
+        // the simulation on the repository of the executed run (the last assignment).
+        lateinit var loadedLocations: Repository<StandardLocation, LocationId>
         Simulation(testConfig) {
             TestContext()
         }.steps {
@@ -158,16 +162,20 @@ class IdIO : SynthesisTest() {
 
             locations {
                 loadLocations(
-                    locationCsv()
+                    locationCsv(),
                 )
             }
-
-            assert(locationRepository.size == locations.size)
-
-            // Checks if every locations is accessible by id and contains the same attr as generated in synthesis
-            assert(locations.all { location -> locationRepository[location.id]?.equals(location) ?: false })
-
+            loadedLocations = locationRepository
         }
+
+        assertEquals(locations.size, loadedLocations.size)
+
+        // Checks if every location is accessible by id and contains the same attributes as generated in synthesis
+        locations.forEach { location -> assertEquals(location, loadedLocations[location.id]) }
+
+        // Loading advanced the id counter, so a new location never reuses a loaded id
+        val newId = LocationId.next(fakeZone)
+        assert(locations.all { it.id.getLocalId() < newId.getLocalId() }) { "$newId collides with a loaded id" }
     }
 }
 

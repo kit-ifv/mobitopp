@@ -17,12 +17,14 @@ class BinaryLocationReader(
 
     override fun ByteBuffer.decode(stringLength: Int): StandardLocation {
         val locationId = LocationId(long)
+        LocationId.advancePast(locationId)
         val coordinate = PointCreator.createWGS(
             double,
             double,
         )
         val roadAccess = RoadAccess(long, double.share())
         return StandardLocation(
+            locationId = locationId,
             position = coordinate,
             zone = zoneConverter(locationId.zoneId),
             roadAccess = roadAccess,

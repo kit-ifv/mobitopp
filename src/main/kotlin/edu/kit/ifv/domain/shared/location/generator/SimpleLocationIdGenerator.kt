@@ -5,9 +5,15 @@ import edu.kit.ifv.domain.shared.location.LocationId.Companion.LOCATION_BITS
 import edu.kit.ifv.domain.shared.location.LocationId.Companion.LOCATION_MASK
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
+import java.util.concurrent.atomic.AtomicLong
 
 class SimpleLocationIdGenerator : LocationIdGenerator {
-    private var idCounter = 0L
+    /** The next local id handed out by [next]. Shared across all zones. */
+    private val idCounter = AtomicLong(0L)
+
+    @Volatile
+    override var newLocationsAllowed: Boolean = true
+        private set
 
     /**
      * Caution: This methode don't check, if localId is already taken !!!
@@ -25,15 +31,24 @@ class SimpleLocationIdGenerator : LocationIdGenerator {
     }
 
     override fun next(zone: HasZoneCorrespondence): LocationId {
-        return create(zone.zoneId, nextLocalId())
+        check(newLocationsAllowed) {
+            "Creating new locations is forbidden at this point of the simulation. Reuse a location from the repository, " +
+                "or create it inside allowNewLocations()/withNewLocations { }. Given zone: ${zone.zoneId}."
+        }
+        return create(zone.zoneId, idCounter.getAndIncrement())
     }
 
-    override fun setMinId(
-        zoneId: ZoneId,
-        localId: Long
-    ) {
-        idCounter = localId
+    override fun allowNewLocations() {
+        newLocationsAllowed = true
     }
 
-    private fun nextLocalId() = idCounter++
+    override fun forbidNewLocations() {
+        newLocationsAllowed = false
+    }
+
+    override fun advancePast(id: LocationId) {
+        if (id.value < 0) return // invalid ids (e.g. LocationId.INVALID) carry no local id
+        val next = id.getLocalId() + 1
+        idCounter.accumulateAndGet(next, ::maxOf)
+    }
 }

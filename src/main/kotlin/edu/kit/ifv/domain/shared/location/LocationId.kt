@@ -1,6 +1,8 @@
 package edu.kit.ifv.domain.shared.location
 
 import edu.kit.ifv.core.modelsteps.LOCATION_ID_GENERATOR
+import edu.kit.ifv.domain.shared.location.generator.LocationIdGenerator
+import edu.kit.ifv.domain.shared.location.generator.withNewLocations
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import kotlinx.serialization.Serializable
@@ -51,7 +53,22 @@ value class LocationId(val value: Long) :
 
         val INVALID = LocationId(-1)
 
-        fun next(zone: HasZoneCorrespondence): LocationId = LOCATION_ID_GENERATOR.next(zone);
+        fun next(zone: HasZoneCorrespondence): LocationId = LOCATION_ID_GENERATOR.next(zone)
+
+        /**
+         * Registers an id that was loaded from outside (csv, binary cache) so [next] never hands it out again.
+         * Only ever increases the generator's counter.
+         */
+        fun advancePast(id: LocationId) = LOCATION_ID_GENERATOR.advancePast(id)
+
+        /** Allows [next] to create new location ids. See [LocationIdGenerator.allowNewLocations]. */
+        fun allowNewLocations() = LOCATION_ID_GENERATOR.allowNewLocations()
+
+        /** Forbids [next], so only existing locations can be used. See [LocationIdGenerator.forbidNewLocations]. */
+        fun forbidNewLocations() = LOCATION_ID_GENERATOR.forbidNewLocations()
+
+        /** Runs [block] with new locations allowed and restores the previous state afterwards. */
+        fun <R> withNewLocations(block: () -> R): R = LOCATION_ID_GENERATOR.withNewLocations(block)
     }
 }
 

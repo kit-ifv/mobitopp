@@ -47,7 +47,7 @@ interface StandardLocation :
             }
             override val centroidLocation: Point
                 get() = error("Accessing centroid on unknown location should not work")
-            override val id: LocationId = LocationId.next(zoneId)
+            override val id: LocationId = invalidLocationId // a placeholder must not draw from the id counter
         }
 
         operator fun invoke(

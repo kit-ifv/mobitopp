@@ -28,9 +28,10 @@ data class LocationCsvConfig(
 fun createLocationCsvParser(locationCsvConfig: LocationCsvConfig) = locationCsvConfig.run {
     val parser = CsvParser.Companion(errorHandling) { row ->
         val id = LocationId(row.long(columns.id))
+        LocationId.advancePast(id)
         val point = PointCreator.createWGS(
-            x = row.long(columns.x),
-            y = row.long(columns.y)
+            x = row.double(columns.x),
+            y = row.double(columns.y),
         )
         val roadAccess = RoadAccess(
             roadId = row.long(columns.roadId),
