@@ -8,7 +8,6 @@ import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.jts.PointCreator
 import edu.kit.ifv.domain.shared.location.toLocationId
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased.CommunityNumber
 import edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased.CommuterDistance
 import edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased.MetricCommuterDistance

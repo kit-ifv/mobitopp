@@ -207,7 +207,6 @@ abstract class PlanModelTest {
                 model.replaceActivities(test.first, test.second)
                 TreeSet<Action>(activities)
 
-
                 assertTrue(model.isConsistent())
 //                expected.addAll(test.third)
 //                expected.removeAll(test.first)

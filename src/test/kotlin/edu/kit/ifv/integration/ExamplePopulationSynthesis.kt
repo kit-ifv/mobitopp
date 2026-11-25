@@ -1,6 +1,4 @@
 package edu.kit.ifv.integration
-import edu.kit.ifv.core.modelsteps.resources.MapRepository
-import edu.kit.ifv.core.modelsteps.resources.MutableRepository
 import edu.kit.ifv.domain.shared.behavior.AttractivenessModel
 import edu.kit.ifv.domain.shared.enums.ActivityType
 import edu.kit.ifv.domain.shared.enums.LegacyActivityType
@@ -43,8 +41,8 @@ import edu.kit.ifv.domain.synthesis.behavior.transitpass.AssignByDiscreteChoice
 import edu.kit.ifv.domain.synthesis.behavior.transitpass.YesTransitPass
 import edu.kit.ifv.domain.synthesis.behavior.transitpass.transitPassChoiceModel
 import edu.kit.ifv.domain.synthesis.results.legacy.writeLegacyOutput
-import edu.kit.ifv.units.kilometers
 import edu.kit.ifv.mobitopp.actitoppNG.enums.AreaType
+import edu.kit.ifv.units.kilometers
 import edu.kit.ifv.units.meters
 import org.locationtech.jts.geom.Geometry
 import kotlin.io.path.Path
@@ -63,7 +61,8 @@ fun <
 
     val generatedLocations = zones.flatMap { generationFunction(it, attractivenessModel, activityType) }
 
-    require(generatedLocations.isNotEmpty()) { // Has been primary school before, now generally
+    require(generatedLocations.isNotEmpty()) {
+        // Has been primary school before, now generally
         "Somehow no locations are generated"
     }
     locations += generatedLocations
@@ -111,8 +110,6 @@ fun examplePopulationSynthesis() {
             Random(l + pers.hashCode())
         }),
     ) {
-
-
         synthesize {
             TrivialSynthesis(
                 surveyHouseholds.map {
@@ -186,7 +183,7 @@ fun examplePopulationSynthesis() {
         spawnCars(
             generationStrategy = SamplingCarGeneration(
                 resolveLocation = locationRepository::require,
-                randomGenerator = { Random(it.hashCode()) }
+                randomGenerator = { Random(it.hashCode()) },
             ),
             assignStrategy = UnfilteredSeniority(),
         )
@@ -209,8 +206,6 @@ fun examplePopulationSynthesis() {
         writeLegacyOutput()
         println("Finished")
     }
-
-
 }
 
 fun main() {

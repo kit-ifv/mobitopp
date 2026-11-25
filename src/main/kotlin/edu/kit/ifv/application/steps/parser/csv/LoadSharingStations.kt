@@ -125,7 +125,10 @@ fun <C, CFG> C.sharingProviderStationParser(
             zonesByFoot = onlySameZoneByFoot(),
             locationParser = { _, z ->
                 val location = StandardLocation(z.centroidLocation, z, RoadAccess.INVALID)
-                mutableLocationRepository.addElements("Added SharingProviderStation in zone ${location.zoneId}", listOf(location))
+                mutableLocationRepository.addElements(
+                    "Added SharingProviderStation in zone ${location.zoneId}",
+                    listOf(location),
+                )
                 location.id
             },
             operatingHours = allDay,

@@ -3,7 +3,9 @@ import edu.kit.ifv.domain.shared.location.zone.attributes.HasLocationId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import org.locationtech.jts.geom.Point
 
-interface Zone<out T> : HasLocationId, HasZoneCorrespondence {
+interface Zone<out T> :
+    HasLocationId,
+    HasZoneCorrespondence {
     val attributes: T
     val centroidLocation: Point
 

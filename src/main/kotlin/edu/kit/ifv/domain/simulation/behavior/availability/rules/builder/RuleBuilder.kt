@@ -2,7 +2,6 @@ package edu.kit.ifv.domain.simulation.behavior.availability.rules.builder
 
 import edu.kit.ifv.domain.shared.enums.Mode
 import edu.kit.ifv.domain.shared.location.LocationId
-import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.simulation.agent.PersonAgent
 import edu.kit.ifv.domain.simulation.behavior.availability.ModeResource
 import edu.kit.ifv.domain.simulation.behavior.availability.NoResourceMode

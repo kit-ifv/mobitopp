@@ -13,7 +13,6 @@ import edu.kit.ifv.domain.shared.enums.person.Employment
 import edu.kit.ifv.domain.shared.location.Impedance
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import edu.kit.ifv.domain.simulation.behavior.availability.ModeAvailabilityModel
 import edu.kit.ifv.domain.simulation.behavior.modechoice.euros
 import edu.kit.ifv.domain.simulation.data.person.isAdult
@@ -200,7 +199,9 @@ val Impedance.travelCostCar: Currency get() = cost(c.origin, choice, LegacyMode.
 
 // Next fixed destination properties
 context(c: DestinationChoiceCharacteristics, choice: LocationId)
-val nextFixedActivity get() = c.person.schedule.activities().find { it.location != StandardLocation.LOCATION_UNKNOWN.id }
+val nextFixedActivity get() = c.person.schedule.activities().find {
+    it.location != StandardLocation.LOCATION_UNKNOWN.id
+}
 
 context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val nextFixedDestination: LocationId get() = nextFixedActivity?.location ?: c.person.household.location

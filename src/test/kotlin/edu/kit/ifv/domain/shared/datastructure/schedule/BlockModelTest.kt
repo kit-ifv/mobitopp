@@ -1,10 +1,10 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule
-import edu.kit.ifv.utils.OTHER
-import edu.kit.ifv.utils.START
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Action
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Leg
 import edu.kit.ifv.domain.shared.datastructure.schedule.plans.BlockModel
 import edu.kit.ifv.domain.shared.datastructure.schedule.plans.PlanModel
+import edu.kit.ifv.utils.OTHER
+import edu.kit.ifv.utils.START
 import edu.kit.ifv.utils.collections.isStrictlySorted
 import kotlin.test.BeforeTest
 import kotlin.test.Test

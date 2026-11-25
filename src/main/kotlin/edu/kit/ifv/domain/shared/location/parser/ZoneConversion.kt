@@ -9,7 +9,6 @@ import edu.kit.ifv.domain.shared.enums.ZoneClassification
 import edu.kit.ifv.domain.shared.enums.areatype.RegionType
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.jts.PointCreator
-import edu.kit.ifv.domain.shared.location.parser.LocationUtils.decodeNakedLocation
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.MaximumZoneAttributesImpl

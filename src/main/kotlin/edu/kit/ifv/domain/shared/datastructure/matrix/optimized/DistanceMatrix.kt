@@ -11,6 +11,5 @@ class DistanceMatrix(private val translatedMatrix: ZoneIdMatrix, private val con
         translatedMatrix[row, column],
     )
 
-    override fun evaluate(origin: LocationId, destination: LocationId): Distance =
-        this[origin, destination]
+    override fun evaluate(origin: LocationId, destination: LocationId): Distance = this[origin, destination]
 }

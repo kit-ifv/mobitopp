@@ -20,7 +20,6 @@ import edu.kit.ifv.domain.shared.location.parser.ZoneColumns
 import edu.kit.ifv.domain.shared.location.parser.ZoneCsvConfig
 import edu.kit.ifv.domain.shared.location.parser.createZoneCsvParser
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
-import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.utils.csv.CsvParser
 import java.nio.file.Path
 

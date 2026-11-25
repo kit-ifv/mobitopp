@@ -1,7 +1,6 @@
 package edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased
 import edu.kit.ifv.domain.shared.location.DistanceMetric
 import edu.kit.ifv.domain.shared.location.LocationId
-import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.synthesis.attributes.person.MinimumPersonAttributes
 
 /**

@@ -15,7 +15,6 @@ import edu.kit.ifv.domain.shared.data.activity.ActivityId
 import edu.kit.ifv.domain.shared.data.household.HouseholdId
 import edu.kit.ifv.domain.shared.data.person.PersonId
 import edu.kit.ifv.domain.shared.enums.ActivityType
-import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
@@ -111,11 +110,11 @@ fun <C, CFG> C.fixedDestinationCsv(
     delimiter: String = config.sourceFiles.defaultCsvDelimiter,
     binaryCache: BinaryCacheConfig<ActivityLocation>? = binaryFixedDestinationFormat(),
 ): Resource<ActivityLocation> where
-        C : HasPersonRepo<*, *>,
-        C : HasZoneRepo<*, Zone<HasRegionType>>,
-        C : HasLocationRepo<StandardLocation, StandardLocation>,
-        CFG : SourceFilesConfig,
-        CFG : ActivityTypesConfig =
+                                    C : HasPersonRepo<*, *>,
+                                    C : HasZoneRepo<*, Zone<HasRegionType>>,
+                                    C : HasLocationRepo<StandardLocation, StandardLocation>,
+                                    CFG : SourceFilesConfig,
+                                    CFG : ActivityTypesConfig =
     CsvResource(path, parser, delimiter).let { csv ->
         binaryCache?.let {
             csv.cachedCsv(it)

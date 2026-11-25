@@ -1,7 +1,4 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule
-import edu.kit.ifv.utils.OTHER
-import edu.kit.ifv.utils.START
-import edu.kit.ifv.utils.THIRD
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Activity
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Leg
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.hasTimeBoundViolations
@@ -10,6 +7,9 @@ import edu.kit.ifv.domain.shared.datastructure.schedule.modifier.applyAt
 import edu.kit.ifv.domain.shared.datastructure.schedule.plans.BlockModel
 import edu.kit.ifv.domain.shared.datastructure.schedule.plans.addAll
 import edu.kit.ifv.domain.shared.enums.LegacyActivityType
+import edu.kit.ifv.utils.OTHER
+import edu.kit.ifv.utils.START
+import edu.kit.ifv.utils.THIRD
 import edu.kit.ifv.utils.units.sinceStart
 import kotlin.test.BeforeTest
 import kotlin.test.Test

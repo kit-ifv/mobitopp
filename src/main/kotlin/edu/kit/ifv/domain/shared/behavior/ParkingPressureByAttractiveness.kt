@@ -3,7 +3,6 @@ package edu.kit.ifv.domain.shared.behavior
 import edu.kit.ifv.domain.shared.enums.ActivityType
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.zone.Zone
-import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasNumberParkingPlaces
 import kotlin.math.abs
 

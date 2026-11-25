@@ -8,7 +8,6 @@ import edu.kit.ifv.application.steps.HasModeAvailabilityModel
 import edu.kit.ifv.core.statemachine.State
 import edu.kit.ifv.core.statemachine.builder.StateData
 import edu.kit.ifv.core.statemachine.usage.RecordingStateMachineFactory
-import edu.kit.ifv.domain.shared.behavior.Attractiveness
 import edu.kit.ifv.domain.shared.behavior.AttractivenessModel
 import edu.kit.ifv.domain.shared.behavior.ChoiceModelModes
 import edu.kit.ifv.domain.shared.behavior.asAttractiveness
@@ -22,7 +21,6 @@ import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
-import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.simulation.agent.BuildAgents
 import edu.kit.ifv.domain.simulation.agent.PersonAgent
 import edu.kit.ifv.domain.simulation.agent.PrivateCarAgent
@@ -330,7 +328,7 @@ class Synthetic {
                     LocationId.next(zones[2].zoneId),
                     position = BIELEFELD,
                     zones[2],
-                    roadAccess = RoadAccess.INVALID
+                    roadAccess = RoadAccess.INVALID,
                 )
                 val firstPerson = firstAgent.stepper(
                     (context.modeChoiceModel as FixedChoiceModelImpl).original as OverridableModeChoiceModel,
@@ -389,12 +387,12 @@ class Synthetic {
                     val states = popStatesOf(firstAgent)
                     assert(PerformingActivity in states) { "PerformingActivity is expected in $states" }
 
-                assertEquals(firstAgent.locationBySchedule(), locationBielefeld.id)
-                assertEquals(carAgent.driver, null)
-                assertEquals(carAgent.location, firstAgent.locationBySchedule())
-                assertTrue(firstAgent.hasAccessToCar())
-                assertFalse(secondAgent.hasAccessToCar())
-            }
+                    assertEquals(firstAgent.locationBySchedule(), locationBielefeld.id)
+                    assertEquals(carAgent.driver, null)
+                    assertEquals(carAgent.location, firstAgent.locationBySchedule())
+                    assertTrue(firstAgent.hasAccessToCar())
+                    assertFalse(secondAgent.hasAccessToCar())
+                }
 
                 firstPerson.nextStep(1, household.location, LegacyMode.CAR) {
                     assertIs<EndActivityMessage>(it.content)

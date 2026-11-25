@@ -18,10 +18,7 @@ class SimpleLocationIdGenerator : LocationIdGenerator {
     /**
      * Caution: This methode don't check, if localId is already taken !!!
      */
-    override fun create(
-        zoneId: ZoneId,
-        localId: Long
-    ): LocationId {
+    override fun create(zoneId: ZoneId, localId: Long): LocationId {
         require(localId in 0..LOCATION_MASK) {
             "LocationId darf maximal $LOCATION_MASK sein."
         }

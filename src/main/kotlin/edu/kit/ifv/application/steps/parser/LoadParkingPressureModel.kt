@@ -10,7 +10,6 @@ import edu.kit.ifv.domain.shared.behavior.ParkingPressureByAttractiveness
 import edu.kit.ifv.domain.shared.enums.ActivityType
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.zone.Zone
-import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasLocationId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasNumberParkingPlaces
 

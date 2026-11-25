@@ -1,7 +1,6 @@
 @file:Suppress("FunctionNameMaxLength")
 
 package edu.kit.ifv.domain.synthesis.fixedDestinations.communityBased
-import edu.kit.ifv.utils.assertNotContains
 import edu.kit.ifv.TestZone
 import edu.kit.ifv.domain.shared.enums.person.Sex
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
@@ -13,6 +12,7 @@ import edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased.Tr
 import edu.kit.ifv.domain.synthesis.fixedDestinations.AsymmetricMockDistance
 import edu.kit.ifv.domain.synthesis.householdgeneration.SynthesisTest
 import edu.kit.ifv.utils.ConsoleCaptor
+import edu.kit.ifv.utils.assertNotContains
 import org.junit.jupiter.api.assertThrows
 import kotlin.test.BeforeTest
 import kotlin.test.Test

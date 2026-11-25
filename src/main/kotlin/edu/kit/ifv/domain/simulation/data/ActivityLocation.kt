@@ -15,11 +15,8 @@ data class ActivityLocation(val personId: PersonId, val activityType: ActivityTy
     )
 }
 
-data class ActivityLocationBinaryRecord(
-    val personId: Long,
-    val activityCode: Int,
-    val location: Long,
-) : BinaryWritable {
+data class ActivityLocationBinaryRecord(val personId: Long, val activityCode: Int, val location: Long) :
+    BinaryWritable {
     override fun writeTo(outStream: DataOutputStream) {
         outStream.writeLong(personId)
         outStream.writeInt(activityCode)

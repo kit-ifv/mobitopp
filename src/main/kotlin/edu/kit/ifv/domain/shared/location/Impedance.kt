@@ -21,11 +21,10 @@ interface Impedance {
         mode,
     ).evaluate(from, to)
 
-    fun duration(from: LocationId, to: LocationId, mode: Mode, time: Time): Duration =
-        durationMetric(
-            mode,
-            time,
-        ).evaluate(from, to)
+    fun duration(from: LocationId, to: LocationId, mode: Mode, time: Time): Duration = durationMetric(
+        mode,
+        time,
+    ).evaluate(from, to)
 
     fun costMetric(mode: Mode, time: Time): CostMetric
 

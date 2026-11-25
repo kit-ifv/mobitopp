@@ -22,7 +22,7 @@ class CoreCSVConfigParsingTest {
         fixedDestinationCSV = Path("e"),
         attractivitiesCSV = Path("f"),
         zonesCSV = Path("g"),
-        locationCSV = Path("h")
+        locationCSV = Path("h"),
     )
     val anotherConfig = CoreCSVConfig(
         dataRepo = Path("x1"),

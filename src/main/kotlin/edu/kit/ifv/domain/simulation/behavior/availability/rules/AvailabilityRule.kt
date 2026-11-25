@@ -2,7 +2,6 @@ package edu.kit.ifv.domain.simulation.behavior.availability.rules
 
 import edu.kit.ifv.domain.shared.enums.Mode
 import edu.kit.ifv.domain.shared.location.LocationId
-import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.simulation.agent.PersonAgent
 import edu.kit.ifv.domain.simulation.behavior.availability.ModeResource
 import edu.kit.ifv.domain.simulation.behavior.availability.ProviderAvailability
@@ -32,11 +31,7 @@ interface AvailabilityRule {
      * @param destination the potential destination
      * @return [ProviderAvailability] containing availability status and affected resource providers
      */
-    fun providerAvailability(
-        agent: PersonAgent,
-        time: AbsoluteTime,
-        destination: LocationId,
-    ): ProviderAvailability
+    fun providerAvailability(agent: PersonAgent, time: AbsoluteTime, destination: LocationId): ProviderAvailability
 
     /**
      * Checks the dynamic availability of a specific resource (e.g., a vehicle) for the mode.

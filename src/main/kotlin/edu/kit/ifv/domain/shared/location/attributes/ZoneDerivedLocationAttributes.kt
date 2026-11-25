@@ -2,7 +2,6 @@ package edu.kit.ifv.domain.shared.location.attributes
 import edu.kit.ifv.domain.shared.enums.areatype.RegionType
 import edu.kit.ifv.domain.shared.enums.areatype.SizebasedRegiostarClassification
 import edu.kit.ifv.domain.shared.enums.areatype.toSizebasedClassification
-import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId

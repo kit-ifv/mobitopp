@@ -6,7 +6,6 @@ import edu.kit.ifv.core.statemachine.StateMachineFactory
 import edu.kit.ifv.domain.shared.location.Impedance
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.zone.Zone
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import edu.kit.ifv.domain.simulation.data.drt.DrtProvider
 import edu.kit.ifv.units.Currency
 import edu.kit.ifv.utils.units.AbsoluteTime

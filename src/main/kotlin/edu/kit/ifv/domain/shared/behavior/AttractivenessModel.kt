@@ -2,7 +2,6 @@ package edu.kit.ifv.domain.shared.behavior
 
 import edu.kit.ifv.domain.shared.enums.ActivityType
 import edu.kit.ifv.domain.shared.location.LocationId
-import edu.kit.ifv.domain.shared.location.zone.ZoneId
 
 fun interface AttractivenessModel {
     fun attractivenessFor(zone: LocationId, activityType: ActivityType): Attractiveness

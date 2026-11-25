@@ -1,5 +1,4 @@
 package edu.kit.ifv.domain.synthesis.behavior.domain
-import edu.kit.ifv.utils.assertNotContains
 import edu.kit.ifv.domain.shared.enums.household.EconomicStatus
 import edu.kit.ifv.domain.shared.enums.household.HouseholdType
 import edu.kit.ifv.domain.shared.location.LocationId
@@ -11,6 +10,7 @@ import edu.kit.ifv.domain.synthesis.results.fastcsv.CsvIgnore
 import edu.kit.ifv.domain.synthesis.results.fastcsv.writers.writeHouseholds
 import edu.kit.ifv.units.Currency
 import edu.kit.ifv.units.euros
+import edu.kit.ifv.utils.assertNotContains
 import java.io.StringWriter
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -25,7 +25,7 @@ class SynthesisHouseholdTest {
         val economicStatus: EconomicStatus = EconomicStatus.MIDDLE,
     ) : MinimumHouseholdAttributes {
 
-        //@CsvIgnore
+        // @CsvIgnore
         // val x get() = location.position.x
     }
 

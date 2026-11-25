@@ -71,7 +71,7 @@ class ZoneDistributedLocationsTest {
     private class AdvancedZone(override val id: LocationId, override val attributes: NecessaryAttributes) :
         Zone<NecessaryAttributes> {
 
-            override val zoneId: ZoneId = id.zoneId
+        override val zoneId: ZoneId = id.zoneId
 
         constructor(id: Number, visumId: Number) : this(
             id = LocationId.create(id.toZoneId()),

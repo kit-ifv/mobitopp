@@ -1,4 +1,5 @@
 package edu.kit.ifv.domain.shared.location
+import edu.kit.ifv.binary.Simplifiable
 import edu.kit.ifv.domain.shared.enums.areatype.RegioStaR17
 import edu.kit.ifv.domain.shared.enums.areatype.RegionType
 import edu.kit.ifv.domain.shared.location.LocationId
@@ -9,7 +10,6 @@ import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
-import edu.kit.ifv.binary.Simplifiable
 import org.locationtech.jts.geom.Coordinate
 import org.locationtech.jts.geom.Point
 import org.locationtech.jts.geom.PrecisionModel
@@ -32,7 +32,9 @@ interface StandardLocation :
     )
 
     override fun simplify() = LocationBinaryRecord(
-        this.id, this.position, this.attributes.roadAccess
+        this.id,
+        this.position,
+        this.attributes.roadAccess,
     )
 
     companion object {
@@ -57,11 +59,8 @@ interface StandardLocation :
             roadAccess: RoadAccess,
         ): StandardLocation = StandardLocationImpl(locationId, position, zone, roadAccess)
 
-        operator fun invoke(
-            position: Point,
-            zone: Zone<HasRegionType>,
-            roadAccess: RoadAccess,
-        ): StandardLocation = StandardLocationImpl(LocationId.next(zone), position, zone, roadAccess)
+        operator fun invoke(position: Point, zone: Zone<HasRegionType>, roadAccess: RoadAccess): StandardLocation =
+            StandardLocationImpl(LocationId.next(zone), position, zone, roadAccess)
 
         /**
          * Represents an invalid Location.
@@ -81,7 +80,7 @@ interface StandardLocation :
             id: LocationId,
             zone: Zone<HasRegionType> = invalidZone,
             position: Point = invalidPoint,
-            roadAccess: RoadAccess = RoadAccess.INVALID
+            roadAccess: RoadAccess = RoadAccess.INVALID,
         ) = StandardLocation(
             locationId = id,
             position,

@@ -24,7 +24,6 @@ import edu.kit.ifv.domain.shared.location.parser.BinaryZoneReader
 import edu.kit.ifv.domain.shared.location.parser.BinaryZoneWriter
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
 import edu.kit.ifv.domain.shared.location.zone.Zone
-import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
 import edu.kit.ifv.domain.simulation.data.MutablePlannedActivity
 import edu.kit.ifv.domain.simulation.data.car.MutablePrivateCar

@@ -34,13 +34,16 @@ class BandwidthLocatorTest : SynthesisTest() {
     }
     private lateinit var attractivenessModel: ControllableAttractiveness
 
-    private fun MaximalZone.spawnUTM(id: Long, eOffset: Number, nOffset: Number): StandardLocation =
-        StandardLocation(
+    private fun MaximalZone.spawnUTM(id: Long, eOffset: Number, nOffset: Number): StandardLocation = StandardLocation(
+        LocationId.create(this.zoneId, id),
+        Location.utm(
             LocationId.create(this.zoneId, id),
-            Location.utm(LocationId.create(this.zoneId, id), 500000.0 + eOffset.toDouble(), 5000000.0 + nOffset.toDouble()).position,
-            this,
-            RoadAccess.INVALID,
-        )
+            500000.0 + eOffset.toDouble(),
+            5000000.0 + nOffset.toDouble(),
+        ).position,
+        this,
+        RoadAccess.INVALID,
+    )
 
     @BeforeTest
     fun setup() {
@@ -92,7 +95,7 @@ class BandwidthLocatorTest : SynthesisTest() {
             selectionFunction = SelectionFunction { o, _ -> o.maxBy { it.value }.key },
         )
         val locator = BandwidthLocator<Attrs>(
-            distanceMetric = { id1, id2 -> locationsToId[id1]?.distance(locationsToId[id2]!!) ?: 0.kilometers},
+            distanceMetric = { id1, id2 -> locationsToId[id1]?.distance(locationsToId[id2]!!) ?: 0.kilometers },
             locationResolver = { id ->
                 locationsWithHome.find { id == it.id } ?: throw Exception("Unknown location $id")
             },

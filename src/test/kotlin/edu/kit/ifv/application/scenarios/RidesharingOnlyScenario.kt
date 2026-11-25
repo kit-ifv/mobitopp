@@ -90,7 +90,7 @@ class RidesharingOnlyScenario {
             val agents = builder.buildPersonAgents(households)
 
             agents.forEach { person ->
-                val dest = zones.first { !it.contains(person.location)  }
+                val dest = zones.first { !it.contains(person.location) }
                 val sharedResources = availability.currentlyAffectedProviders(
                     legacyChoiceModelModes.options,
                     person,

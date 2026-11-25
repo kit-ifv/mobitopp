@@ -11,7 +11,6 @@ import edu.kit.ifv.domain.shared.datastructure.schedule.plans.SingularDispatcher
 import edu.kit.ifv.domain.shared.datastructure.schedule.plans.TrackableModel
 import edu.kit.ifv.domain.shared.enums.MODEUNKOWN
 import edu.kit.ifv.domain.shared.location.LocationId
-import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.utils.units.AbsoluteTime
 import java.util.*
 

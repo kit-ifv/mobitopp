@@ -11,7 +11,6 @@ import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.attributes.StandardLocationAttributes
 import edu.kit.ifv.domain.shared.location.jts.PointCreator
-import edu.kit.ifv.domain.shared.location.parser.LocationBinaryRecord
 import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
@@ -69,7 +68,7 @@ class BetterLocation constructor(
 
 class ActiToppNGGeneratorTest {
 
-    val householdLocation = BetterLocation.wgs(x= 10.0,y= 50.0)
+    val householdLocation = BetterLocation.wgs(x = 10.0, y = 50.0)
 
     private val hh = SynthesisHousehold<MaximumHouseholdAttributes, MaximumPersonAttributes>(
         surveyHouseholdId = 1,

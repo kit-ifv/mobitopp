@@ -31,7 +31,6 @@ value class LocationId(val value: Long) :
      */
     fun getZoneIdLocation(): LocationId = create(zoneId)
 
-
     /**
      * Compares this object with the specified object for order. Returns zero if this object is equal
      * to the specified [other] object, a negative number if it's less than [other], or a positive number
@@ -47,9 +46,7 @@ value class LocationId(val value: Long) :
         /**
          * Constructor for an id.
          */
-        fun create(zoneId: ZoneId, localId: Long = 0): LocationId {
-            return LOCATION_ID_GENERATOR.create(zoneId, localId)
-        }
+        fun create(zoneId: ZoneId, localId: Long = 0): LocationId = LOCATION_ID_GENERATOR.create(zoneId, localId)
 
         val INVALID = LocationId(-1)
 
@@ -72,4 +69,4 @@ value class LocationId(val value: Long) :
     }
 }
 
-fun Number.toLocationId(zoneId: ZoneId = ZoneId.INVALID): LocationId = LocationId.create(zoneId,this.toLong())
+fun Number.toLocationId(zoneId: ZoneId = ZoneId.INVALID): LocationId = LocationId.create(zoneId, this.toLong())

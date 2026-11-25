@@ -3,7 +3,6 @@ package edu.kit.ifv.domain.simulation.behavior.availability.rules.builder
 import edu.kit.ifv.domain.shared.enums.Mode
 import edu.kit.ifv.domain.shared.location.Impedance
 import edu.kit.ifv.domain.shared.location.LocationId
-import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.simulation.agent.DrtProviderAgent
 import edu.kit.ifv.domain.simulation.agent.DrtRequest
 import edu.kit.ifv.domain.simulation.agent.PersonAgent

@@ -1,7 +1,5 @@
 package edu.kit.ifv.domain.shared.datastructure.matrix
 import edu.kit.ifv.core.datastructure.matrix.TranslatedDoubleMatrix
-import edu.kit.ifv.domain.shared.location.LocationId
-import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 
 /**

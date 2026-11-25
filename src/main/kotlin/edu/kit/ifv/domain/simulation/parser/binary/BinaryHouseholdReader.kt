@@ -17,9 +17,7 @@ import java.nio.ByteBuffer
  * the binary file.
  */
 @Suppress("MagicNumber")
-class BinaryHouseholdReader(
-    private val contextSimulationSeed: Long,
-) : ElementWiseBinaryReader<MutableHousehold> {
+class BinaryHouseholdReader(private val contextSimulationSeed: Long) : ElementWiseBinaryReader<MutableHousehold> {
 
     override fun ByteBuffer.decode(stringLength: Int): MutableHousehold {
         val id = HouseholdId(long)

@@ -129,7 +129,7 @@ interface HasZoneRepo<M : Z, out Z : Identifiable<LocationId>> : Context {
 
     fun getZone(zoneId: ZoneId) = requireNotNull(zoneRepository[zoneId.toLocationId()]) {
         "Zone referenced id $zoneId could not be found in ${zoneRepository.name}: " +
-                reportList(zoneRepository.elements.map { it.id }.toList())
+            reportList(zoneRepository.elements.map { it.id }.toList())
     }
 
     fun getZone(any: HasZoneCorrespondence) = getZone(any.zoneId)
@@ -148,14 +148,14 @@ interface HasLocationRepo<M : P, out P : Identifiable<LocationId>> : Context {
 
     fun getLocation(id: LocationId) = requireNotNull(locationRepository[id]) {
         "Location referenced id $id could not be found in ${locationRepository.name}: " +
-                reportList(locationRepository.elements.map { it.id }.toList())
+            reportList(locationRepository.elements.map { it.id }.toList())
     }
 
     val mutableLocationRepository: MutableRepository<M, LocationId>
 
     fun getMutableLocation(id: LocationId) = requireNotNull(mutableLocationRepository[id]) {
         "Mutable location referenced id $id could not be found in ${mutableLocationRepository.name}: " +
-                reportList(mutableLocationRepository.elements.map { it.id }.toList())
+            reportList(mutableLocationRepository.elements.map { it.id }.toList())
     }
 }
 

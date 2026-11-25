@@ -4,7 +4,6 @@ import edu.kit.ifv.domain.shared.location.zone.CostZoneMetric
 import edu.kit.ifv.domain.shared.location.zone.DistanceZoneMetric
 import edu.kit.ifv.domain.shared.location.zone.DurationZoneMetric
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import edu.kit.ifv.units.Currency
 import edu.kit.ifv.units.Distance
 import edu.kit.ifv.utils.units.Time
@@ -22,7 +21,11 @@ interface ZoneImpedance : Impedance {
         time,
     )
 
-    override fun distance(from: LocationId, to: LocationId, mode: Mode): Distance = distance(from.zoneId, to.zoneId, mode)
+    override fun distance(from: LocationId, to: LocationId, mode: Mode): Distance = distance(
+        from.zoneId,
+        to.zoneId,
+        mode,
+    )
 
     override fun duration(from: LocationId, to: LocationId, mode: Mode, time: Time): Duration = duration(
         from.zoneId,
@@ -31,8 +34,13 @@ interface ZoneImpedance : Impedance {
         time,
     )
 
-    fun cost(from: ZoneId, to: ZoneId, mode: Mode, time: Time): Currency = costMetric(mode, time).evaluate(from.toLocationId(), to.toLocationId())
-    fun distance(from: ZoneId, to: ZoneId, mode: Mode): Distance = distanceMetric(mode).evaluate(from.toLocationId(), to.toLocationId())
+    fun cost(from: ZoneId, to: ZoneId, mode: Mode, time: Time): Currency = costMetric(
+        mode,
+        time,
+    ).evaluate(from.toLocationId(), to.toLocationId())
+    fun distance(from: ZoneId, to: ZoneId, mode: Mode): Distance = distanceMetric(
+        mode,
+    ).evaluate(from.toLocationId(), to.toLocationId())
     fun duration(from: ZoneId, to: ZoneId, mode: Mode, time: Time): Duration = durationMetric(
         mode,
         time,

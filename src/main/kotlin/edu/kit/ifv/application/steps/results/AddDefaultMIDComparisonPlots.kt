@@ -482,7 +482,9 @@ fun <C> C.addDefaultMIDComparisonPlots(
             midPlotForLegs(
                 legFilter = {
                     it.leg.transportType != MODEUNKOWN &&
-                        locationRepository.require(it.person.household.location).regionType.toRegioStaR17()?.toRegioStaR7() == regio
+                        locationRepository.require(
+                            it.person.household.location,
+                        ).regionType.toRegioStaR17()?.toRegioStaR7() == regio
                 },
                 rowFilter = { it.regioStaR7 == regio },
                 legGroup = { it.leg.transportType },

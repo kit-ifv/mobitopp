@@ -45,11 +45,10 @@ fun <C> C.locations(
  * @param resource The resource (e.g., CSV) to load households from.
  */
 context(repository: MutableRepository<StandardLocation, LocationId>)
-fun <C : Context> C.loadLocations(resource: Resource<StandardLocation>) =
-    addResourceStep(
-        name = "load locations from ${resource.name}",
-        resource = resource,
-    )
+fun <C : Context> C.loadLocations(resource: Resource<StandardLocation>) = addResourceStep(
+    name = "load locations from ${resource.name}",
+    resource = resource,
+)
 
 /**
  * Creates a CSV resource for households.
@@ -105,7 +104,6 @@ fun <C, CFG> C.binaryLocationFormat(): BinaryCacheConfig<StandardLocation>
         binaryWriter = BinaryLocationWriter,
     )
 
-
 context(config: CFG)
 fun <C, CFG> C.locationCsvParser(
     customizeCsvConfig: LocationCsvConfig.() -> Unit = {},
@@ -121,7 +119,7 @@ fun <C, CFG> C.locationCsvParser(
             errorHandling = config.errorHandling,
         ).also {
             it.customizeCsvConfig()
-        }
+        },
     )
 
 /**
@@ -137,4 +135,3 @@ fun <C : Context> C.filterLocations(valid: Collection<LocationId>) =
     filterIdsStep("filter households by list of valid ids") {
         it in valid
     }
-

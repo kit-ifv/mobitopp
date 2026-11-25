@@ -39,15 +39,16 @@ fun <C, Z> C.assignHouseholdLocation(
         100.meters,
     ),
 ) where C : HasZoneRepo<*, Zone<Z>>, Z : HasRegionType, Z : HasCentroid,
-        C : HasLocationRepo<StandardLocation, StandardLocation> = updateEachStep(
-    name = "Assign Home Location to each Household",
-    dependentRepositories = setOf(zoneRepository),
-) { household ->
-    val zone = getZone(household.location)
-    val houseLocation = model.generateLocation(zone, household)
-    mutableLocationRepository.addElements("", listOf(houseLocation))
-    household.location = houseLocation.id
-}
+        C : HasLocationRepo<StandardLocation, StandardLocation> =
+    updateEachStep(
+        name = "Assign Home Location to each Household",
+        dependentRepositories = setOf(zoneRepository),
+    ) { household ->
+        val zone = getZone(household.location)
+        val houseLocation = model.generateLocation(zone, household)
+        mutableLocationRepository.addElements("", listOf(houseLocation))
+        household.location = houseLocation.id
+    }
 
 /**
  * Assigns home locations to households in bulk, grouped by zone.

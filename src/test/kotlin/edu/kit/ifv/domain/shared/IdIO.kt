@@ -8,7 +8,6 @@ import edu.kit.ifv.application.steps.HasZoneRepo
 import edu.kit.ifv.application.steps.RegionCodesConfig
 import edu.kit.ifv.application.steps.SourceFilesConfig
 import edu.kit.ifv.application.steps.UnitConfig
-import edu.kit.ifv.application.steps.model.simulate
 import edu.kit.ifv.application.steps.parser.csv.loadLocations
 import edu.kit.ifv.application.steps.parser.csv.locationCsv
 import edu.kit.ifv.application.steps.parser.csv.locations
@@ -63,8 +62,7 @@ private data class TestContext(
 ) : Context,
     Cloneable<TestContext>,
     HasLocationRepo<StandardLocation, StandardLocation>,
-    HasZoneRepo<MaximalZone, MaximalZone>
-{
+    HasZoneRepo<MaximalZone, MaximalZone> {
     override var currentStep: String = ""
     override val report: ReportBuilder = initReport()
 
@@ -101,7 +99,6 @@ class IdIO : SynthesisTest() {
 
     @Test
     fun locationIO() {
-
         /*--------------- SYNTHESIS ---------------*/
 
         val fakeZone = TEST_ZONE
@@ -126,7 +123,6 @@ class IdIO : SynthesisTest() {
                 Random(l + pers.hashCode())
             }),
         ) {
-
             synthesize {
                 TrivialSynthesis(
                     surveyHouseholds.map {
@@ -179,9 +175,8 @@ class IdIO : SynthesisTest() {
     }
 }
 
-fun <AREA, S : MinimumHouseholdAttributes, T : MinimumPersonAttributes> SynthesisSteps<AREA, S, T>.getLocations(): List<StandardLocation> {
-    return locationRepository.elements.toList()
-}
+fun <AREA, S : MinimumHouseholdAttributes, T : MinimumPersonAttributes> SynthesisSteps<AREA, S, T>.getLocations(): List<StandardLocation> =
+    locationRepository.elements.toList()
 
 private fun student(): MaximumHouseholdAttributes = MaximumHouseholdAttributesImpl(
     type = HouseholdType.OTHER_MULTI_PERSON_HH,
@@ -192,5 +187,3 @@ private fun student(): MaximumHouseholdAttributes = MaximumHouseholdAttributesIm
     amountOfCars = 0,
     economicStatus = EconomicStatus.VERY_LOW,
 )
-
-

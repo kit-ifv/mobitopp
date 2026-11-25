@@ -4,10 +4,6 @@ import edu.kit.ifv.application.config.subconfigs.MatrixConfig
 import edu.kit.ifv.domain.shared.behavior.ChoiceModelModes
 import edu.kit.ifv.domain.shared.datastructure.matrix.KeyBasedMatrixCreation
 import edu.kit.ifv.domain.shared.datastructure.matrix.ZoneMatrixCreation
-import edu.kit.ifv.domain.shared.location.Impedance
-import edu.kit.ifv.domain.simulation.behavior.availability.ModeAvailabilityModel
-import edu.kit.ifv.mobitopp.discretechoice.models.FixedChoiceModel
-import edu.kit.ifv.mobitopp.discretechoice.models.UtilityBasedChoiceModel
 import edu.kit.ifv.utils.ErrorHandling
 import java.nio.file.Path
 import kotlin.io.path.Path

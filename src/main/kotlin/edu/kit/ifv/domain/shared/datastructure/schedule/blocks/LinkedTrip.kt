@@ -9,7 +9,6 @@ import edu.kit.ifv.domain.shared.datastructure.schedule.action.MovingAction
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.StationaryAction
 import edu.kit.ifv.domain.shared.datastructure.schedule.plans.IDispatcher
 import edu.kit.ifv.domain.shared.location.LocationId
-import edu.kit.ifv.domain.shared.location.StandardLocation
 import java.util.*
 
 class LinkedTrip(start: Collection<LinkedLeg>, override var previous: ActivityBlock, override var next: ActivityBlock) :

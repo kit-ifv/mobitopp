@@ -1,8 +1,8 @@
 package edu.kit.ifv.domain.synthesis
 
+import edu.kit.ifv.binary.BinaryWriter
 import edu.kit.ifv.core.modelsteps.resources.MapRepository
 import edu.kit.ifv.core.modelsteps.resources.MutableRepository
-import edu.kit.ifv.binary.BinaryWriter
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Activity
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
@@ -176,9 +176,7 @@ class SynthesisSteps<AREA, S : MinimumHouseholdAttributes, T : MinimumPersonAttr
      *
      * @param supplier supplies the household-location assignment strategy.
      */
-    fun assignLocations(
-        supplier: () -> AssignHouseholdLocations<AREA, SynthesisHousehold<S, T>>,
-    ) {
+    fun assignLocations(supplier: () -> AssignHouseholdLocations<AREA, SynthesisHousehold<S, T>>) {
         val locations = mutableListOf<StandardLocation>()
         val strategy = supplier()
         householdsByZone.entries.forEach { (zone, households) ->

@@ -304,8 +304,8 @@ class MapMetric<R>(private val standardValue: () -> R) : ZoneMetric<R> {
 
     override fun evaluate(origin: LocationId, destination: LocationId): R = fields[
         Pair(
-        origin,
-        destination,
-    ),
+            origin,
+            destination,
+        ),
     ] ?: standardValue()
 }

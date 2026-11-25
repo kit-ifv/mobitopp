@@ -48,4 +48,3 @@ fun createLocationCsvParser(locationCsvConfig: LocationCsvConfig) = locationCsvC
     val filterWrap: (Row) -> Boolean = { columns.filter(it) }
     parser.withFilter(filterWrap)
 }
-

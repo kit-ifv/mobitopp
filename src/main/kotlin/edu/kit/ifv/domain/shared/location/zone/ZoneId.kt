@@ -5,7 +5,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 @JvmInline
-value class ZoneId(val value: Long) : Comparable<ZoneId>, HasZoneCorrespondence {
+value class ZoneId(val value: Long) :
+    Comparable<ZoneId>,
+    HasZoneCorrespondence {
 
     override val zoneId: ZoneId
         get() = this

@@ -64,10 +64,7 @@ fun main() {
 val TEST_ZONE =
     MaximalZone(LocationId.create(42.toZoneId()), ZoneTestAttributesFake())
 
-class TestZone(
-    override val id: LocationId,
-    override val attributes: HasRegionType
-) : Zone<HasRegionType> {
+class TestZone(override val id: LocationId, override val attributes: HasRegionType) : Zone<HasRegionType> {
     override val zoneId: ZoneId = id.zoneId
     private class AttributeImpl(override val regionType: RegionType) : HasRegionType
 

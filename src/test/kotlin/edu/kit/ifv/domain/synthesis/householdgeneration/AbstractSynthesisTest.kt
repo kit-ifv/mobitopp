@@ -98,8 +98,12 @@ open class SynthesisTest {
 
     private var counter: Double = .0
 
-    protected fun Zone<HasRegionType>.spawnLocation(id: LocationId = LocationId.next(this.zoneId), coordinate: Point): StandardLocation =
-        StandardLocation(id, coordinate, this, RoadAccess.INVALID)
+    protected fun Zone<HasRegionType>.spawnLocation(
+        id: LocationId = LocationId.next(
+            this.zoneId,
+        ),
+        coordinate: Point,
+    ): StandardLocation = StandardLocation(id, coordinate, this, RoadAccess.INVALID)
 
     private data class HAttrs(
         override val income: Currency = 1.euros,
