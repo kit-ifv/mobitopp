@@ -1,0 +1,137 @@
+# Long-term location generation: all settings in one file.
+# Purpose names (HOME, WORK, ...) are activity type names of the project.
+
+global:
+  srid: 25832               # metric CRS of all calculations (EPSG code), here ETRS89 / UTM zone 32N
+
+  # zone polygons: a Visum net file (zones matched by visum id) ...
+  zones: data/network.net
+  # ... or a GeoJSON with the zone id in a property (GeoPackage not supported yet):
+  # zones:
+  #   file: data/zones.geojson
+  #   idProperty: NO
+
+  visumLocale:              # optional: Visum column names that differ from the mobiToppIO defaults, per table
+    connector:              # connector | node | link | zone | polyZone
+      travelTimeCar: "T0_TSYS(P)"  # connector time of the car transport system (its code in the $TSYS table)
+
+  landUse:                  # land-use polygons with their type: GeoJSON, GeoPackage ...
+    file: data/landuse.geojson
+    typeProperty: code
+  # ... or the territories of a Visum net file (table Gebiete, typeProperty is a column of it):
+  # landUse:
+  #   file: data/network.net
+  #   typeProperty: CODE_LC
+  landUseWeights:           # weights of all purposes, purposes can override them
+    file: data/opportunity_weights_landuse.csv   # activityType;landUseType;weight
+    purposeColumn: activityType   # rows are filtered by the purpose name (e.g. HOME)
+
+  network:                  # file defaults to the zone file if that is a Visum net file
+    roadAccess:             # how locations are matched to links
+      by: NEAREST_LINK_IN_ZONE        # NEAREST_MIDPOINT | NEAREST_LINK | NEAREST_LINK_IN_ZONE
+      linkSelection: MIN_LENGTH_IN_ZONE  # CONTAINED | TOUCHING | MIN_LENGTH_IN_ZONE
+      minLengthInZone: 50             # m, only for MIN_LENGTH_IN_ZONE
+      roadPosition: WITHIN_ZONE       # NEAREST_ON_LINK | WITHIN_ZONE
+  maxLateralDistance: 10    # m, maximum random distance from the road for addLateralDistance (default 10)
+
+  buildings:                # default building footprints for the building algorithms
+    file: data/buildings.geojson
+    typeProperty: building  # OSM building tag, e.g. house, detached, apartments, retail
+  keepDrawnBuildings: true  # default for all building types (default true):
+                            #   true  = a building can receive any number of locations
+                            #   false = a building receives at most one location
+  keepDrawnBuildingsByType: # per building type, the same for all purposes
+    house: false            # OSM building=house: single-family house
+    detached: false         # OSM building=detached: detached single-family house
+
+  attractivity: data/attractivities.csv   # zone attractivities, required by numberOfLocations ATTRACTIVITY_*
+
+# one location per generated household
+homeLocations: #TODO home location with purpose but no attractivity
+  location:
+    by: BUILDINGS_BY_TYPE   # AROUND_CENTROID | RANDOM_IN_LAND_USE | BUILDINGS | BUILDINGS_BY_TYPE
+    buildingTypes: house, detached, apartments, residential   # types to select from, all types if not set
+  landUse:                  # optional: own land use of this purpose instead of global.landUse
+    file: data/landuse_home.geojson
+    typeProperty: code
+  nearestRoadAccess: true   # road access to the nearest link, the coordinate stays the building centroid
+
+# locations generated in advance per purpose
+opportunities:
+  WORK:
+    numberOfLocations:
+      by: ATTRACTIVITY_UNIFORM   # ATTRACTIVITY_UNIFORM | ATTRACTIVITY_SCALED_LOGNORMAL | CONSTANT | CSV
+      averageSize: 50       # attractivity per location: number of locations = zone attractivity / averageSize
+                            # (at least one in zones with attractivity); all locations of a zone get the same
+                            # attractivity, the zone attractivity divided by their number
+                            # (ATTRACTIVITY is the old name of ATTRACTIVITY_UNIFORM and still accepted)
+    location:
+      by: BUILDINGS
+      buildings:            # own buildings of this purpose instead of global.buildings
+        file: data/work_buildings.geojson
+        typeProperty: building
+    nearestRoadAccess: true
+    landUseWeights: data/work_landuse_weights.csv   # landUseType;weight (no purpose column), overrides global
+
+  BUSINESS:
+    numberOfLocations:
+      by: ATTRACTIVITY_SCALED_LOGNORMAL   # number of locations as ATTRACTIVITY_UNIFORM, but locations of different size
+      averageSize: 200
+      stdDeviation: 0.5     # sizes exp(0.5 * N(0,1)), scaled to sum up to the zone attractivity (default 0.25);
+                            # 0 gives the same size to all locations, larger values a few large and many small ones
+    location:
+      by: BUILDINGS               # all buildings regardless of their type
+      keepDrawnBuildings: false   # overrides global.keepDrawnBuildings: one location per building
+
+  SHOPPING:
+    numberOfLocations:
+      by: CONSTANT
+      perZone: 2
+    location:
+      by: RANDOM_IN_LAND_USE
+    nearestRoadAccess:
+      snapToRoad: true            # the location is moved onto the matched road position
+    landUseWeights:               # inline weights, override the global weights
+      weights:
+        "12100": 1.0
+        "11100": 0.2
+
+  SERVICE:
+    numberOfLocations:
+      by: CONSTANT
+      perZone: 1
+    location:
+      by: RANDOM_IN_LAND_USE
+    nearestRoadAccess:
+      snapToRoad: true
+      addLateralDistance: true    # random distance up to global.maxLateralDistance beside the road
+    landUseWeights:               # another combined CSV, filtered by the purpose name SERVICE
+      file: data/project_landuse_weights.csv
+      purposeColumn: purpose
+      typeColumn: clc_code
+
+  LEISURE:
+    numberOfLocations:
+      by: ATTRACTIVITY_SCALED_LOGNORMAL   # stdDeviation 0.25 by default
+      averageSize: 20
+    location:
+      by: BUILDINGS_BY_TYPE
+      buildingTypes: retail, commercial, sports_hall   # keep setting per type from global
+    nearestRoadAccess: false      # no road access
+
+  PRIVATE_BUSINESS:
+    numberOfLocations:
+      by: ATTRACTIVITY_UNIFORM
+      averageSize: 100
+    sameAs: SHOPPING              # same location generation as SHOPPING (defined before): placement, land-use weights,
+                                  # road access and building pools; numberOfLocations stays its own
+
+  EDUCATION_PRIMARY:
+    numberOfLocations:
+      by: CSV
+      file: data/schools_per_zone.csv
+      zoneColumn: zoneId
+      countColumn: count
+    location:
+      by: AROUND_CENTROID
+      radius: 100                 # m

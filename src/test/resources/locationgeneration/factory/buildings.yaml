@@ -1,0 +1,21 @@
+# zones 1 and 2 with residential and industrial land use, houses for homes, opportunities of three kinds
+global:
+  srid: 25832
+  zones: {file: src/test/resources/locationgeneration/factory/zones.geojson, idProperty: NO}
+  landUse: {file: src/test/resources/locationgeneration/factory/landuse.geojson, typeProperty: code}
+  landUseWeights: {file: src/test/resources/locationgeneration/factory/weights.csv, purposeColumn: activityType}
+  buildings: {file: src/test/resources/locationgeneration/factory/buildings.geojson, typeProperty: building}
+  keepDrawnBuildingsByType: {house: false}
+homeLocations:
+  location: {by: BUILDINGS_BY_TYPE, buildingTypes: house}
+opportunities:
+  WORK:
+    numberOfLocations: {by: CONSTANT, perZone: 2}
+    location: {by: RANDOM_IN_LAND_USE}
+  SHOPPING:
+    numberOfLocations: {by: CSV, file: src/test/resources/locationgeneration/factory/counts.csv}
+    location: {by: RANDOM_IN_LAND_USE}
+    landUseWeights: {weights: {"12100": 1.0}}
+  PRIVATE_VISIT:
+    numberOfLocations: {by: CONSTANT, perZone: 0}
+    sameAs: HOME
