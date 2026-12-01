@@ -42,3 +42,6 @@ local.properties
 ### Mac OS ###
 .DS_Store
 
+results/
+slurm/
+.kotlin/errors/
