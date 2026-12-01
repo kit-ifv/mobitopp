@@ -70,4 +70,12 @@ class DistributionTest {
         assertEquals(THIRD, rv.drawValue(0.5))
         assertEquals(THIRD, rv.drawValue(0.9))
     }
+
+    @Test
+    fun testAllZeroWeightsAreUniform() {
+        val rv = Histogram("all zero", mapOf(FIRST to 0.0, SECOND to 0.0))
+        assertEquals(FIRST, rv.drawValue(0.49))
+        assertEquals(SECOND, rv.drawValue(0.5))
+        assertEquals(SECOND, rv.drawValue(0.99))
+    }
 }
