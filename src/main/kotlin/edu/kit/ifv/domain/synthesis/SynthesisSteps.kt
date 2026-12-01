@@ -6,6 +6,9 @@ import edu.kit.ifv.core.modelsteps.resources.MutableRepository
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Activity
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.centroidAsLocation
+import edu.kit.ifv.domain.shared.location.zone.Zone
+import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
 import edu.kit.ifv.domain.synthesis.attributes.household.HasMutableEconomicStatus
 import edu.kit.ifv.domain.synthesis.attributes.household.HasMutableNumberOfCars
 import edu.kit.ifv.domain.synthesis.attributes.household.MinimumHouseholdAttributes
@@ -101,6 +104,8 @@ class SynthesisSteps<AREA, S : MinimumHouseholdAttributes, T : MinimumPersonAttr
     val locationRepository: MutableRepository<StandardLocation, LocationId> = MapRepository("synthesis_locations")
 
     init {
+        // every zone is also a location (its centroid with the id of the zone), e.g. for zone-level destinations
+        locationRepository.addElements("add zone centroids", zoneCentroids(zones))
         locationRepository.addElements("add init locations", initLocations)
     }
 
@@ -174,16 +179,20 @@ class SynthesisSteps<AREA, S : MinimumHouseholdAttributes, T : MinimumPersonAttr
      * The supplied strategy is called for every household in every entry of
      * [householdsByZone].
      *
+     * New location ids are allowed during this step.
+     *
      * @param supplier supplies the household-location assignment strategy.
      */
     fun assignLocations(supplier: () -> AssignHouseholdLocations<AREA, SynthesisHousehold<S, T>>) {
         val locations = mutableListOf<StandardLocation>()
         val strategy = supplier()
-        householdsByZone.entries.forEach { (zone, households) ->
-            households.forEach {
-                val location = strategy.generateLocation(zone, it)
-                locations.add(location)
-                it.attributes.location = location.id
+        LocationId.withNewLocations {
+            householdsByZone.entries.forEach { (zone, households) ->
+                households.forEach {
+                    val location = strategy.generateLocation(zone, it)
+                    locations.add(location)
+                    it.attributes.location = location.id
+                }
             }
         }
         locationRepository.addElements("Assigned locaions added", locations)
@@ -396,4 +405,11 @@ fun <S : MinimumHouseholdAttributes, T> SynthesisSteps<*, S, T>.assignTransitCar
             }
         }
     }
+}
+
+/** The centroids of the [zones] that are zones with a region type, see [centroidAsLocation]. */
+private fun zoneCentroids(zones: List<*>): List<StandardLocation> = zones.mapNotNull { zone ->
+    @Suppress("UNCHECKED_CAST") // the attributes are checked to be HasRegionType
+    (zone as? Zone<*>)?.takeIf { it.attributes is HasRegionType }
+        ?.let { (it as Zone<HasRegionType>).centroidAsLocation() }
 }

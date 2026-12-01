@@ -9,4 +9,9 @@ data class ActivitiesBinaryRecord(
 
 data class SynthesisCarBinaryRecord(val houseHoldID: Int, val carID: Long)
 
-data class FixedDestinationBinaryRecord(val personID: Int, val activityType: Int, val zoneID: Long)
+data class FixedDestinationBinaryRecord(
+    val personID: Int,
+    val activityType: Int,
+    val locationID: Long,
+    val zoneID: Long,
+)

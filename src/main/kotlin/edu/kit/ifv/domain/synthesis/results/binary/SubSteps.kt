@@ -16,7 +16,12 @@ fun writeFixedDestinations(
     fixedDestinations: List<FixedDestinationElements>,
 ) {
     val mappedDestinations = fixedDestinations.map {
-        FixedDestinationBinaryRecord(it.person.personId, it.activityType.code, it.location.zoneId.value)
+        FixedDestinationBinaryRecord(
+            it.person.personId,
+            it.activityType.code,
+            it.location.value,
+            it.location.zoneId.value,
+        )
     }
     val dest = outputPath.resolve("fixedDestinations.binary")
     fixedDestinationWriter.toBinary(dest, mappedDestinations, PathChecksum.from(0))

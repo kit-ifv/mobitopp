@@ -6,6 +6,7 @@ import edu.kit.ifv.ZoneTestAttributesFake
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
+import edu.kit.ifv.domain.shared.location.zone.toZoneId
 import edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased.CommunityNumber
 import edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased.CommuterDemandsMatrix
 import org.junit.jupiter.api.Test
@@ -125,7 +126,7 @@ class CommuterDemandsMatrixTest {
     }
 
     private fun Number.toZone(): MaximalZone = MaximalZone(
-        LocationId(toLong()),
+        LocationId.create(toZoneId()),
         ZoneTestAttributesFake(),
     )
 

@@ -54,13 +54,14 @@ class BetterLocation constructor(
     )
 
     companion object {
-        fun fromPoint(id: LocationId = LocationId.next(ZoneId(-1)), point: Point) = BetterLocation(
-            id = id,
-            position = point,
-            zoneId = ZoneId(-1),
-            regionType = RegioStaR17.MEDIUM_CITY_METRO,
-            sizeClassification = SizebasedRegiostarClassification.CITY,
-        )
+        fun fromPoint(id: LocationId = LocationId.withNewLocations { LocationId.next(ZoneId(-1)) }, point: Point) =
+            BetterLocation(
+                id = id,
+                position = point,
+                zoneId = ZoneId(-1),
+                regionType = RegioStaR17.MEDIUM_CITY_METRO,
+                sizeClassification = SizebasedRegiostarClassification.CITY,
+            )
 
         fun wgs(x: Double, y: Double): BetterLocation = fromPoint(point = PointCreator.createWGS(x, y))
     }

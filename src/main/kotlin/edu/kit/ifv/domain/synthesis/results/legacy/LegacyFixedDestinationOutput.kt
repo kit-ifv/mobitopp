@@ -27,7 +27,7 @@ object LegacyFixedDestinationOutput : CSVOutput<FixedDestinationElements> {
             -1, // Dummy value for dumb output: household ID from the survey data
             activityType.description,
             location.zoneId.value,
-            location,
+            location.value,
             0, // Dummy value for old location x
             0, // Dummy value for old location y
 

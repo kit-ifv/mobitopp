@@ -1,4 +1,5 @@
 package edu.kit.ifv.domain.synthesis
+import edu.kit.ifv.AllowNewLocations
 import edu.kit.ifv.LandUseParser
 import edu.kit.ifv.NetfileParser
 import edu.kit.ifv.UrbanAtlasGenerator
@@ -17,18 +18,20 @@ import edu.kit.ifv.domain.synthesis.behavior.householdlocation.ZoneDistributedLo
 import edu.kit.ifv.readPolyZones
 import edu.kit.ifv.units.Hemisphere
 import edu.kit.ifv.utils.csv.DefaultCsvReader
+import org.junit.jupiter.api.extension.ExtendWith
 import org.locationtech.jts.geom.Point
 import kotlin.io.path.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
+@ExtendWith(AllowNewLocations::class) // calls the location generators directly
 class ZoneDistributedLocationsTest {
     val leopoldLocale = VisumLocale()
 
     init {
         leopoldLocale.connector {
-            travelTimeCar = "T0_TSYS(BS)"
+            travelTimeCar = "T0_TSYS(P)"
         }
     }
 

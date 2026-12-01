@@ -325,7 +325,7 @@ class Synthetic {
 
             context(context) {
                 val locationBielefeld = StandardLocation(
-                    LocationId.next(zones[2].zoneId),
+                    LocationId.withNewLocations { LocationId.next(zones[2].zoneId) },
                     position = BIELEFELD,
                     zones[2],
                     roadAccess = RoadAccess.INVALID,

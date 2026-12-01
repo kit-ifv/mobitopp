@@ -99,9 +99,7 @@ open class SynthesisTest {
     private var counter: Double = .0
 
     protected fun Zone<HasRegionType>.spawnLocation(
-        id: LocationId = LocationId.next(
-            this.zoneId,
-        ),
+        id: LocationId = LocationId.withNewLocations { LocationId.next(this.zoneId) },
         coordinate: Point,
     ): StandardLocation = StandardLocation(id, coordinate, this, RoadAccess.INVALID)
 

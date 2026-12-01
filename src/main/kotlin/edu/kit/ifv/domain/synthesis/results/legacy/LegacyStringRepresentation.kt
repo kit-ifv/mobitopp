@@ -3,7 +3,7 @@ import edu.kit.ifv.domain.shared.location.ZonedRoadAccessLocationRecord
 
 /**
  * Converts the Location to the standard representation found in legacy mobitopp input files which is the format
- * (lat, lon: roadId, accessShare)
+ * (x,y: roadId, accessShare), i.e. (lon,lat: ...) for WGS84, as read by `PointAndRoadPositionParser`.
  */
 fun ZonedRoadAccessLocationRecord.legacyStringRepresentation(): String =
-    "(${position.y}, ${position.x}: ${roadAccess.roadId}, ${roadAccess.position})"
+    "(${position.x},${position.y}: ${roadAccess.roadId}, ${roadAccess.position.toDouble()})"

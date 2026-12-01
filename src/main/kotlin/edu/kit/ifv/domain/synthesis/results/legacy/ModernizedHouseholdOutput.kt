@@ -19,9 +19,9 @@ object ModernizedHouseholdOutput : CSVOutput<SynthesisHousehold<MaximumHousehold
         val location = this.attributes.location
         toCSV(
             id,
-            location.zoneId,
+            location.zoneId.value,
             surveyHouseholdId,
-            location,
+            location.value,
 //            location.position.x,
 //            location.position.y,
 //                "TODO nomberofnotsimulatdchildren",

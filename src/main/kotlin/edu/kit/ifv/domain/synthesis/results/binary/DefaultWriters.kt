@@ -18,10 +18,11 @@ val StandardFixedDestinationWriter = ParallelBinaryRW<FixedDestinationBinaryReco
     { record, _ ->
         putInt(record.personID)
         putInt(record.activityType)
+        putLong(record.locationID)
         putLong(record.zoneID)
     },
     { _ ->
-        FixedDestinationBinaryRecord(int, int, long)
+        FixedDestinationBinaryRecord(int, int, long, long)
     },
 )
 
