@@ -8,11 +8,14 @@ import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import java.util.concurrent.atomic.AtomicLong
 
 class SimpleLocationIdGenerator : LocationIdGenerator {
-    /** The next local id handed out by [next]. Shared across all zones. */
-    private val idCounter = AtomicLong(0L)
+    /**
+     * The next local id handed out by [next]. Shared across all zones. Starts at 1, since local id 0 is the id of the
+     * zone itself (see [LocationId.containsOnlyZone]), e.g. a zone centroid.
+     */
+    private val idCounter = AtomicLong(1L)
 
     @Volatile
-    override var newLocationsAllowed: Boolean = true
+    override var newLocationsAllowed: Boolean = false
         private set
 
     /**
@@ -29,8 +32,9 @@ class SimpleLocationIdGenerator : LocationIdGenerator {
 
     override fun next(zone: HasZoneCorrespondence): LocationId {
         check(newLocationsAllowed) {
-            "Creating new locations is forbidden at this point of the simulation. Reuse a location from the repository, " +
-                "or create it inside allowNewLocations()/withNewLocations { }. Given zone: ${zone.zoneId}."
+            "Creating new locations is forbidden at this point of the simulation. " +
+                "Reuse a location from the repository, or create it inside allowNewLocations()/withNewLocations { }. " +
+                "Given zone: ${zone.zoneId}."
         }
         return create(zone.zoneId, idCounter.getAndIncrement())
     }

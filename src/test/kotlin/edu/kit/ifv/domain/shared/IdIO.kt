@@ -170,12 +170,13 @@ class IdIO : SynthesisTest() {
         locations.forEach { location -> assertEquals(location, loadedLocations[location.id]) }
 
         // Loading advanced the id counter, so a new location never reuses a loaded id
-        val newId = LocationId.next(fakeZone)
+        val newId = LocationId.withNewLocations { LocationId.next(fakeZone) }
         assert(locations.all { it.id.getLocalId() < newId.getLocalId() }) { "$newId collides with a loaded id" }
     }
 }
 
-fun <AREA, S : MinimumHouseholdAttributes, T : MinimumPersonAttributes> SynthesisSteps<AREA, S, T>.getLocations(): List<StandardLocation> =
+fun <AREA, S : MinimumHouseholdAttributes, T : MinimumPersonAttributes> SynthesisSteps<AREA, S, T>.getLocations():
+    List<StandardLocation> =
     locationRepository.elements.toList()
 
 private fun student(): MaximumHouseholdAttributes = MaximumHouseholdAttributesImpl(
