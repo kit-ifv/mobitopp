@@ -47,7 +47,8 @@ interface LocationService<ZONE, P> {
  * In this way, repeated requests of one purpose do not change the random numbers of other purposes.
  *
  * @param generators location generator per purpose, including home.
- * @param opportunities number of locations per zone of each opportunity purpose; home is not part of it.
+ * @param opportunities number of locations per zone of each opportunity purpose and their attractivities, see
+ * [NumberOfLocationsModel.locationAttractivities]; home is not part of it.
  * @param repository location repository the generated opportunities are added to.
  * @param homePurpose purpose of home locations, if any; it must not be an opportunity, as home locations are generated
  * per household with [newLocations].
@@ -82,13 +83,16 @@ class DefaultLocationService<ZONE, P>(
         opportunities.flatMap { (purpose, numberOfLocations) ->
             zones.flatMap { zone ->
 
+                // one attractivity (size) per location
                 val attractivities = numberOfLocations.locationAttractivities(zone, purpose)
                 val locations = newLocations(purpose, zone, attractivities.size)
-
-                locations.zip(attractivities).map { (location, attractivity) ->
+                check(locations.size == attractivities.size) {
+                    "The location generator of $purpose created ${locations.size} instead of ${attractivities.size}" +
+                        " locations in zone $zone"
+                }
+                locations.zip(attractivities) { location, attractivity ->
                     OpportunityLocation(location, purpose, attractivity)
                 }
-
             }.also { repository.addElements("Generated opportunities for $purpose", it) }
         }
 

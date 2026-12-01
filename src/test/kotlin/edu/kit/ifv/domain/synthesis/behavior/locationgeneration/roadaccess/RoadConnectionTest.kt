@@ -56,7 +56,6 @@ class RoadConnectionTest {
 
         val connected = connection.connect(placed, ZoneId.INVALID, UTM, Random(1))
 
-
         assertEquals(expectedRoadAccess, connected.roadAccess)
         assertEquals(X0 + 300.0, connected.point.x, 1e-3)
         assertEquals(Y0, connected.point.y, 1e-3)
@@ -94,13 +93,13 @@ class RoadConnectionTest {
         val connection = RoadConnection(
             NearestLinkLocatableGraph(network, UTM),
             snapToRoad = true,
-            maxLateralDistance = 5.meters
+            maxLateralDistance = 5.meters,
         )
 
         val connected = connection.connect(placed, ZoneId.INVALID, UTM, Random(1))
 
         assertEquals(expectedRoadAccess, connected.roadAccess)
         assertEquals(X0 + 300.0, connected.point.x, 1e-3)
-        assertTrue(connected.point.y in Y0 -5.0 .. Y0 + 5.0)
+        assertTrue(connected.point.y in Y0 - 5.0..Y0 + 5.0)
     }
 }

@@ -48,7 +48,7 @@ class RoadConnection(
         val along = Vector2D(source.coordinate, target.coordinate)
         var placed = Vector2D(source.coordinate).add(along.multiply(access.position.toDouble()))
 
-        //add lateral shift orthogonal to link Lateral distance in [0, maxLateralDistance)
+        // add lateral shift orthogonal to link Lateral distance in [0, maxLateralDistance)
         val lateral = maxLateralDistance?.let { random.nextDouble() * it.inMeters } ?: 0.0
         if (lateral > 0.0 && along.length() > 0.0) {
             val side = if (random.nextBoolean()) 1.0 else -1.0

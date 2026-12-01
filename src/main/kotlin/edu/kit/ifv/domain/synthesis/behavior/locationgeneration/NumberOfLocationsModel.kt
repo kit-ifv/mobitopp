@@ -4,11 +4,9 @@ import edu.kit.ifv.domain.shared.behavior.AttractivenessModel
 import edu.kit.ifv.domain.shared.enums.ActivityType
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
-import edu.kit.ifv.domain.synthesis.SynthesisRandomProvider
 import edu.kit.ifv.utils.csv.DefaultCsvReader
 import edu.kit.ifv.utils.random.getGaussian
 import java.nio.file.Path
-import kotlin.collections.forEachIndexed
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -32,7 +30,7 @@ fun interface NumberOfLocationsModel<in ZONE, in P> {
     }
 
     /**
-     * Computes the amount of oppoortunities/POIs/locations per [zone] and [purpose].
+     * Computes the amount of opportunities/POIs/locations per [zone] and [purpose].
      * Defined by interface implementation.
      */
     fun amount(zone: ZONE, purpose: P): Int
@@ -66,22 +64,24 @@ fun interface NumberOfLocationsModel<in ZONE, in P> {
          * Compute number of locations based on zone attractiveness and average attractiveness per zone:
          * amount of locations = the zones purpose-specific attractiveness divided by the average size.
          *
-         * Locations receive a scaled log-normal attractivity based on zone and average attractivity.
-         * Individual location sizes are sampled from a log-normal distribution with
-         * logarithmic standard deviation [stdDev]. Sizes are then normalized so their sum matches the zone's
-         * total attractiveness before rounding, resulting in a scaled logistic-normal distribution of location sizes.
+         * The locations get different attractivities: each location draws a size `exp(stdDev * N(0, 1))` from a
+         * log-normal distribution with logarithmic standard deviation [stdDev], and the sizes are scaled so that they
+         * sum up to the zone attractivity. `stdDev = 0` gives all locations the same attractivity, as
+         * [fromUniformAttractiveness].
          *
          * Produces at least one location in attractive zones.
+         *
+         * Random numbers: [zoneRandomProvider] must return the same generator for a zone on every call, e.g.
+         * `SeededProvider.provideFor(zone)`. Each request of [locationAttractivities] takes one number of it, which
+         * seeds the generator of the sizes.
          */
-        fun <Z> fromScaledLogNormalAttractiveness(
+        fun <Z> fromLogNormalAttractiveness(
             model: AttractivenessModel,
             averageSize: (ActivityType) -> Double = { 1.0 },
-            stdDev: Double = 0.25,
+            stdDev: Double = DEFAULT_LOG_NORMAL_STD_DEV,
             zoneRandomProvider: (Zone<Z>) -> Random,
         ): NumberOfLocationsModel<Zone<Z>, ActivityType> =
             ByAttractivenessScaledLogNormalSize(model, averageSize, stdDev, zoneRandomProvider)
-
-
 
         /** Number of locations per zone read from a CSV file; zones not listed get none. */
         fun fromCsv(file: Path, zoneColumn: String, countColumn: String): NumberOfLocationsModel<Zone<*>, Any?> {
@@ -92,7 +92,6 @@ fun interface NumberOfLocationsModel<in ZONE, in P> {
     }
 }
 
-
 private open class ByAttractivenessUniformSize<Z>(
     private val model: AttractivenessModel,
     private val averageSize: (ActivityType) -> Double = { 1.0 },
@@ -101,7 +100,7 @@ private open class ByAttractivenessUniformSize<Z>(
         model.attractivenessFor(zone.id, activityType).value
 
     override fun amount(zone: Zone<Z>, purpose: ActivityType): Int {
-        //TODO for external zones only generate at centroid as in legacy mobitopp?
+        // TODO for external zones only generate at centroid as in legacy mobitopp?
         val attractiveness = attractiveness(zone, purpose)
         return if (attractiveness <= 0.0) 0 else max(1, (attractiveness / averageSize(purpose)).roundToInt())
     }
@@ -115,36 +114,31 @@ private open class ByAttractivenessUniformSize<Z>(
 private class ByAttractivenessScaledLogNormalSize<Z>(
     model: AttractivenessModel,
     averageSize: (ActivityType) -> Double = { 1.0 },
-    private val stdDev: Double = 0.25,
-    private val zoneRandomProvider: (Zone<Z>) -> Random
-): ByAttractivenessUniformSize<Z>(model, averageSize) {
+    private val stdDev: Double = DEFAULT_LOG_NORMAL_STD_DEV,
+    private val zoneRandomProvider: (Zone<Z>) -> Random,
+) : ByAttractivenessUniformSize<Z>(model, averageSize) {
 
-    override fun locationAttractivities(zone: Zone<Z>, purpose: ActivityType): List<Double> {
-        val amount = amount(zone, purpose)
-        val totalAttractiveness = attractiveness(zone, purpose)
-
-        if (amount == 1) {
-            return listOf(totalAttractiveness)
-        }
-
-        // new rng provider for all locations, so changes in attractivity don't change number of randoms consumed
-        // for a zone; only change in number of zones leads to changed number of consumed random numbers
-        val random = Random(seed=zoneRandomProvider(zone).nextLong())
-
-        val sizes = MutableList(amount) { -1.0 }
-
-
-        sizes.indices.forEach { i ->
-            sizes[i] = totalAttractiveness * exp(stdDev * random.getGaussian())
-        }
-
-        val sizesSum = max(1.0, sizes.sum())
-        //TODO why round to whole numbers
-        sizes.forEachIndexed { index, s ->
-            sizes[index] = (totalAttractiveness * s / sizesSum).roundToInt().toDouble()
-        }
-
-        return sizes
+    init {
+        require(stdDev >= 0.0) { "The standard deviation of the location sizes must not be negative: $stdDev" }
     }
 
+    override fun locationAttractivities(zone: Zone<Z>, purpose: ActivityType): List<Double> {
+        // one number of the zone generator seeds the generator of this zone and purpose; it is drawn for every
+        // request, so the number of random numbers taken from the zone generator does not depend on the attractivity
+        val zoneRandom = zoneRandomProvider(zone)
+        val random = Random(synchronized(zoneRandom) { zoneRandom.nextLong() })
+
+        val amount = amount(zone, purpose)
+        val totalAttractiveness = attractiveness(zone, purpose)
+        if (amount <= 1) {
+            return List(amount) { totalAttractiveness }
+        }
+
+        // log-normal sizes, scaled to sum up to the zone attractivity
+        val sizes = List(amount) { exp(stdDev * random.getGaussian()) }
+        val scale = totalAttractiveness / sizes.sum()
+        return sizes.map { it * scale }
+    }
 }
+
+private const val DEFAULT_LOG_NORMAL_STD_DEV = 0.25
