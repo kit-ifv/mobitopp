@@ -3,7 +3,7 @@ import edu.kit.ifv.core.statemachine.Agent
 import edu.kit.ifv.core.statemachine.Event
 import edu.kit.ifv.core.statemachine.Events
 import edu.kit.ifv.utils.Identifiable
-import edu.kit.ifv.utils.collections.addProgressBar
+import edu.kit.ifv.utils.collections.withProgressBar
 import edu.kit.ifv.utils.units.AbsoluteTime
 import edu.kit.ifv.utils.units.Time
 import kotlinx.coroutines.CoroutineScope
@@ -78,14 +78,14 @@ abstract class Simulator(
     }
 
     private fun progressClock(start: AbsoluteTime, timeStep: Duration, end: AbsoluteTime): Sequence<AbsoluteTime> {
-        val seq = clock(start, timeStep, end)
         val count = clock(start, timeStep, end).count()
 
-        return seq.addProgressBar(
+        // the bar shows the time step index (done/total), the message the simulated weekday and time of day
+        return clock(start, timeStep, end).withProgressBar(
             label = "simulation time",
             expectedCount = count.toLong(),
-            visible = true,
-        ).asSequence()
+            message = AbsoluteTime::progressLabel,
+        )
     }
 
     private fun clock(start: AbsoluteTime, timeStep: Duration, end: AbsoluteTime): Sequence<AbsoluteTime> {
