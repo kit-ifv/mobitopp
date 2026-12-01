@@ -51,6 +51,17 @@ class BandwidthLocatorTest : SynthesisTest() {
         attractivenessModel[testZone.id, myActivityType] = E
     }
 
+    /** A household at [home] with two persons whose education distances are 3 km and 42 km. */
+    private fun twoPersonHousehold(home: StandardLocation) = home.createHousehold(Attrs::copy) {
+        person { Attrs(10, Sex.MALE, 3.kilometers) }
+        person { Attrs(10, Sex.MALE, 42.kilometers) }
+    }
+
+    /** The bandwidth choice model with [parameters] that picks the maximum utility, to avoid randomness. */
+    private fun maxUtilityModel(parameters: BandwidthParameters) = standardBandwidthChoiceModel.build(parameters).copy(
+        selectionFunction = SelectionFunction { o, _ -> o.maxBy { it.value }.key },
+    )
+
     @Test
     fun testProperExtraction() {
         val home = testZone.spawnUTM(0, 0, 0)
@@ -65,23 +76,7 @@ class BandwidthLocatorTest : SynthesisTest() {
         val locations = listOf(loc1, loc2, loc3, loc4, loc5, loc6, loc7)
         val locationsWithHome = listOf(home) + locations
         val locationsToId = locationsWithHome.associateBy { it.id }
-        val hh = home.createHousehold(Attrs::copy) {
-            person {
-                Attrs(
-                    10,
-                    Sex.MALE,
-                    3.kilometers,
-                )
-            }
-
-            person {
-                Attrs(
-                    10,
-                    Sex.MALE,
-                    42.kilometers,
-                )
-            }
-        }
+        val hh = twoPersonHousehold(home)
         val person = hh[0]
         val person2 = hh[1]
 
@@ -90,14 +85,11 @@ class BandwidthLocatorTest : SynthesisTest() {
             bDistance = 1.0,
             aDistance = 1.0,
         )
-        // To avoid randomness, we overwrite the selection function to pick the maximum utility instead.
-        val model = standardBandwidthChoiceModel.build(parameters).copy(
-            selectionFunction = SelectionFunction { o, _ -> o.maxBy { it.value }.key },
-        )
+        val model = maxUtilityModel(parameters)
         val locator = BandwidthLocator<Attrs>(
             distanceMetric = { id1, id2 -> locationsToId[id1]?.distance(locationsToId[id2]!!) ?: 0.kilometers },
             locationResolver = { id ->
-                locationsWithHome.find { id == it.id } ?: throw Exception("Unknown location $id")
+                locationsWithHome.find { id == it.id } ?: error("Unknown location $id")
             },
             locations,
             attractivenessModel,
@@ -117,12 +109,8 @@ class BandwidthLocatorTest : SynthesisTest() {
             bDistance = 1.0,
             aDistance = 1.0,
         )
-        val model2 = standardBandwidthChoiceModel.build(otherParameters).copy(
-            selectionFunction = SelectionFunction { o, _ -> o.maxBy { it.value }.key },
-        )
-
         locator.parameters = otherParameters
-        locator.model = model2
+        locator.model = maxUtilityModel(otherParameters)
 
         val location2 = locator.locate(person2)
         assertEquals(loc1.id, location2)

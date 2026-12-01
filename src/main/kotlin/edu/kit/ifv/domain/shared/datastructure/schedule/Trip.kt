@@ -101,7 +101,9 @@ class TripBuilder(
     // The previous action could be null, however the assumption that a previous location exists still holds, so I can
     // request the promise that this value will be set eventually.
     var currentLocation: LocationId = LocationId.INVALID
-        get() = if (LocationId.INVALID == field) throw IllegalStateException() else field
+        get() = field.takeUnless { it == LocationId.INVALID } ?: error(
+            "The current location of the trip is not set yet",
+        )
 
     var currentTime: AbsoluteTime = AbsoluteTime.MINUS_INFINITY
         private set
