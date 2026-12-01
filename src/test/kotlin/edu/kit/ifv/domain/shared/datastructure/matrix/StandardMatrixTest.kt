@@ -4,6 +4,7 @@ import edu.kit.ifv.domain.shared.datastructure.matrix.binary.BinaryIntegerFormat
 import edu.kit.ifv.domain.shared.datastructure.matrix.binary.MatrixDoubleFormat
 import edu.kit.ifv.domain.shared.datastructure.matrix.binary.MatrixHalfFloatFormat
 import edu.kit.ifv.domain.shared.datastructure.matrix.binary.MatrixShortFormat
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.utils.PathChecksum
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -94,5 +95,17 @@ class StandardMatrixTest {
         assertEquals(output[c, b], 2.2)
         assertEquals(output[c, c], 3.3)
         targetPathS.deleteIfExists()
+    }
+
+    @Test
+    fun `locations are looked up by their zone`() {
+        val a = ZoneId(1)
+        val b = ZoneId(2)
+        val matrix = StandardMatrix.fromValues(listOf(0.0, 1.0, 2.0, 3.0), listOf(a, b))
+        val locationInA = LocationId.create(a, 5)
+        val locationInB = LocationId.create(b, 7)
+
+        assertEquals(1.0, matrix[locationInA, locationInB])
+        assertEquals(matrix[b, a], matrix[locationInB, LocationId.create(a)])
     }
 }

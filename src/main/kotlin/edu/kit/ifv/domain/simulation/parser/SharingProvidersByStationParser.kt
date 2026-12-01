@@ -3,7 +3,6 @@ import edu.kit.ifv.core.modelsteps.resources.Repository
 import edu.kit.ifv.domain.shared.enums.Mode
 import edu.kit.ifv.domain.shared.location.Impedance
 import edu.kit.ifv.domain.shared.location.LocationId
-import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
@@ -59,7 +58,7 @@ fun filterZonesByFootInRadius(
 ): (
     Row,
     Mode,
-    StandardLocation,
+    LocationId,
     GetZone,
 ) -> List<Zone<*>> = { _, mode, stationLocation, getZone ->
     val zone = getZone(stationLocation.zoneId)

@@ -17,8 +17,9 @@ class StandardMatrix private constructor(
     override fun getMatrixD(): DoubleMatrix = matrix
 
     override val converter: IndexEncoder<HasZoneCorrespondence> = IndexEncoder {
-        indexLookup[it] ?: throw NoSuchElementException(
-            "There is no zone id in the lookup $it. Source: ${sourcePath ?: "undefined"}",
+        // by zone: the matrix has one row per zone, locations (e.g. a LocationId) are mapped to their zone
+        indexLookup[it.zoneId] ?: throw NoSuchElementException(
+            "There is no zone id in the lookup ${it.zoneId} (of $it). Source: ${sourcePath ?: "undefined"}",
         )
     }
     val size get() = keys.size
