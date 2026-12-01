@@ -1,5 +1,6 @@
 package edu.kit.ifv.application.steps.parser.csv
 
+import edu.kit.ifv.application.steps.ActivityTypesConfig
 import edu.kit.ifv.application.steps.HasLocationRepo
 import edu.kit.ifv.application.steps.HasZoneRepo
 import edu.kit.ifv.application.steps.HouseholdCodesConfig
@@ -14,9 +15,11 @@ import edu.kit.ifv.core.modelsteps.resources.cachedCsv
 import edu.kit.ifv.core.modelsteps.scopes.addResourceStep
 import edu.kit.ifv.core.modelsteps.scopes.filterIdsStep
 import edu.kit.ifv.core.modelsteps.scopes.mutableRepositoryScope
+import edu.kit.ifv.core.modelsteps.scopes.mutatingStep
 import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.PointAndRoadPositionParser
 import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.centroidAsLocation
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
 import edu.kit.ifv.domain.simulation.parser.LocationCsvConfig
@@ -49,6 +52,19 @@ fun <C : Context> C.loadLocations(resource: Resource<StandardLocation>) = addRes
     name = "load locations from ${resource.name}",
     resource = resource,
 )
+
+/**
+ * Adds the centroid of every zone of the zone repository as location with the id of the zone (see
+ * [centroidAsLocation]), so zone-level destinations, e.g. of the destination choice, are found in the location
+ * repository. Location files written by the synthesis already contain them; adding them again replaces them.
+ */
+context(repository: MutableRepository<StandardLocation, LocationId>)
+fun <C> C.addZoneCentroids() where C : HasZoneRepo<*, Zone<HasRegionType>> = mutatingStep(
+    name = "add zone centroids as locations",
+    dependentRepositories = setOf(zoneRepository),
+) {
+    repository.addElements("add zone centroids", zoneRepository.elements.map { it.centroidAsLocation() }.toList())
+}
 
 /**
  * Creates a CSV resource for households.
@@ -100,6 +116,7 @@ fun <C, CFG> C.binaryLocationFormat(): BinaryCacheConfig<StandardLocation>
         cacheRootPath = config.cachePath,
         binaryReader = BinaryLocationReader(
             zoneConverter = ::getZone,
+            purposes = (config as? ActivityTypesConfig)?.activityTypes,
         ),
         binaryWriter = BinaryLocationWriter,
     )
@@ -117,6 +134,8 @@ fun <C, CFG> C.locationCsvParser(
             roadPositionParser = PointAndRoadPositionParser.parseWGS,
             filter = { true },
             errorHandling = config.errorHandling,
+            // opportunities are read with their purpose if the config knows the activity types
+            purposes = (config as? ActivityTypesConfig)?.activityTypes,
         ).also {
             it.customizeCsvConfig()
         },

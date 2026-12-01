@@ -17,6 +17,7 @@ import edu.kit.ifv.core.modelsteps.scopes.filterIdsStep
 import edu.kit.ifv.core.modelsteps.scopes.filterStep
 import edu.kit.ifv.core.modelsteps.scopes.mutableRepositoryScope
 import edu.kit.ifv.domain.shared.data.household.HouseholdId
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.PointAndRoadPositionParser
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.Zone
@@ -27,6 +28,7 @@ import edu.kit.ifv.domain.simulation.parser.HouseholdColumns
 import edu.kit.ifv.domain.simulation.parser.HouseholdCsvConfig
 import edu.kit.ifv.domain.simulation.parser.binary.BinaryHouseholdReader
 import edu.kit.ifv.domain.simulation.parser.binary.BinaryHouseholdWriter
+import edu.kit.ifv.domain.simulation.parser.binary.BinaryLocationReader
 import edu.kit.ifv.domain.simulation.parser.createHouseholdCsvParser
 import edu.kit.ifv.units.UnitIntervalValue
 import edu.kit.ifv.utils.csv.CsvParser
@@ -99,7 +101,7 @@ fun <C, CFG> C.householdCsv(
         binaryCache?.let {
             csv.cachedCsv(it)
         } ?: csv
-    }
+    }.cachingCreatedLocations(mutableLocationRepository, BinaryLocationReader(zoneConverter = ::getZone))
 
 /**
  * Creates a binary cache configuration for households.
@@ -146,10 +148,13 @@ fun <C, CFG> C.householdCsvParser(
             columns = HouseholdColumns(),
             getZone = ::getZone,
             locationParser = { point, zone, roadAccess ->
-                val location = StandardLocation(point, zone, roadAccess)
+                // the legacy format has no location ids, each household location gets a new one
+                val location = LocationId.withNewLocations { StandardLocation(point, zone, roadAccess) }
                 mutableLocationRepository.addElements("Add household location", listOf(location))
                 location.id
             },
+            // files of the synthesis have location ids, load the locations first
+            knownLocation = { getLocation(it).id },
             roadPositionParser = PointAndRoadPositionParser.parseWGS,
             incomeUnit = config.currencyUnit,
             economicStatusCodes = config.economicStatusCodes,

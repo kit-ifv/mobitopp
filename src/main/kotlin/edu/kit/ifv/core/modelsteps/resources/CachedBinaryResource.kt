@@ -93,6 +93,19 @@ class CachedBinaryResource<E>(
 
     private var data: List<E>? = null
 
+    /** Whether the elements are read from the binary cache instead of the original source file. */
+    val isReadFromCache: Boolean get() = hasValidCacheEntry
+
+    /** The checksum of the original source file, which a valid cache file stores. */
+    val sourceChecksum: PathChecksum get() = originalFileChecksum
+
+    /**
+     * A further cache file belonging to this cache, e.g. for data created while reading the source file. Valid
+     * together with this cache if it stores the [sourceChecksum].
+     */
+    fun companionCacheFile(suffix: String): Path =
+        expectedCachePath.resolveSibling("${expectedCachePath.nameWithoutExtension}-$suffix.bin")
+
     /**
      * @return the collection of elements currently held by the resource.
      */

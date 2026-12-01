@@ -15,6 +15,7 @@ import edu.kit.ifv.domain.shared.data.activity.ActivityId
 import edu.kit.ifv.domain.shared.data.household.HouseholdId
 import edu.kit.ifv.domain.shared.data.person.PersonId
 import edu.kit.ifv.domain.shared.enums.ActivityType
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
@@ -24,6 +25,7 @@ import edu.kit.ifv.domain.simulation.data.person.HasHousehold
 import edu.kit.ifv.domain.simulation.data.sharing.HasStandardLocation
 import edu.kit.ifv.domain.simulation.parser.FixedDestinationColumns
 import edu.kit.ifv.domain.simulation.parser.FixedDestinationCsvConfig
+import edu.kit.ifv.domain.simulation.parser.binary.BinaryLocationReader
 import edu.kit.ifv.domain.simulation.parser.binary.FixedDestinationReader
 import edu.kit.ifv.domain.simulation.parser.binary.FixedDestinationWriter
 import edu.kit.ifv.domain.simulation.parser.createFixedDestinationCsvParser
@@ -119,7 +121,8 @@ fun <C, CFG> C.fixedDestinationCsv(
         binaryCache?.let {
             csv.cachedCsv(it)
         } ?: csv
-    } // TODO add csv validation
+    }.cachingCreatedLocations(mutableLocationRepository, BinaryLocationReader(zoneConverter = ::getZone))
+// TODO add csv validation
 
 /**
  * Creates a CSV parser for fixed destinations.
@@ -146,10 +149,14 @@ where C : HasPersonRepo<*, *>,
             activityTypes = config.activityTypes,
             zoneConverter = ::getZone,
             locationConverter = { point, zone, roadAccess ->
-                val location = StandardLocation(point, zone, roadAccess)
+                // the legacy format has no location ids, each fixed destination gets a new one
+                val location = LocationId.withNewLocations { StandardLocation(point, zone, roadAccess) }
                 mutableLocationRepository.addElements("Add fixed destinations", listOf(location))
                 location.id
             },
+            // files of the synthesis have location ids (columns FixedDestinationColumns.SYNTHESIS for its own
+            // format), load the locations first
+            knownLocation = { getLocation(it).id },
             errorHandling = config.errorHandling,
         ).also {
             it.customizeCsvConfig()

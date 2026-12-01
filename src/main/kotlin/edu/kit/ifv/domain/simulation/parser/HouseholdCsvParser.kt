@@ -25,6 +25,8 @@ data class HouseholdCsvConfig(
     var columns: HouseholdColumns = HouseholdColumns(),
     var getZone: (ZoneId) -> Zone<HasRegionType>, // TODO maybe Row.() -> Zone instead to be more flexible
     var locationParser: (Point, Zone<HasRegionType>, RoadAccess) -> LocationId,
+    /** Resolves a location id of the location column, e.g. checks that it is in the location repository. */
+    var knownLocation: (LocationId) -> LocationId = { it },
     var roadPositionParser: PointAndRoadPositionParser = PointAndRoadPositionParser.parseWGS,
     var incomeUnit: CurrencyUnit,
     var economicStatusCodes: CodePlan<EconomicStatus>,
@@ -47,9 +49,13 @@ fun createHouseholdCsvParser(householdCsvConfig: HouseholdCsvConfig) = household
             incomePerMonth = row.currency(columns.incomeColumn, incomeUnit)
             economicStatus = row.decode(columns.economicalStatusColumn, economicStatusCodes)
 
-            // Robin: I converted this builder call to the location as found in [Household]
-            val (point, roadAccess) = row(columns.locationColumn, roadPositionParser::parse)
-            location = locationParser(point, getZone(ZoneId(row.long(columns.zoneColumn))), roadAccess)
+            location = row(columns.locationColumn) { value ->
+                // a location id (synthesis output) or the location string of legacy files, which have no ids
+                value.trim().toLongOrNull()?.let { knownLocation(LocationId(it)) } ?: run {
+                    val (point, roadAccess) = roadPositionParser.parse(value)
+                    locationParser(point, getZone(ZoneId(row.long(columns.zoneColumn))), roadAccess)
+                }
+            }
         }
     }
     val filterWrap: (Row) -> Boolean = { columns.filter(it) }

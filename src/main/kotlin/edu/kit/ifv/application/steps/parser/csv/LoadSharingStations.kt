@@ -18,6 +18,7 @@ import edu.kit.ifv.core.modelsteps.resources.cachedCsv
 import edu.kit.ifv.core.modelsteps.scopes.addResourceStep
 import edu.kit.ifv.core.modelsteps.scopes.mutableRepositoryScope
 import edu.kit.ifv.domain.shared.enums.Mode
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.Zone
@@ -116,7 +117,10 @@ context(config: CFG)
 fun <C, CFG> C.sharingProviderStationParser(
     sharingMode: Mode,
     customizeCsvConfig: SharingProviderByStationCsvConfig.() -> Unit = {},
-): CsvParser<MutableSharingProvider> where C : HasZoneRepo<*, Zone<HasRegionType>>, C : HasLocationRepo<StandardLocation, StandardLocation>, CFG : Config =
+): CsvParser<MutableSharingProvider>
+    where C : HasZoneRepo<*, Zone<HasRegionType>>,
+          C : HasLocationRepo<StandardLocation, StandardLocation>,
+          CFG : Config =
     sharingProviderStationParser(
         SharingProviderByStationCsvConfig(
             columns = SharingProviderByStationCsvColumns(),
@@ -124,7 +128,10 @@ fun <C, CFG> C.sharingProviderStationParser(
             getZone = ::getZone,
             zonesByFoot = onlySameZoneByFoot(),
             locationParser = { _, z ->
-                val location = StandardLocation(z.centroidLocation, z, RoadAccess.INVALID)
+                // each station gets a new location at the centroid of its zone
+                val location = LocationId.withNewLocations {
+                    StandardLocation(z.centroidLocation, z, RoadAccess.INVALID)
+                }
                 mutableLocationRepository.addElements(
                     "Added SharingProviderStation in zone ${location.zoneId}",
                     listOf(location),
@@ -151,7 +158,7 @@ fun <C, CFG> C.sharingProviderStationParser(
  */
 fun <C> C.zonesByFootInRadius(
     threshold: Distance,
-): (Row, Mode, StandardLocation, GetZone) -> List<Zone<HasRegionType>>
+): (Row, Mode, LocationId, GetZone) -> List<Zone<HasRegionType>>
     where C : HasZoneRepo<*, Zone<HasRegionType>>, C : HasImpedance =
     { _, mode, stationLocation, getZone ->
         val zone = getZone(stationLocation.zoneId)

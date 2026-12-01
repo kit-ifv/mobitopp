@@ -186,9 +186,11 @@ open class DefaultCsvReader(
         columnsIndex = parseHeader(header)
     }
 
-    private fun parseHeader(header: String): Map<String, Int> = lineValues(header).mapIndexed { index, s ->
-        s to index
-    }.toMap()
+    // a UTF-8 byte order mark would otherwise become part of the first column name, read as UTF-8 or ISO-8859-1
+    private fun parseHeader(header: String): Map<String, Int> =
+        lineValues(header.removePrefix("\uFEFF").removePrefix("\u00EF\u00BB\u00BF")).mapIndexed { index, s ->
+            s to index
+        }.toMap()
 
     override fun rows(): Sequence<Row> {
         val reader = path.decompressedBufferedReader()

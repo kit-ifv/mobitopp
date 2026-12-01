@@ -41,6 +41,7 @@ import edu.kit.ifv.application.steps.SharingSourceFilesConfig
 import edu.kit.ifv.application.steps.SimulationConfig
 import edu.kit.ifv.application.steps.SourceFilesConfig
 import edu.kit.ifv.application.steps.UnitConfig
+import edu.kit.ifv.application.steps.model.addOpportunityChoice
 import edu.kit.ifv.application.steps.model.assignHouseholdLocation
 import edu.kit.ifv.application.steps.model.assignMainCarUsers
 import edu.kit.ifv.application.steps.model.buildSimulationAgents
@@ -49,6 +50,7 @@ import edu.kit.ifv.application.steps.model.loadAvailabilityModel
 import edu.kit.ifv.application.steps.model.loadDestinationChoiceModel
 import edu.kit.ifv.application.steps.model.simpleDrtAlgorithm
 import edu.kit.ifv.application.steps.model.simulate
+import edu.kit.ifv.application.steps.parser.csv.addZoneCentroids
 import edu.kit.ifv.application.steps.parser.csv.carCsv
 import edu.kit.ifv.application.steps.parser.csv.cars
 import edu.kit.ifv.application.steps.parser.csv.filterFractionOfPopulation
@@ -309,6 +311,7 @@ fun main(args: Array<String>) {
 
         locations {
             loadLocations(locationCsv())
+            addZoneCentroids()
         }
 
         loadImpedance()
@@ -396,6 +399,8 @@ fun main(args: Array<String>) {
         loadAvailabilityModel()
 
         loadDestinationChoiceModel()
+
+        addOpportunityChoice()
 
         buildSimulationAgents( // TODO maybe create individual model steps to set up the state machines
             personStateMachine,

@@ -1,30 +1,18 @@
 package edu.kit.ifv.domain.simulation.parser
 
 import edu.kit.ifv.domain.shared.location.LocationId
-import edu.kit.ifv.domain.shared.location.PointAndRoadPositionParser
+import edu.kit.ifv.domain.shared.location.OpportunityLocation
 import edu.kit.ifv.domain.shared.location.StandardLocationImpl
 import edu.kit.ifv.domain.shared.location.jts.PointCreator
 import edu.kit.ifv.domain.shared.location.road.RoadAccess
-import edu.kit.ifv.domain.shared.location.zone.Zone
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
-import edu.kit.ifv.domain.synthesis.results.fastcsv.writers.LocationColumns
 import edu.kit.ifv.units.share
-import edu.kit.ifv.utils.ErrorHandling
 import edu.kit.ifv.utils.csv.CsvParser
 import edu.kit.ifv.utils.csv.Row
 import edu.kit.ifv.utils.csv.double
 import edu.kit.ifv.utils.csv.long
 import edu.kit.ifv.utils.csv.withFilter
 
-data class LocationCsvConfig(
-    var columns: LocationColumns = LocationColumns(),
-    var getZone: (HasZoneCorrespondence) -> Zone<HasRegionType>, // TODO maybe Row.() -> Zone instead to be more flexible
-    var roadPositionParser: PointAndRoadPositionParser = PointAndRoadPositionParser.parseWGS,
-    var filter: LocationColumns.(Row) -> Boolean = { true },
-    var errorHandling: ErrorHandling = ErrorHandling.WARNING,
-)
-
+/** Parser of location CSV files (`location.csv` of the synthesis), opportunities included. */
 fun createLocationCsvParser(locationCsvConfig: LocationCsvConfig) = locationCsvConfig.run {
     val parser = CsvParser.Companion(errorHandling) { row ->
         val id = LocationId(row.long(columns.id))
@@ -38,12 +26,22 @@ fun createLocationCsvParser(locationCsvConfig: LocationCsvConfig) = locationCsvC
             position = row.double(columns.roadPos).share(),
         )
 
-        StandardLocationImpl(
+        val location = StandardLocationImpl(
             id = id,
             zone = getZone(id),
             position = point,
             roadAccess = roadAccess,
         )
+        // files without the purpose column (written before opportunities had one) contain no opportunities
+        val purposeCode = if (row.hasColumn(columns.purpose)) row(columns.purpose).trim() else ""
+        if (purposeCode.isEmpty()) {
+            location
+        } else {
+            val purpose = requireNotNull(purposes) {
+                "Location $id is an opportunity, reading its purpose requires the activity type code plan"
+            }.decode(purposeCode.toInt())
+            OpportunityLocation(location, purpose, row.double(columns.attractivity))
+        }
     }
     val filterWrap: (Row) -> Boolean = { columns.filter(it) }
     parser.withFilter(filterWrap)

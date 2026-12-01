@@ -100,7 +100,9 @@ fun Zone<HasRegionType>.generateSharingStation(
 ) {
     this.uid = "${this.id} Station"
     this.name = "noName"
-    this.location = StandardLocationImpl(LocationId.next(zoneId), BIELEFELD, this@generateSharingStation).id
+    this.location = LocationId.withNewLocations {
+        StandardLocationImpl(LocationId.next(zoneId), BIELEFELD, this@generateSharingStation).id
+    }
     this.zonesByFoot.add(this@generateSharingStation)
     this.initialVehicleCount = vehicles
 }
@@ -112,11 +114,14 @@ fun Zone<HasRegionType>.generateSharingStation(
 //    }
 // }
 
-fun Zone<HasRegionType>.point(point: Point): StandardLocation =
+// test fixtures create their locations with new ids, see LocationId.withNewLocations
+fun Zone<HasRegionType>.point(point: Point): StandardLocation = LocationId.withNewLocations {
     StandardLocation(LocationId.next(this.zoneId), point, zone = this, roadAccess = RoadAccess.INVALID)
+}
 
-fun Long.toRoadPositionInZone(zone: Zone<HasRegionType>): StandardLocation =
+fun Long.toRoadPositionInZone(zone: Zone<HasRegionType>): StandardLocation = LocationId.withNewLocations {
     StandardLocation(LocationId.next(zone.zoneId), BIELEFELD, zone, RoadAccess(this, 0.5.share()))
+}
 
 val testHousehold = TEST_ZONE.generateHousehold(1) {
     householdNumber = 1
