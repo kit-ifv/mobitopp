@@ -17,7 +17,7 @@ class OverridableModeChoiceModel constructor(val original: UtilityBasedChoiceMod
     override val name: String = original.name
 
     context(_: ModeChoiceCharacteristics, _: Random)
-    override fun select(choices: Set<Mode>): Mode = overrideMode ?: original.select(choices)
+    override fun select(choices: List<Mode>): Mode = overrideMode ?: original.select(choices)
 
     context(_: ModeChoiceCharacteristics)
     override fun utility(alternative: Mode): Double = throw UnsupportedOperationException("Not yet implemented")
@@ -27,7 +27,7 @@ class OverridableModeChoiceModel constructor(val original: UtilityBasedChoiceMod
     )
 
     context(_: ModeChoiceCharacteristics, random: Random)
-    override fun selectInjected(choices: Set<Mode>, injections: Map<Mode, (Double) -> Double>): Mode =
+    override fun selectInjected(choices: List<Mode>, injections: Map<Mode, (Double) -> Double>): Mode =
         throw UnsupportedOperationException("Not yet implemented")
 
     override fun toString(): String = "Overridable ID: $id override = $overrideMode"

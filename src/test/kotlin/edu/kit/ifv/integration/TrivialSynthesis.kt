@@ -24,7 +24,7 @@ class TrivialSynthesis<AREA, H>(private val targets: List<H>, private val areas:
         return targets.withIndex().groupBy({ areaList[it.index % areaList.size] }, { it.value })
     }
 
-    override fun synthesize(targetAreas: List<AREA>): Map<AREA, List<H>> = targetAreas.associateWith {
+    override fun synthesize(targetAreas: Collection<AREA>): Map<AREA, List<H>> = targetAreas.associateWith {
         targets.toMutableList()
     }
 }

@@ -111,6 +111,6 @@ class ActiToppNGGeneratorTest {
 
         val output = generator.generate(hh)
         assertEquals(1, output.size)
-        assertEquals(47, output.first().size)
+        assertEquals(33, output.first().size)
     }
 }

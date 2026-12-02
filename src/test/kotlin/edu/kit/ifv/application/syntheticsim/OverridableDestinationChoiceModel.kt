@@ -16,7 +16,7 @@ class OverridableDestinationChoiceModel(
     override val name: String = original.name
 
     context(characteristics: DestinationChoiceCharacteristics, random: Random)
-    override fun select(choices: Set<LocationId>): LocationId = overrideDestination ?: original.select(choices)
+    override fun select(choices: List<LocationId>): LocationId = overrideDestination ?: original.select(choices)
 
     context(_: DestinationChoiceCharacteristics)
     override fun utility(alternative: LocationId): Double = throw UnsupportedOperationException("Not yet implemented")
@@ -28,7 +28,7 @@ class OverridableDestinationChoiceModel(
 
     context(_: DestinationChoiceCharacteristics, random: Random)
     override fun selectInjected(
-        choices: Set<LocationId>,
+        choices: List<LocationId>,
         injections: Map<LocationId, (Double) -> Double>,
     ): LocationId = throw UnsupportedOperationException("Not yet implemented")
 }
