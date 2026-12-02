@@ -42,6 +42,7 @@ local.properties
 ### Mac OS ###
 .DS_Store
 
-results/
+# simulation output in the repository root only; "results/" also hid source packages named results
+/results/
 slurm/
 .kotlin/errors/
