@@ -21,7 +21,8 @@ class CoreCSVConfigParsingTest {
         privateCarsCSV = Path("d"),
         fixedDestinationCSV = Path("e"),
         attractivitiesCSV = Path("f"),
-        zonesCSV = Path("h"),
+        zonesCSV = Path("g"),
+        locationCSV = Path("h"),
     )
     val anotherConfig = CoreCSVConfig(
         dataRepo = Path("x1"),
@@ -40,7 +41,10 @@ class CoreCSVConfigParsingTest {
     @Test
     fun basicParsingTest() {
         val path = Path("src/test/resources/yamlParsing/CSVConfigTest.yaml")
+        print(expected)
+
         val parsed: List<CoreCSVConfig> = Yaml.readYaml(path)
+        print(parsed)
         assertEquals(expected, parsed)
     }
 

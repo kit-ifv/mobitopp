@@ -1,3 +1,5 @@
+package edu.kit.ifv
+
 import edu.kit.ifv.domain.shared.car.CarId
 import edu.kit.ifv.domain.shared.car.CarSegment
 import edu.kit.ifv.domain.shared.car.engine.CarEngineStatistics
@@ -16,6 +18,7 @@ import edu.kit.ifv.domain.shared.enums.person.ChargingInfluence
 import edu.kit.ifv.domain.shared.enums.person.Employment
 import edu.kit.ifv.domain.shared.enums.person.Graduation
 import edu.kit.ifv.domain.shared.enums.person.Sex
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.StandardLocationImpl
 import edu.kit.ifv.domain.shared.location.jts.PointCreator
@@ -59,21 +62,22 @@ fun main() {
     println(b)
 }
 val TEST_ZONE =
-    MaximalZone(42.toZoneId(), ZoneTestAttributesFake())
+    MaximalZone(LocationId.create(42.toZoneId()), ZoneTestAttributesFake())
 
-class TestZone(override val zoneId: ZoneId, override val attributes: HasRegionType) : Zone<HasRegionType> {
+class TestZone(override val id: LocationId, override val attributes: HasRegionType) : Zone<HasRegionType> {
+    override val zoneId: ZoneId = id.zoneId
     private class AttributeImpl(override val regionType: RegionType) : HasRegionType
 
     constructor(zoneId: Number, regionType: RegionType = RegioStaR17.URBAN_AREA_METRO) : this(
-        ZoneId(zoneId.toLong()),
+        LocationId.create(zoneId.toZoneId()),
         AttributeImpl(regionType),
     )
 
-    override val centroidLocation: StandardLocation = StandardLocationImpl(BIELEFELD, this)
+    override val centroidLocation: Point = BIELEFELD
 }
 
 fun generateZones(numElements: Int): List<MaximalZone> = (0..<numElements).map {
-    MaximalZone(it.toZoneId(), attributes = ZoneTestAttributesFake())
+    MaximalZone(it.toZoneId().toLocationId(), attributes = ZoneTestAttributesFake())
 }
 
 class ZoneTestAttributesFake(
@@ -96,7 +100,9 @@ fun Zone<HasRegionType>.generateSharingStation(
 ) {
     this.uid = "${this.id} Station"
     this.name = "noName"
-    this.location = StandardLocationImpl(BIELEFELD, this@generateSharingStation)
+    this.location = LocationId.withNewLocations {
+        StandardLocationImpl(LocationId.next(zoneId), BIELEFELD, this@generateSharingStation).id
+    }
     this.zonesByFoot.add(this@generateSharingStation)
     this.initialVehicleCount = vehicles
 }
@@ -108,11 +114,14 @@ fun Zone<HasRegionType>.generateSharingStation(
 //    }
 // }
 
-fun Zone<HasRegionType>.point(point: Point): StandardLocation =
-    StandardLocation(point, zone = this, roadAccess = RoadAccess.INVALID)
+// test fixtures create their locations with new ids, see LocationId.withNewLocations
+fun Zone<HasRegionType>.point(point: Point): StandardLocation = LocationId.withNewLocations {
+    StandardLocation(LocationId.next(this.zoneId), point, zone = this, roadAccess = RoadAccess.INVALID)
+}
 
-fun Long.toRoadPositionInZone(zone: Zone<HasRegionType>): StandardLocation =
-    StandardLocation(BIELEFELD, zone, RoadAccess(this, 0.5.share()))
+fun Long.toRoadPositionInZone(zone: Zone<HasRegionType>): StandardLocation = LocationId.withNewLocations {
+    StandardLocation(LocationId.next(zone.zoneId), BIELEFELD, zone, RoadAccess(this, 0.5.share()))
+}
 
 val testHousehold = TEST_ZONE.generateHousehold(1) {
     householdNumber = 1
@@ -323,7 +332,7 @@ fun MutableHousehold.generateAndAddPerson(id: Long, lambda: MutablePerson.() -> 
 }
 
 fun Zone<HasRegionType>.build(builder: () -> MutableHousehold, roadIndex: Long = -1L): MutableHousehold {
-    val household = builder().apply { location = roadIndex.toRoadPositionInZone(this@build) }
+    val household = builder().apply { location = roadIndex.toRoadPositionInZone(this@build).id }
     return household
 }
 
@@ -341,7 +350,7 @@ fun Zone<HasRegionType>.generateHouseholdBuilder(
         type = 1
         incomePerMonth = 0.euros
         economicStatus = EconomicStatus.MIDDLE
-        location = roadIndex.toRoadPositionInZone(this@generateHouseholdBuilder)
+        location = roadIndex.toRoadPositionInZone(this@generateHouseholdBuilder).id
         householdNumber = -1
     }
 

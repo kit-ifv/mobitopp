@@ -11,7 +11,6 @@ import edu.kit.ifv.utils.units.sinceStart
 import kotlinx.datetime.DayOfWeek
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotSame
-import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.assertThrows
 import kotlin.random.Random
@@ -72,7 +71,7 @@ class DayComposingScheduleGeneratorTest {
         type: ActivityType,
     ): ReadonlyActivitySchedule = (0 until size).map {
         RawActivity(
-            location = StandardLocation.LOCATIONUNKNOWN,
+            location = StandardLocation.LOCATION_UNKNOWN.id,
             startTime = (dayOfWeek.ordinal.days + it.hours).sinceStart,
             endTime = (dayOfWeek.ordinal.days + it.hours + 30.minutes).sinceStart,
             type = type,

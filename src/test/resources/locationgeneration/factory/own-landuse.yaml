@@ -1,0 +1,13 @@
+# home uses its own land use (east half of zone 1), WORK the global one
+global:
+  srid: 25832
+  zones: {file: src/test/resources/locationgeneration/factory/zones.geojson, idProperty: NO}
+  landUse: {file: src/test/resources/locationgeneration/factory/landuse.geojson, typeProperty: code}
+  landUseWeights: {file: src/test/resources/locationgeneration/factory/weights.csv, purposeColumn: activityType}
+homeLocations:
+  location: {by: RANDOM_IN_LAND_USE}
+  landUse: {file: src/test/resources/locationgeneration/factory/landuse_home.geojson, typeProperty: code}
+opportunities:
+  WORK:
+    numberOfLocations: {by: CONSTANT, perZone: 3}
+    location: {by: RANDOM_IN_LAND_USE}

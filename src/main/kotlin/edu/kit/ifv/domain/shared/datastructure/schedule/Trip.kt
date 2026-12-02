@@ -11,6 +11,7 @@ import edu.kit.ifv.domain.shared.datastructure.schedule.replanning.ReplanningStr
 import edu.kit.ifv.domain.shared.enums.MODEUNKOWN
 import edu.kit.ifv.domain.shared.enums.Mode
 import edu.kit.ifv.domain.shared.location.Impedance
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.utils.units.AbsoluteTime
 import java.util.*
@@ -27,8 +28,10 @@ interface Trip {
     val previousAction: StationaryAction?
     val nextAction: StationaryAction?
 
-    val origin get() = previousAction?.location ?: legs.firstOrNull()?.startLocation ?: StandardLocation.LOCATIONUNKNOWN
-    val destination get() = nextAction?.location ?: legs.lastOrNull()?.endLocation ?: StandardLocation.LOCATIONUNKNOWN
+    val origin get() = previousAction?.location ?: legs.firstOrNull()?.startLocation
+        ?: StandardLocation.LOCATION_UNKNOWN.id
+    val destination get() = nextAction?.location ?: legs.lastOrNull()?.endLocation
+        ?: StandardLocation.LOCATION_UNKNOWN.id
 
     fun alternate(replanner: ReplanningStrategy = ReplanningStrategy.SHIFT, lambda: TripBuilder.() -> Unit)
 
@@ -64,7 +67,7 @@ class RawTrip(
 }
 
 class ImpedanceBuilder(val impedance: Impedance, private val tripBuilder: TripBuilder) {
-    fun taking(modeLocation: Pair<Mode, StandardLocation>) {
+    fun taking(modeLocation: Pair<Mode, LocationId>) {
         tripBuilder.taking(
             modeLocation,
             impedance.duration(
@@ -97,8 +100,10 @@ class TripBuilder(
 
     // The previous action could be null, however the assumption that a previous location exists still holds, so I can
     // request the promise that this value will be set eventually.
-    lateinit var currentLocation: StandardLocation
-        private set
+    var currentLocation: LocationId = LocationId.INVALID
+        get() = field.takeUnless { it == LocationId.INVALID } ?: error(
+            "The current location of the trip is not set yet",
+        )
 
     var currentTime: AbsoluteTime = AbsoluteTime.MINUS_INFINITY
         private set
@@ -135,7 +140,7 @@ class TripBuilder(
         ImpedanceBuilder(impedance, this).apply(lambda)
     }
 
-    fun taking(modeLocation: Pair<Mode, StandardLocation>, duration: Duration) {
+    fun taking(modeLocation: Pair<Mode, LocationId>, duration: Duration) {
         +Step(modeLocation.second, duration, modeLocation.first)
     }
 
@@ -144,7 +149,7 @@ class TripBuilder(
     }
 
     fun output(): SortedSet<Leg> = legs
-    inner class Step(val location: StandardLocation, val duration: Duration, val mode: Mode = MODEUNKOWN)
+    inner class Step(val location: LocationId, val duration: Duration, val mode: Mode = MODEUNKOWN)
     inner class Pause(val idleTime: Duration)
 }
 

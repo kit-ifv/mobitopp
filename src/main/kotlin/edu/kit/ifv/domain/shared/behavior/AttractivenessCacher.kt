@@ -1,6 +1,7 @@
 package edu.kit.ifv.domain.shared.behavior
 
 import edu.kit.ifv.domain.shared.enums.ActivityType
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 
 /**
@@ -21,7 +22,7 @@ class AttractivenessCacher(private val attractivenessModel: AttractivenessModel,
      */
     operator fun get(activity: ActivityType): DoubleArray = map.getOrPut(activity) {
         DoubleArray(zoneIds.size) {
-            attractivenessModel.attractivenessFor(zoneIds[it], activity).value
+            attractivenessModel.attractivenessFor(LocationId.create(zoneIds[it]), activity).value
         }
     }
 }

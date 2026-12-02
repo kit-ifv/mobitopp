@@ -8,8 +8,7 @@ import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
 
 class ZoneDerivedLocationAttributes<Z>(private val zone: Zone<Z>, override val roadAccess: RoadAccess) :
-    StandardLocationAttributes where Z :
-          HasRegionType {
+    StandardLocationAttributes where Z : HasRegionType {
     override val regionType: RegionType get() = zone.attributes.regionType
     override val sizebasedRegiostarClassification: SizebasedRegiostarClassification
         get() = zone.attributes

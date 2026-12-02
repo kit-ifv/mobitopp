@@ -3,6 +3,7 @@ package edu.kit.ifv.domain.synthesis.behavior.householdlocation
 import edu.kit.ifv.CoordinateGenerator
 import edu.kit.ifv.VisumPolyZone
 import edu.kit.ifv.VisumZoneId
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.StandardLocationImpl
 import edu.kit.ifv.domain.shared.location.road.RoadAccess
@@ -32,7 +33,7 @@ class ZoneDistributedLocations<Z, T>(
         val polyZone: VisumPolyZone = polyZones[VisumZoneId(zone.attributes.visumId)]
             ?: polyzoneNotFound(zone.attributes.visumId)
         val coordinate = distributor.generateOneCoordinate(polyZone)
-        return StandardLocationImpl(coordinate, zone)
+        return StandardLocationImpl(LocationId.next(zone.zoneId), coordinate, zone)
     }
 
     /**
@@ -45,6 +46,7 @@ class ZoneDistributedLocations<Z, T>(
         val generatedLocations =
             distributor.generateCoordinates(polyZone, householdsToLocate.size).map {
                 StandardLocation(
+                    LocationId.next(zone.zoneId),
                     it,
                     zone,
                     RoadAccess.Companion.INVALID,

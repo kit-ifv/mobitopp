@@ -1,0 +1,10 @@
+# land use from the territories of a Visum net file
+global:
+  srid: 25832
+  zones: src/test/resources/synthesis/leopoldshafen.net
+  visumLocale:
+    connector: {travelTimeCar: "T0_TSYS(P)"}
+  landUse: {file: src/test/resources/synthesis/leopoldshafen.net, typeProperty: CODE_LC}
+homeLocations:
+  location: {by: RANDOM_IN_LAND_USE}
+  landUseWeights: {weights: {"11100": 1.0}}

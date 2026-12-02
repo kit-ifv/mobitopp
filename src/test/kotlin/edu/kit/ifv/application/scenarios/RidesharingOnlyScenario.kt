@@ -16,14 +16,14 @@ import edu.kit.ifv.domain.simulation.behavior.availability.defaultAvailabilityMo
 import edu.kit.ifv.domain.simulation.data.sharing.MutableSharingProvider
 import edu.kit.ifv.domain.simulation.data.sharing.SharingProviderId
 import edu.kit.ifv.domain.simulation.events.personStateMachine
+import edu.kit.ifv.generateActivitySchedule
+import edu.kit.ifv.generateHouseholds
+import edu.kit.ifv.generateSharingStation
+import edu.kit.ifv.generateZones
 import edu.kit.ifv.mobitopp.discretechoice.models.FixedOrderChoiceModel
 import edu.kit.ifv.mobitopp.discretechoice.models.RandomChoiceModel
 import edu.kit.ifv.utils.units.AbsoluteTime
 import edu.kit.ifv.utils.units.sinceStart
-import generateActivitySchedule
-import generateHouseholds
-import generateSharingStation
-import generateZones
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.RepeatedTest
 import kotlin.random.Random
@@ -72,7 +72,7 @@ class RidesharingOnlyScenario {
                 scenarioName = "RidesharingOnlyScenario",
                 destinationChoiceModel = RandomChoiceModel(
                     "random destination",
-                    zones.map { it.centroidLocation }.toSet(),
+                    zones.map { it.id }.toSet(),
                 ),
                 modeChoiceModel = FixedOrderChoiceModel(
                     "prefer ridesharing",
@@ -90,12 +90,12 @@ class RidesharingOnlyScenario {
             val agents = builder.buildPersonAgents(households)
 
             agents.forEach { person ->
-                val dest = zones.first { it.id != person.location.zoneId }
+                val dest = zones.first { !it.contains(person.location) }
                 val sharedResources = availability.currentlyAffectedProviders(
                     legacyChoiceModelModes.options,
                     person,
                     AbsoluteTime.START,
-                    dest.centroidLocation,
+                    dest.id,
                 )
 
                 assertTrue(

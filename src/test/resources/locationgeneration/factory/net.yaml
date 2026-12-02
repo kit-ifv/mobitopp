@@ -1,0 +1,11 @@
+# zones and road network from a Visum net file
+global:
+  srid: 25832
+  zones: src/test/resources/synthesis/leopoldshafen.net
+  visumLocale:
+    connector: {travelTimeCar: "T0_TSYS(P)"}
+  network:
+    roadAccess: {by: NEAREST_LINK_IN_ZONE}
+homeLocations:
+  location: {by: AROUND_CENTROID, radius: 50}
+  nearestRoadAccess: {snapToRoad: true}

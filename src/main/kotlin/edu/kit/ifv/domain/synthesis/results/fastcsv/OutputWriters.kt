@@ -1,4 +1,5 @@
 package edu.kit.ifv.domain.synthesis.results.fastcsv
+import edu.kit.ifv.application.config.subconfigs.defaultLocationCSV
 import java.io.Writer
 import java.nio.file.Files
 import java.nio.file.Path
@@ -10,6 +11,7 @@ data class OutputWriters(
     var carWriter: Writer? = null,
     var activityWriter: Writer? = null,
     var fixedDestinationWriter: Writer? = null,
+    var locationWriter: Writer? = null,
 //    var opportunitiesWriter: Writer? = null,
 ) {
     companion object {
@@ -21,6 +23,8 @@ data class OutputWriters(
             path.createDirectories() // Ensure the path exists
             val outputWriters = OutputWriters()
 
+            // same name the simulation reads by default
+            outputWriters.locationWriter = Files.newBufferedWriter(path.resolve(defaultLocationCSV))
             outputWriters.householdWriter = Files.newBufferedWriter(path.resolve("household.csv"))
             outputWriters.personWriter = Files.newBufferedWriter(path.resolve("person.csv"))
             outputWriters.activityWriter = Files.newBufferedWriter(path.resolve("activities.csv"))

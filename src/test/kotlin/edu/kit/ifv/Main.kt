@@ -15,6 +15,7 @@ import edu.kit.ifv.application.steps.HasChoiceModelModes
 import edu.kit.ifv.application.steps.HasDrtProviderAgentRepo
 import edu.kit.ifv.application.steps.HasDrtProviderRepo
 import edu.kit.ifv.application.steps.HasHouseholdRepo
+import edu.kit.ifv.application.steps.HasLocationRepo
 import edu.kit.ifv.application.steps.HasModeChoiceModel
 import edu.kit.ifv.application.steps.HasModes
 import edu.kit.ifv.application.steps.HasMutableAttractivenessModel
@@ -40,6 +41,7 @@ import edu.kit.ifv.application.steps.SharingSourceFilesConfig
 import edu.kit.ifv.application.steps.SimulationConfig
 import edu.kit.ifv.application.steps.SourceFilesConfig
 import edu.kit.ifv.application.steps.UnitConfig
+import edu.kit.ifv.application.steps.model.addOpportunityChoice
 import edu.kit.ifv.application.steps.model.assignHouseholdLocation
 import edu.kit.ifv.application.steps.model.assignMainCarUsers
 import edu.kit.ifv.application.steps.model.buildSimulationAgents
@@ -48,6 +50,7 @@ import edu.kit.ifv.application.steps.model.loadAvailabilityModel
 import edu.kit.ifv.application.steps.model.loadDestinationChoiceModel
 import edu.kit.ifv.application.steps.model.simpleDrtAlgorithm
 import edu.kit.ifv.application.steps.model.simulate
+import edu.kit.ifv.application.steps.parser.csv.addZoneCentroids
 import edu.kit.ifv.application.steps.parser.csv.carCsv
 import edu.kit.ifv.application.steps.parser.csv.cars
 import edu.kit.ifv.application.steps.parser.csv.filterFractionOfPopulation
@@ -61,8 +64,11 @@ import edu.kit.ifv.application.steps.parser.csv.loadActivities
 import edu.kit.ifv.application.steps.parser.csv.loadAttractivenessModelFromCsv
 import edu.kit.ifv.application.steps.parser.csv.loadCars
 import edu.kit.ifv.application.steps.parser.csv.loadHouseholds
+import edu.kit.ifv.application.steps.parser.csv.loadLocations
 import edu.kit.ifv.application.steps.parser.csv.loadPersons
 import edu.kit.ifv.application.steps.parser.csv.loadZones
+import edu.kit.ifv.application.steps.parser.csv.locationCsv
+import edu.kit.ifv.application.steps.parser.csv.locations
 import edu.kit.ifv.application.steps.parser.csv.personCsv
 import edu.kit.ifv.application.steps.parser.csv.persons
 import edu.kit.ifv.application.steps.parser.csv.plannedActivities
@@ -103,6 +109,7 @@ import edu.kit.ifv.domain.shared.enums.areatype.RegionType
 import edu.kit.ifv.domain.shared.enums.household.EconomicStatus
 import edu.kit.ifv.domain.shared.enums.legacyChoiceModelModes
 import edu.kit.ifv.domain.shared.location.Impedance
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
@@ -155,6 +162,7 @@ val exampleChoiceModelModes = legacyChoiceModelModes.copy(options = MainModes.va
 // TODO discuss whether modes are context or config
 class MyContext :
     HasZoneRepo<MaximalZone, MaximalZone>,
+    HasLocationRepo<StandardLocation, StandardLocation>,
     HasHouseholdRepo<MutableHousehold, Household>,
     HasCarRepo<MutablePrivateCar, PrivateCar>,
     HasPersonRepo<MutablePerson, Person>,
@@ -184,7 +192,8 @@ class MyContext :
     override lateinit var impedance: Impedance
     override lateinit var attractiveness: AttractivenessModel
     override lateinit var parkingPressure: ParkingPressureModel
-    override val mutableZoneRepository: MutableRepository<MaximalZone, ZoneId> = MapRepository("zone")
+    override val mutableZoneRepository: MutableRepository<MaximalZone, LocationId> = MapRepository("zone")
+    override val mutableLocationRepository: MutableRepository<StandardLocation, LocationId> = MapRepository("location")
     override val mutableHouseholdRepository: MutableRepository<MutableHousehold, HouseholdId> =
         MapRepository("household")
     override val mutableCarRepository: MutableRepository<MutablePrivateCar, CarId> = MapRepository("car")
@@ -201,7 +210,7 @@ class MyContext :
     override lateinit var modeAvailability: ModeAvailabilityModel
     override val choiceModelModes: ChoiceModelModes = exampleChoiceModelModes
     override lateinit var modeChoiceModel: FixedChoiceModel<Mode, ModeChoiceCharacteristics>
-    override lateinit var destinationChoiceModel: FixedChoiceModel<StandardLocation, DestinationChoiceCharacteristics>
+    override lateinit var destinationChoiceModel: FixedChoiceModel<LocationId, DestinationChoiceCharacteristics>
     override val spawnModeCharacteristics: GenerateModeCharacteristics<ModeChoiceCharacteristics> =
         StandardModeImplementation
     override val spawnDestinationCharacteristics: GenerateDestinationCharacteristics<DestinationChoiceCharacteristics> =
@@ -300,6 +309,11 @@ fun main(args: Array<String>) {
             loadZones(zoneCsv())
         }
 
+        locations {
+            loadLocations(locationCsv())
+            addZoneCentroids()
+        }
+
         loadImpedance()
 
         // hacky fix of distance matrix due to faulty input data
@@ -385,6 +399,8 @@ fun main(args: Array<String>) {
         loadAvailabilityModel()
 
         loadDestinationChoiceModel()
+
+        addOpportunityChoice()
 
         buildSimulationAgents( // TODO maybe create individual model steps to set up the state machines
             personStateMachine,

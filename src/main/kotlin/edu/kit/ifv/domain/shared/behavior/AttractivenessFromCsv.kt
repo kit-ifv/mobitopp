@@ -1,6 +1,7 @@
 package edu.kit.ifv.domain.shared.behavior
 
 import edu.kit.ifv.domain.shared.enums.ActivityType
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.utils.ErrorHandling
 import edu.kit.ifv.utils.csv.CsvParser
@@ -40,9 +41,9 @@ class AttractivenessFromCsv(
     private val warned: MutableMap<ZoneId, MutableList<ActivityType>> = mutableMapOf()
     private val warnedSet = mutableSetOf<ActivityType>()
 
-    override fun attractivenessFor(zone: ZoneId, activityType: ActivityType): Attractiveness =
-        attractivenessMap[zone]?.let { it[activityType] } ?: Attractiveness.DEFAULT.also {
-            val activities = warned.getOrPut(zone) { mutableListOf() }
+    override fun attractivenessFor(zone: LocationId, activityType: ActivityType): Attractiveness =
+        attractivenessMap[zone.zoneId]?.let { it[activityType] } ?: Attractiveness.DEFAULT.also {
+            val activities = warned.getOrPut(zone.zoneId) { mutableListOf() }
             if (activityType !in activities && activityType !in warnedSet) {
                 println(
                     "Warning: could not find attractiveness for ZoneId $zone and activity $activityType in lookup " +

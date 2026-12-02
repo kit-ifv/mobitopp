@@ -1,5 +1,5 @@
 package edu.kit.ifv.application.syntheticsim
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.simulation.behavior.destinationchoice.DestinationAlternative
 import edu.kit.ifv.domain.simulation.behavior.destinationchoice.DestinationChoiceCharacteristics
 import edu.kit.ifv.mobitopp.discretechoice.models.UtilityBasedChoiceModel
@@ -10,27 +10,25 @@ import kotlin.random.Random
  * of the original model, if not null. This allows controlling the choice function output.
  */
 class OverridableDestinationChoiceModel(
-    val original: UtilityBasedChoiceModel<StandardLocation, DestinationChoiceCharacteristics>,
-) : UtilityBasedChoiceModel<StandardLocation, DestinationChoiceCharacteristics> {
-    var overrideDestination: StandardLocation? = null
+    val original: UtilityBasedChoiceModel<LocationId, DestinationChoiceCharacteristics>,
+) : UtilityBasedChoiceModel<LocationId, DestinationChoiceCharacteristics> {
+    var overrideDestination: LocationId? = null
     override val name: String = original.name
 
     context(characteristics: DestinationChoiceCharacteristics, random: Random)
-    override fun select(choices: Set<StandardLocation>): StandardLocation =
-        overrideDestination ?: original.select(choices)
+    override fun select(choices: List<LocationId>): LocationId = overrideDestination ?: original.select(choices)
 
     context(_: DestinationChoiceCharacteristics)
-    override fun utility(alternative: StandardLocation): Double =
-        throw UnsupportedOperationException("Not yet implemented")
+    override fun utility(alternative: LocationId): Double = throw UnsupportedOperationException("Not yet implemented")
 
-    override fun probabilities(utilities: Map<StandardLocation, Double>): Map<StandardLocation, Double> =
+    override fun probabilities(utilities: Map<LocationId, Double>): Map<LocationId, Double> =
         throw UnsupportedOperationException(
             "Not yet implemented",
         )
 
     context(_: DestinationChoiceCharacteristics, random: Random)
     override fun selectInjected(
-        choices: Set<StandardLocation>,
-        injections: Map<StandardLocation, (Double) -> Double>,
-    ): StandardLocation = throw UnsupportedOperationException("Not yet implemented")
+        choices: List<LocationId>,
+        injections: Map<LocationId, (Double) -> Double>,
+    ): LocationId = throw UnsupportedOperationException("Not yet implemented")
 }

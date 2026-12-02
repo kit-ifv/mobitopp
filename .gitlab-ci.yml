@@ -123,6 +123,20 @@ rc-publish-job:
   script:
     - |
       set -eu
+
+      ARTIFACT_ID="$(cat settings.gradle.kts settings.gradle 2>/dev/null | sed -n 's/^rootProject\.name *= *"\([^"]*\)".*/\1/p' | head -n 1 || true)"
+      ARTIFACT_PATH="edu/kit/ifv/mobitopp/$ARTIFACT_ID"
+
+      # published URL USER PASSWORD: is $ARTIFACT_ID $RELEASE_VERSION already in that repository?
+      # (a rerun after a partial failure must not upload again: Nexus rejects redeploys with 400)
+      published() {
+        status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --user "$2:$3" \
+          "${1%/}/$ARTIFACT_PATH/$RELEASE_VERSION/$ARTIFACT_ID-$RELEASE_VERSION.pom" || true)"
+        [ "$status" = "200" ] && return 0
+        [ "$status" = "404" ] || echo "Could not check for $ARTIFACT_ID $RELEASE_VERSION (HTTP $status), publishing anyway"
+        return 1
+      }
+
       
       if [ -n "${CI_COMMIT_TAG:-}" ]; then
         MANUAL_RELEASE=false
@@ -157,9 +171,11 @@ rc-publish-job:
         NEXT_MAJOR="$MAJOR"
         NEXT_MINOR="$((MINOR + 1))"
       
-        if git ls-remote --exit-code \
-          --tags origin "refs/tags/v$RELEASE_VERSION" >/dev/null 2>&1; then
-          echo "Tag v$RELEASE_VERSION already exists"
+        TAG_STATUS="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+          --header "PRIVATE-TOKEN:$API_TOKEN" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/tags/v$RELEASE_VERSION")"
+        if [ "$TAG_STATUS" = "200" ]; then
+          echo "Tag v$RELEASE_VERSION already exists: MINOR is out of date, set it to $NEXT_MINOR (or push a new tag)"
           exit 1
         fi
       fi
@@ -170,49 +186,66 @@ rc-publish-job:
       
       echo "Publishing $RELEASE_VERSION to the RC repository"
       
-      ./gradlew publish \
-        --no-configuration-cache \
-        --init-script "$CI_PROJECT_DIR/internal-repositories.init.gradle.kts" \
-        -PdoPublish=true \
-        -PbuildVersion="$RELEASE_VERSION" \
-        -PlocalUrl="$RC_REPO_URL" \
-        -PlocalRepoUser="$RC_REPO_USERNAME" \
-        -PlocalRepoPassword="$RC_REPO_PASSWORD"
+      if published "$RC_REPO_URL" "$RC_REPO_USERNAME" "$RC_REPO_PASSWORD"; then
+        echo "$ARTIFACT_ID $RELEASE_VERSION is already in the RC repository, skipping"
+      else
+        ./gradlew publish \
+          --no-configuration-cache \
+          --init-script "$CI_PROJECT_DIR/internal-repositories.init.gradle.kts" \
+          -PdoPublish=true \
+          -PbuildVersion="$RELEASE_VERSION" \
+          -PlocalUrl="$RC_REPO_URL" \
+          -PlocalRepoUser="$RC_REPO_USERNAME" \
+          -PlocalRepoPassword="$RC_REPO_PASSWORD"
+      fi
       
       echo "Publishing $RELEASE_VERSION to the local release repository"
       
-      ./gradlew publish \
-        --no-configuration-cache \
-        --init-script "$CI_PROJECT_DIR/internal-repositories.init.gradle.kts" \
-        -PdoPublish=true \
-        -PbuildVersion="$RELEASE_VERSION" \
-        -PlocalUrl="$LOCAL_REPO_URL" \
-        -PlocalRepoUser="$LOCAL_REPO_USERNAME" \
-        -PlocalRepoPassword="$LOCAL_REPO_PASSWORD"
+      if published "$LOCAL_REPO_URL" "$LOCAL_REPO_USERNAME" "$LOCAL_REPO_PASSWORD"; then
+        echo "$ARTIFACT_ID $RELEASE_VERSION is already in the local release repository, skipping"
+      else
+        ./gradlew publish \
+          --no-configuration-cache \
+          --init-script "$CI_PROJECT_DIR/internal-repositories.init.gradle.kts" \
+          -PdoPublish=true \
+          -PbuildVersion="$RELEASE_VERSION" \
+          -PlocalUrl="$LOCAL_REPO_URL" \
+          -PlocalRepoUser="$LOCAL_REPO_USERNAME" \
+          -PlocalRepoPassword="$LOCAL_REPO_PASSWORD"
+      fi
       
       if [ "$MANUAL_RELEASE" = "true" ]; then
-        git config user.name "mobiTopp Release Pipeline"
-        git config user.email "mobitopp@ifv.kit.edu"
-      
-        git tag -a "v$RELEASE_VERSION" "$CI_COMMIT_SHA" \
-          -m "Release $RELEASE_VERSION"
-      
-        git push -o ci.skip origin "v$RELEASE_VERSION"
+        echo "Creating tag v$RELEASE_VERSION on $CI_COMMIT_SHA"
+        # via the API: the image has no git, and the job token may not push tags;
+        # the tag pipeline it starts finds the version published and only checks the variables
+        curl --fail-with-body --silent --show-error --output /dev/null \
+          --request POST \
+          --header "PRIVATE-TOKEN:$API_TOKEN" \
+          --form "tag_name=v$RELEASE_VERSION" \
+          --form "ref=$CI_COMMIT_SHA" \
+          --form "message=Release $RELEASE_VERSION" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/tags"
       fi
       
       echo "Updating project version variables"
       
-      curl --fail-with-body \
-        --request PUT \
-        --header "PRIVATE-TOKEN:$API_TOKEN" \
-        --form "value=$NEXT_MAJOR" \
-        "$GITLAB_API_URL/MAJOR"
+      if [ "$NEXT_MAJOR" -gt "${MAJOR:-0}" ] || { [ "$NEXT_MAJOR" -eq "${MAJOR:-0}" ] && [ "$NEXT_MINOR" -gt "${MINOR:-0}" ]; }; then
+        curl --fail-with-body \
+          --request PUT \
+          --header "PRIVATE-TOKEN:$API_TOKEN" \
+          --form "value=$NEXT_MAJOR" \
+          "$GITLAB_API_URL/MAJOR"
       
-      curl --fail-with-body \
-        --request PUT \
-        --header "PRIVATE-TOKEN:$API_TOKEN" \
-        --form "value=$NEXT_MINOR" \
-        "$GITLAB_API_URL/MINOR"
+        curl --fail-with-body \
+          --request PUT \
+          --header "PRIVATE-TOKEN:$API_TOKEN" \
+          --form "value=$NEXT_MINOR" \
+          "$GITLAB_API_URL/MINOR"
+      else
+        echo "Keeping MAJOR=${MAJOR:-0} MINOR=${MINOR:-0}, they are already past v$RELEASE_VERSION"
+        NEXT_MAJOR="${MAJOR:-0}"
+        NEXT_MINOR="${MINOR:-0}"
+      fi
       
       echo "Published $RELEASE_VERSION successfully"
       echo "Future snapshots will use ${NEXT_MAJOR}.${NEXT_MINOR}-SNAPSHOT"

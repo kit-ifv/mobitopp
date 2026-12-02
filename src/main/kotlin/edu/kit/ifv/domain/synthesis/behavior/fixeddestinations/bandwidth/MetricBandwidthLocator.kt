@@ -2,6 +2,7 @@ package edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.bandwidth
 
 import edu.kit.ifv.domain.shared.behavior.AttractivenessModel
 import edu.kit.ifv.domain.shared.enums.ActivityType
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.DistanceZoneMetric
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
@@ -54,7 +55,7 @@ class MetricBandwidthLocator<T>(
     val attractivenessModel: AttractivenessModel,
     val activityType: ActivityType,
     var parameters: BandwidthParameters = BandwidthParameters(),
-    var model: DiscreteChoiceModel<WithMetric<StandardLocation, Distance>, LocationAlternative, BandwidthParameters> =
+    var model: DiscreteChoiceModel<WithMetric<LocationId, Distance>, LocationAlternative, BandwidthParameters> =
         standardBandwidthChoiceModel.build(
             parameters,
         ),
@@ -71,15 +72,16 @@ class MetricBandwidthLocator<T>(
             "The pole radius must not be negative: ${parameters.poleRadius}"
         }
     }
-    private val cache: MutableMap<ZoneId, List<WithMetric<StandardLocation, Distance>>> = mutableMapOf()
+    private val cache: MutableMap<ZoneId, List<WithMetric<LocationId, Distance>>> = mutableMapOf()
     private val poleRadius get() = parameters.poleRadius
-    private fun getOrInit(zoneId: ZoneId): List<WithMetric<StandardLocation, Distance>> = cache.getOrPut(zoneId) {
+    private fun getOrInit(home: LocationId): List<WithMetric<LocationId, Distance>> = cache.getOrPut(home.zoneId) {
+        // the metric is zone based, so caching per home zone is exact
         potentialLocations.map { location ->
-            WithMetric(location, distances.evaluate(zoneId, location.zoneId))
+            WithMetric(location.id, distances.evaluate(home, location.id))
         }.sortedBy { it.metric }
     }
-    override fun locate(agent: SurveyPerson<T>): StandardLocation {
-        val locations = getOrInit(agent.homeLocation.zoneId)
+    override fun locate(agent: SurveyPerson<T>): LocationId {
+        val locations = getOrInit(agent.homeLocation)
         val agentDistance: Distance = agentBandwidthMidpointMeasurer(agent)
         val filteredLocations = locations
             .dropWhile { it.metric <= agentDistance - poleRadius }

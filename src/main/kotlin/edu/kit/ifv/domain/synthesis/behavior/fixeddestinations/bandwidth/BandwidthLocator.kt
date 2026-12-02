@@ -1,6 +1,8 @@
 package edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.bandwidth
 import edu.kit.ifv.domain.shared.behavior.AttractivenessModel
 import edu.kit.ifv.domain.shared.enums.ActivityType
+import edu.kit.ifv.domain.shared.location.DistanceMetric
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.jts.LocationKDTree
 import edu.kit.ifv.domain.synthesis.attributes.person.HasCommuteDistance
@@ -21,27 +23,31 @@ import kotlin.random.Random
  * for the discrete choice model can be found in [LocationAlternative]
  */
 class BandwidthLocator<T>(
+    private val distanceMetric: DistanceMetric,
+    private val locationResolver: (LocationId) -> StandardLocation,
     private val potentialLocations: List<StandardLocation>,
     val attractivenessModel: AttractivenessModel,
     val activityType: ActivityType,
     var parameters: BandwidthParameters = BandwidthParameters(),
-    var model: DiscreteChoiceModel<WithMetric<StandardLocation, Distance>, LocationAlternative, BandwidthParameters> =
+    var model: DiscreteChoiceModel<WithMetric<LocationId, Distance>, LocationAlternative, BandwidthParameters> =
         standardBandwidthChoiceModel.build(
             parameters,
         ),
     @Suppress("MagicNumber")
     private val randomSource: () -> Random = { Random(42) },
 ) : SimpleLocator<T> where T : HasCommuteDistance, T : MinimumPersonAttributes {
-    private val locationTree = LocationKDTree(potentialLocations)
+
+    private val locationTree
+        get() = LocationKDTree(potentialLocations)
 
     private val random = randomSource()
 
-    override fun locate(agent: SurveyPerson<T>): StandardLocation {
+    override fun locate(agent: SurveyPerson<T>): LocationId {
         var validTargets =
             validTargetsForAgent(agent)
         if (validTargets.isEmpty()) {
-            validTargets = potentialLocations.sortedBy { it.distance(agent.homeLocation) }
-                .map { WithMetric(it, it.distance(agent.homeLocation)) }.toSet()
+            validTargets = potentialLocations.sortedBy { distanceMetric.evaluate(it.id, agent.homeLocation) }
+                .map { WithMetric(it.id, distanceMetric.evaluate(it.id, agent.homeLocation)) }.toSet()
         }
 
         return context(LocationAlternative(attractivenessModel, activityType), random) {
@@ -54,13 +60,12 @@ class BandwidthLocator<T>(
      * radius.
      */
 
-    fun validTargetsForAgent(agent: SurveyPerson<T>): Set<WithMetric<StandardLocation, Distance>> {
+    fun validTargetsForAgent(agent: SurveyPerson<T>): Set<WithMetric<LocationId, Distance>> {
         val poleRadius = parameters.poleRadius
-        return locationTree.sequenceFor(
-            agent.homeLocation,
-        )
-            .dropWhile { it.item.distance(agent.homeLocation) <= agent.attributes.distanceWork - poleRadius }
-            .takeWhile { it.item.distance(agent.homeLocation) <= agent.attributes.distanceWork + poleRadius }
+        val homeLocation = agent.homeLocation
+        return locationTree.sequenceFor(locationResolver(homeLocation))
+            .dropWhile { distanceMetric.evaluate(it.item, homeLocation) <= agent.attributes.distanceWork - poleRadius }
+            .takeWhile { distanceMetric.evaluate(it.item, homeLocation) <= agent.attributes.distanceWork + poleRadius }
             .toSet()
     }
 }

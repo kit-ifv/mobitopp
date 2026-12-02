@@ -1,7 +1,14 @@
 package edu.kit.ifv.domain.synthesis
 
 import edu.kit.ifv.binary.BinaryWriter
+import edu.kit.ifv.core.modelsteps.resources.MapRepository
+import edu.kit.ifv.core.modelsteps.resources.MutableRepository
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Activity
+import edu.kit.ifv.domain.shared.location.LocationId
+import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.centroidAsLocation
+import edu.kit.ifv.domain.shared.location.zone.Zone
+import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
 import edu.kit.ifv.domain.synthesis.attributes.household.HasMutableEconomicStatus
 import edu.kit.ifv.domain.synthesis.attributes.household.HasMutableNumberOfCars
 import edu.kit.ifv.domain.synthesis.attributes.household.MinimumHouseholdAttributes
@@ -35,6 +42,7 @@ import edu.kit.ifv.domain.synthesis.results.fastcsv.writers.writeActivities
 import edu.kit.ifv.domain.synthesis.results.fastcsv.writers.writeCars
 import edu.kit.ifv.domain.synthesis.results.fastcsv.writers.writeFixedDestinations
 import edu.kit.ifv.domain.synthesis.results.fastcsv.writers.writeHouseholds
+import edu.kit.ifv.domain.synthesis.results.fastcsv.writers.writeLocations
 import edu.kit.ifv.domain.synthesis.results.fastcsv.writers.writePersons
 import edu.kit.ifv.populationsynthesis.synthesis.CompletePopulationSynthesis
 import edu.kit.ifv.utils.collections.addProgressBar
@@ -69,6 +77,7 @@ import kotlin.random.Random
  */
 class SynthesisSteps<AREA, S : MinimumHouseholdAttributes, T : MinimumPersonAttributes>(
     val zones: List<AREA>,
+    initLocations: List<StandardLocation>,
     val surveyHouseholds: Collection<ISurveyHousehold<S, T>>,
     val outputDirectory: Path,
     @Suppress("MagicNumber")
@@ -92,6 +101,13 @@ class SynthesisSteps<AREA, S : MinimumHouseholdAttributes, T : MinimumPersonAttr
     val activities: MutableMap<SynthesisPerson<*, *>, Collection<Activity>> = mutableMapOf()
     var cars = listOf<SynthesisCar>()
     var fixedDestinations: List<FixedDestinationElements> = emptyList()
+    val locationRepository: MutableRepository<StandardLocation, LocationId> = MapRepository("synthesis_locations")
+
+    init {
+        // every zone is also a location (its centroid with the id of the zone), e.g. for zone-level destinations
+        locationRepository.addElements("add zone centroids", zoneCentroids(zones))
+        locationRepository.addElements("add init locations", initLocations)
+    }
 
     /**
      * Within the scope of this step, the fixed destinations for the agents are generated. The structure of the assign
@@ -163,15 +179,23 @@ class SynthesisSteps<AREA, S : MinimumHouseholdAttributes, T : MinimumPersonAttr
      * The supplied strategy is called for every household in every entry of
      * [householdsByZone].
      *
+     * New location ids are allowed during this step.
+     *
      * @param supplier supplies the household-location assignment strategy.
      */
     fun assignLocations(supplier: () -> AssignHouseholdLocations<AREA, SynthesisHousehold<S, T>>) {
+        val locations = mutableListOf<StandardLocation>()
         val strategy = supplier()
-        householdsByZone.entries.forEach { (zone, households) ->
-            households.forEach {
-                it.attributes.location = strategy.generateLocation(zone, it)
+        LocationId.withNewLocations {
+            householdsByZone.entries.forEach { (zone, households) ->
+                households.forEach {
+                    val location = strategy.generateLocation(zone, it)
+                    locations.add(location)
+                    it.attributes.location = location.id
+                }
             }
         }
+        locationRepository.addElements("Assigned locaions added", locations)
     }
 
     /**
@@ -305,6 +329,7 @@ class SynthesisSteps<AREA, S : MinimumHouseholdAttributes, T : MinimumPersonAttr
      */
     fun writeStandardOutputCSV(targets: OutputWriters) {
         targets.run {
+            locationWriter?.let { locationRepository.elements.toList().writeLocations(it) }
             householdWriter?.let { households.writeHouseholds(it) }
             personWriter?.let { people.writePersons(it) }
             carWriter?.let { households.writeCars(it) }
@@ -380,4 +405,11 @@ fun <S : MinimumHouseholdAttributes, T> SynthesisSteps<*, S, T>.assignTransitCar
             }
         }
     }
+}
+
+/** The centroids of the [zones] that are zones with a region type, see [centroidAsLocation]. */
+private fun zoneCentroids(zones: List<*>): List<StandardLocation> = zones.mapNotNull { zone ->
+    @Suppress("UNCHECKED_CAST") // the attributes are checked to be HasRegionType
+    (zone as? Zone<*>)?.takeIf { it.attributes is HasRegionType }
+        ?.let { (it as Zone<HasRegionType>).centroidAsLocation() }
 }

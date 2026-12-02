@@ -1,5 +1,5 @@
 package edu.kit.ifv.application.scenarios
-import HouseholdSpawnLimits
+import edu.kit.ifv.HouseholdSpawnLimits
 import edu.kit.ifv.application.syntheticsim.ControllableImpedance
 import edu.kit.ifv.core.events.ParallelSimulator
 import edu.kit.ifv.core.modelsteps.resources.asResource
@@ -10,19 +10,19 @@ import edu.kit.ifv.core.statemachine.usage.renderAsPumlTimingDiagram
 import edu.kit.ifv.core.statemachine.usage.withRecording
 import edu.kit.ifv.domain.shared.enums.LegacyMode
 import edu.kit.ifv.domain.shared.enums.legacyChoiceModelModes
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.simulation.agent.BuildAgents
 import edu.kit.ifv.domain.simulation.behavior.availability.defaultAvailabilityModel
 import edu.kit.ifv.domain.simulation.behavior.destinationchoice.DestinationChoiceCharacteristics
 import edu.kit.ifv.domain.simulation.events.personStateMachine
+import edu.kit.ifv.generateActivitySchedule
+import edu.kit.ifv.generateHouseholds
+import edu.kit.ifv.generateZones
 import edu.kit.ifv.mobitopp.discretechoice.models.FixedOrderChoiceModel
 import edu.kit.ifv.mobitopp.discretechoice.models.RandomChoiceModel
+import edu.kit.ifv.spawnDrivers
 import edu.kit.ifv.utils.units.sinceStart
-import generateActivitySchedule
-import generateHouseholds
-import generateZones
 import org.junit.jupiter.api.RepeatedTest
-import spawnDrivers
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
@@ -58,9 +58,9 @@ class CarOnlyScenario {
         val car = legacyModes.car
 
         context(impedance) {
-            val destinationChoice = RandomChoiceModel<StandardLocation, DestinationChoiceCharacteristics>(
+            val destinationChoice = RandomChoiceModel<LocationId, DestinationChoiceCharacteristics>(
                 "random destination",
-                zones.map { it.centroidLocation }.toSet(),
+                zones.map { it.id }.toSet(),
             )
             val modeChoice = FixedOrderChoiceModel(
                 "prefer car",

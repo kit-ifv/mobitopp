@@ -1,6 +1,6 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule.action
 import edu.kit.ifv.domain.shared.enums.ActivityType
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.utils.units.AbsoluteTime
 import kotlin.time.Duration
 
@@ -21,7 +21,7 @@ class LinkedActivity(
         require(original !is LinkedActivity)
     }
 
-    override var location: StandardLocation
+    override var location: LocationId
         get() = original.location
         set(value) {
             if (value != location) {
@@ -30,7 +30,7 @@ class LinkedActivity(
                 previous?.endLocation = value
             }
         }
-    override var startLocation: StandardLocation
+    override var startLocation: LocationId
         get() = original.location
         set(value) {
             if (value != startLocation) {
@@ -39,7 +39,7 @@ class LinkedActivity(
                 previous?.endLocation = value
             }
         }
-    override var endLocation: StandardLocation
+    override var endLocation: LocationId
         get() = original.location
         set(value) {
             if (value != endLocation) {

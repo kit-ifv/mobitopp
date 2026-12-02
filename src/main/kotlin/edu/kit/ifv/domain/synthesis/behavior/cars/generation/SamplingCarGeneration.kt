@@ -1,5 +1,7 @@
 package edu.kit.ifv.domain.synthesis.behavior.cars.generation
 import edu.kit.ifv.domain.shared.car.Car
+import edu.kit.ifv.domain.shared.location.LocationId
+import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.synthesis.attributes.household.HasNumberOfCars
 import edu.kit.ifv.domain.synthesis.attributes.household.MinimumHouseholdAttributes
 import edu.kit.ifv.domain.synthesis.attributes.household.adults
@@ -23,6 +25,7 @@ import kotlin.random.Random
  */
 
 class SamplingCarGeneration<S, T : MaximumPersonAttributes>(
+    private val resolveLocation: (LocationId) -> StandardLocation,
     segmentParameters: CarSegmentParameters = CarSegmentParameters(),
     engineParameters: EngineParameters = EngineParameters(),
     private val randomGenerator: (MinimalistPerson<T>) -> Random,
@@ -46,7 +49,7 @@ class SamplingCarGeneration<S, T : MaximumPersonAttributes>(
                 segmentModel.select()
             }
             val engineType = context(
-                EngineAlternative.fromHousehold(person.attributes, householdBuilder),
+                EngineAlternative.fromHousehold(resolveLocation, person.attributes, householdBuilder),
                 random,
             ) {
                 engineModel.select()

@@ -1,8 +1,11 @@
 package edu.kit.ifv.core.modelsteps
+import edu.kit.ifv.domain.shared.location.generator.LocationIdGenerator
+import edu.kit.ifv.domain.shared.location.generator.SimpleLocationIdGenerator
 import edu.kit.ifv.utils.ErrorHandling
 import edu.kit.ifv.utils.units.logTime
 
 const val NO_ERROR_MESSAGE = "No error message"
+val LOCATION_ID_GENERATOR: LocationIdGenerator = SimpleLocationIdGenerator()
 
 /**
  * A configuration for a [Simulation], containing user input parameters.

@@ -1,8 +1,9 @@
 package edu.kit.ifv.domain.simulation.parser
 import edu.kit.ifv.domain.shared.data.household.HouseholdId
 import edu.kit.ifv.domain.shared.enums.household.EconomicStatus
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.PointAndRoadPositionParser
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
@@ -17,11 +18,15 @@ import edu.kit.ifv.utils.csv.decode
 import edu.kit.ifv.utils.csv.int
 import edu.kit.ifv.utils.csv.long
 import edu.kit.ifv.utils.csv.withFilter
+import org.locationtech.jts.geom.Point
 
 // household csv parsers
 data class HouseholdCsvConfig(
     var columns: HouseholdColumns = HouseholdColumns(),
     var getZone: (ZoneId) -> Zone<HasRegionType>, // TODO maybe Row.() -> Zone instead to be more flexible
+    var locationParser: (Point, Zone<HasRegionType>, RoadAccess) -> LocationId,
+    /** Resolves a location id of the location column, e.g. checks that it is in the location repository. */
+    var knownLocation: (LocationId) -> LocationId = { it },
     var roadPositionParser: PointAndRoadPositionParser = PointAndRoadPositionParser.parseWGS,
     var incomeUnit: CurrencyUnit,
     var economicStatusCodes: CodePlan<EconomicStatus>,
@@ -44,13 +49,13 @@ fun createHouseholdCsvParser(householdCsvConfig: HouseholdCsvConfig) = household
             incomePerMonth = row.currency(columns.incomeColumn, incomeUnit)
             economicStatus = row.decode(columns.economicalStatusColumn, economicStatusCodes)
 
-            // Robin: I converted this builder call to the location as found in [Household]
-            val (point, roadAccess) = row(columns.locationColumn, roadPositionParser::parse)
-            location = StandardLocation(
-                position = point,
-                zone = getZone(ZoneId(row.long(columns.zoneColumn))),
-                roadAccess = roadAccess,
-            )
+            location = row(columns.locationColumn) { value ->
+                // a location id (synthesis output) or the location string of legacy files, which have no ids
+                value.trim().toLongOrNull()?.let { knownLocation(LocationId(it)) } ?: run {
+                    val (point, roadAccess) = roadPositionParser.parse(value)
+                    locationParser(point, getZone(ZoneId(row.long(columns.zoneColumn))), roadAccess)
+                }
+            }
         }
     }
     val filterWrap: (Row) -> Boolean = { columns.filter(it) }

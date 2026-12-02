@@ -4,9 +4,8 @@ import edu.kit.ifv.core.statemachine.StateBasedAgent
 import edu.kit.ifv.core.statemachine.StateMachine
 import edu.kit.ifv.core.statemachine.StateMachineFactory
 import edu.kit.ifv.domain.shared.location.Impedance
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.zone.Zone
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneId
 import edu.kit.ifv.domain.simulation.data.drt.DrtProvider
 import edu.kit.ifv.units.Currency
 import edu.kit.ifv.utils.units.AbsoluteTime
@@ -25,7 +24,7 @@ class DrtProviderAgent(
 
     override val stateMachine: StateMachine = stateMachineFactory.create(AbsoluteTime.START, this)
 
-    fun operatesAt(time: AbsoluteTime, origin: StandardLocation, destination: StandardLocation) = algorithm.operatesAt(
+    fun operatesAt(time: AbsoluteTime, origin: LocationId, destination: LocationId) = algorithm.operatesAt(
         time,
         origin,
         destination,
@@ -36,7 +35,7 @@ class DrtProviderAgent(
 
 interface DrtAlgorithm {
 
-    fun operatesAt(time: AbsoluteTime, origin: StandardLocation, destination: StandardLocation): Boolean
+    fun operatesAt(time: AbsoluteTime, origin: LocationId, destination: LocationId): Boolean
     fun requestRide(request: DrtRequest): DrtOffer?
 
     // TODO Offers should always be cached by person in DrtAlg if it is called multiple times! (currently only once!)
@@ -54,8 +53,8 @@ data class DrtRequest(
     val person: PersonAgent,
     val requestTime: AbsoluteTime,
     val departure: AbsoluteTime,
-    val origin: StandardLocation,
-    val destination: StandardLocation,
+    val origin: LocationId,
+    val destination: LocationId,
     val id: RequestId = RequestId.next(),
 )
 
@@ -71,10 +70,10 @@ value class RequestId private constructor(val value: Long) {
 data class DrtOffer(
     val person: PersonAgent,
     val providerAgent: DrtProviderAgent,
-    val origin: StandardLocation,
-    val pickupAt: StandardLocation,
-    val dropOffAt: StandardLocation,
-    val destination: StandardLocation,
+    val origin: LocationId,
+    val pickupAt: LocationId,
+    val dropOffAt: LocationId,
+    val destination: LocationId,
     val pickupTime: AbsoluteTime,
     val dropOffTime: AbsoluteTime, // TODO maybe min/max arrival time, guaranteed max time, but window for delays??
     val cost: Currency,
@@ -127,12 +126,11 @@ class SimpleMatrixDrtAlgorithm(
     private fun numDropOffs() = pendingDropOffs.values.flatten().size
     private fun hasCapacity() = numPickUps() + numDropOffs() < numVehicles
 
-    override fun operatesAt(time: AbsoluteTime, origin: StandardLocation, destination: StandardLocation) =
-        serviceArea.any {
-            (origin as HasZoneId) in it
-        } &&
-            serviceArea.any { (destination as HasZoneId) in it } &&
-            timeInOperatingHours(time)
+    override fun operatesAt(time: AbsoluteTime, origin: LocationId, destination: LocationId) = serviceArea.any {
+        origin in it
+    } &&
+        serviceArea.any { destination in it } &&
+        timeInOperatingHours(time)
 
     private fun timeInOperatingHours(time: AbsoluteTime) = operationHours.let { (start, end) ->
         time.hour in start..end

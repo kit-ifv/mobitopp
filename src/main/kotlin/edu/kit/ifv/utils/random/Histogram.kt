@@ -1,5 +1,7 @@
 package edu.kit.ifv.utils.random
+import java.util.NavigableMap
 import java.util.SortedMap
+import java.util.TreeMap
 
 /**
  * A histogram is a distribution of discrete values.
@@ -9,10 +11,12 @@ import java.util.SortedMap
  *              Values can be given as value distribution, cumulative distribution or set (for a uniform distribution).
  *
  * @property name name of the [Distribution]
- * @property cumulativeDistribution sorted map of ascending cumulative probabilities per value of the distribution
+ * @param cumulativeDistribution sorted map of ascending cumulative probabilities per value of the distribution
  */
-class Histogram<T>(override val name: String, private val cumulativeDistribution: SortedMap<Double, T>) :
-    Distribution<T> {
+class Histogram<T>(override val name: String, cumulativeDistribution: SortedMap<Double, T>) : Distribution<T> {
+
+    // NavigableMap for a binary search per draw
+    private val cumulativeDistribution: NavigableMap<Double, T> = TreeMap(cumulativeDistribution)
 
     constructor(name: String, distribution: Map<T, Number>) : this(
         name,
@@ -24,8 +28,9 @@ class Histogram<T>(override val name: String, private val cumulativeDistribution
         cumulativeUniformDistribution(name, values),
     )
 
-    override fun drawValue(randomNum: Double): T = cumulativeDistribution.higherEntry(randomNum)?.value
-        ?: cumulativeDistribution.let { it[it.lastKey()]!! }
+    override fun drawValue(randomNum: Double): T = (
+        cumulativeDistribution.higherEntry(randomNum) ?: cumulativeDistribution.lastEntry()
+        ).value
 }
 
 /**
@@ -38,6 +43,8 @@ private fun <T> verifySize(name: String, values: Collection<T>) {
 /**
  * Compute the cumulative distribution for the given values + weights.
  *
+ * If all weights are 0, apply uniform draw from set of values.
+ *
  * @param name name of the Histogram
  * @param distribution a set of values and their non-negative weights
  * @return the cumulative probability distribution of the given values
@@ -49,6 +56,9 @@ private fun <T> cumulativeDistribution(name: String, distribution: Map<T, Number
     }
 
     val sum = distribution.values.sumOf { it.toDouble() }
+
+    // if all weights are 0, all values have equal probability
+    if (sum == 0.0) return cumulativeUniformDistribution("$name (zero weight sum)", distribution.keys)
 
     // if any weight is infinite, remove finite weights, remaining have equal probability
     if (sum.isInfinite()) {
@@ -81,16 +91,3 @@ private fun <T> cumulativeUniformDistribution(name: String, values: Set<T>): Sor
     val share = 1.0 / values.size
     return values.mapIndexed { index, value -> (1 + index) * share to value }.toMap().toSortedMap()
 }
-
-/**
- * Find the first entry in this sorted map, that has a key higher than the given key.
- * Returns null if no such entry exists.
- *
- * @param key key for which the next highest entry is to be found
- * @param S the generic type of the sorted key-value map
- * @param K the generic key type
- * @param V the generic value type
- * @return first entry a higher key or null
- */
-fun <S, K, V> S.higherEntry(key: K): Map.Entry<K, V>? where S : SortedMap<K, V>, K : Comparable<K> =
-    this.entries.find { it.key > key }

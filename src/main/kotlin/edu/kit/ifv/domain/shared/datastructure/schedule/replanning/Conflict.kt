@@ -1,6 +1,6 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule.replanning
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.StationaryAction
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneId
+import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneCorrespondence
 import edu.kit.ifv.utils.units.AbsoluteTime
 
 /**
@@ -10,7 +10,7 @@ import edu.kit.ifv.utils.units.AbsoluteTime
 data class Conflict(
     val startTime: AbsoluteTime,
     val endTime: AbsoluteTime,
-    val startLocation: HasZoneId?,
-    val endLocation: HasZoneId?,
+    val startLocation: HasZoneCorrespondence?,
+    val endLocation: HasZoneCorrespondence?,
     val actions: List<StationaryAction>,
 )

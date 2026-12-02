@@ -1,0 +1,56 @@
+# Location generation of the synthesis example (ExamplePopulationSynthesis): zones, road network and land use from
+# the Visum net file of Leopoldshafen, land-use weights from the opportunity weights of the synthesis test data.
+
+global:
+  srid: 25832                       # ETRS89 / UTM zone 32N
+  zones: src/test/resources/synthesis/leopoldshafen.net
+  visumLocale:
+    connector:
+      travelTimeCar: "T0_TSYS(P)"   # connector time of the car transport system, its code in this net is P
+  landUse:                          # the territories of the net file, land-use code (Urban Atlas) in CODE_LC
+    file: src/test/resources/synthesis/leopoldshafen.net
+    typeProperty: CODE_LC
+  landUseWeights:
+    file: src/test/resources/synthesis/opportunity_weights_landuse.csv   # activityType;landUseType;weight
+    purposeColumn: activityType
+  network:
+    roadAccess:
+      by: NEAREST_LINK_IN_ZONE
+      linkSelection: TOUCHING
+      roadPosition: WITHIN_ZONE
+
+homeLocations:
+  location:
+    by: RANDOM_IN_LAND_USE
+  nearestRoadAccess:
+    snapToRoad: true
+    addLateralDistance: true
+
+opportunities:
+  WORK:
+    numberOfLocations:
+      by: CONSTANT
+      perZone: 5
+    location:
+      by: RANDOM_IN_LAND_USE
+    nearestRoadAccess:
+      snapToRoad: true
+
+  EDUCATION_PRIMARY:
+    numberOfLocations:
+      by: CONSTANT
+      perZone: 1
+    location:
+      by: RANDOM_IN_LAND_USE
+    nearestRoadAccess:
+      snapToRoad: true
+    landUseWeights:                 # the weights of EDUCATION
+      file: src/test/resources/synthesis/opportunity_weights_landuse.csv
+      purposeColumn: activityType
+      label: EDUCATION
+
+  EDUCATION_SECONDARY:
+    numberOfLocations:
+      by: CONSTANT
+      perZone: 1
+    sameAs: EDUCATION_PRIMARY

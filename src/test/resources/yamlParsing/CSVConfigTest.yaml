@@ -8,13 +8,15 @@
   privateCarsCSV: d
   fixedDestinationCSV: e
   attractivitiesCSV: f
-  zonesCSV: h
+  zonesCSV: g
+  locationCSV: h
 
 - # mixed order
   fixedDestinationCSV: e
-  zonesCSV: h
+  zonesCSV: g
   personCSV: a
   householdCSV: b
+  locationCSV: h
   attractivitiesCSV: f
   activityCSV: c
   privateCarsCSV: d

@@ -117,7 +117,7 @@ class ActiToppNGGenerator<in S, in T>(
         return PreliminaryActivitySchedule(
             finishedActivities.map {
                 RawActivity(
-                    location = StandardLocation.LOCATIONUNKNOWN,
+                    location = StandardLocation.LOCATION_UNKNOWN.id,
                     startTime = it.startTime!!.sinceStart,
                     endTime = it.endTime!!.sinceStart,
 

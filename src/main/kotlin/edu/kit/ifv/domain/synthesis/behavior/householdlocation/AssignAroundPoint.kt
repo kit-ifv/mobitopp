@@ -1,4 +1,5 @@
 package edu.kit.ifv.domain.synthesis.behavior.householdlocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.StandardLocationImpl
 import edu.kit.ifv.domain.shared.location.road.RoadAccess
@@ -26,6 +27,12 @@ class AssignAroundPoint<Z, AREA : Zone<Z>, H>(
 
         val newX = point.x + random.nextDouble(-scalingFactorWGS, scalingFactorWGS)
         val newY = point.y + random.nextDouble(-scalingFactorWGS, scalingFactorWGS)
-        return StandardLocationImpl(factory.createPoint(Coordinate(newX, newY)), zone, RoadAccess.Companion.INVALID)
+        val locationId = LocationId.next(zone.zoneId)
+        return StandardLocationImpl(
+            locationId,
+            factory.createPoint(Coordinate(newX, newY)),
+            zone,
+            RoadAccess.Companion.INVALID,
+        )
     }
 }

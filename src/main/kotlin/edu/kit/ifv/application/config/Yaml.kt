@@ -13,10 +13,8 @@ import edu.kit.ifv.domain.jackson.CSVConfigModule
 import edu.kit.ifv.domain.jackson.CoreChoiceModelModes
 import edu.kit.ifv.domain.jackson.CoreCodePlanModule
 import edu.kit.ifv.domain.jackson.CoreZoneMatrixCreationModule
-import edu.kit.ifv.domain.jackson.DestinationChoiceModule
 import edu.kit.ifv.domain.jackson.DurationModule
 import edu.kit.ifv.domain.jackson.MatrixConfigModule
-import edu.kit.ifv.domain.jackson.ModeChoiceModule
 import scala.jdk.javaapi.CollectionConverters
 import java.nio.file.Path
 import kotlin.io.path.exists
@@ -50,8 +48,6 @@ object Yaml {
         .registerModule(CoreCodePlanModule())
         .registerModule(CoreZoneMatrixCreationModule)
         .registerModule(CoreChoiceModelModes)
-        .registerModule(DestinationChoiceModule)
-        .registerModule(ModeChoiceModule)
         .registerModule(CSVConfigModule)
         .registerModule(BikeSharingConfigModule)
         .registerModule(MatrixConfigModule)

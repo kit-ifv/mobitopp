@@ -7,6 +7,41 @@ import edu.kit.ifv.mobitopp.discretechoice.structure.NestedStructure
 import edu.kit.ifv.mobitopp.discretechoice.utilityassignment.nestedLogit
 
 /**
+ * Here we can see one benefit of being able to translate the large [CarOwnershipParameters] to something different,
+ * like a [CarParameters] object. We can define a standard utility function which takes in a [CarParameters] object and
+ * the translation process automatically fills the utility function with the corresponding parameters. In this example
+ * we will receive [CarOwnershipParameters.oneCar] for the utility function of one car [CarOwnershipParameters.twoCar] for
+ * two cars and so on. Since the utility function is exactly identical for all calculations we can save repeatedly needing
+ * to write the same utility function.
+ * @property standardFunction This is the standard utility function for car ownership as found in the Rastatt model of
+ * mobitopp. Used later in the discrete choice model definition.
+ */
+@Suppress("MagicNumber") // These magic numbers are ok, the content of the function should still be understandable
+private val standardFunction: CarParameters.(Int, CarOwnershipAttributes) -> Double = { _, characteristics ->
+    mu +
+        sigma * characteristics.randomNumber +
+        (characteristics.size == 1) * oneMember +
+        (characteristics.size == 2) * twoMembers +
+        (characteristics.size >= 4) * fourOrMoreMembers +
+
+        (characteristics.economicStatus.poor) * lowIncome +
+        (characteristics.economicStatus.rich) * highIncome +
+        (characteristics.amountOfChildren >= 1) * childrenFactor +
+        (characteristics.amountOfYouth >= 1) * youthFactor +
+        (characteristics.amountOfWorkers == 1) * oneWorker +
+        (characteristics.amountOfWorkers == 2) * twoWorkers +
+
+        (characteristics.amountOfLicences == 1) * oneLicence +
+        (characteristics.amountOfLicences == 2) * twoLicences +
+        (characteristics.amountOfLicences == 3) * threeLicences +
+        (characteristics.amountOfLicences >= 4) * fourOrMoreLicences +
+
+        (characteristics.isWg) * isFlat +
+        (characteristics.isOnlyRetired) * isRetired +
+        (characteristics.isOnlyUnemployed) * isUnemployed
+}
+
+/**
  * Here we design the discrete choice model we want to be using for car ownership. We are interested in using our
  * attributes defined in [CarOwnershipAttributes] and the parameters defined in [CarOwnershipParameters]. We create
  * a discrete choice model and pass a nested logit as distribution function to determine the probabilities.
@@ -169,38 +204,3 @@ private fun EconomicStatus.poor(): Boolean = this == EconomicStatus.LOW || this 
  * case if the [EconomicStatus] is either [EconomicStatus.VERY_HIGH] or [EconomicStatus.HIGH]
  */
 private inline val EconomicStatus.rich get(): Boolean = this == EconomicStatus.HIGH || this == EconomicStatus.VERY_HIGH
-
-/**
- * Here we can see one benefit of being able to translate the large [CarOwnershipParameters] to something different,
- * like a [CarParameters] object. We can define a standard utility function which takes in a [CarParameters] object and
- * the translation process automatically fills the utility function with the corresponding parameters. In this example
- * we will receive [CarOwnershipParameters.oneCar] for the utility function of one car [CarOwnershipParameters.twoCar] for
- * two cars and so on. Since the utility function is exactly identical for all calculations we can save repeatedly needing
- * to write the same utility function.
- * @property standardFunction This is the standard utility function for car ownership as found in the Rastatt model of
- * mobitopp. Used later in the discrete choice model definition.
- */
-@Suppress("MagicNumber") // These magic numbers are ok, the content of the function should still be understandable
-private val standardFunction: CarParameters.(Int, CarOwnershipAttributes) -> Double = { _, characteristics ->
-    mu +
-        sigma * characteristics.randomNumber +
-        (characteristics.size == 1) * oneMember +
-        (characteristics.size == 2) * twoMembers +
-        (characteristics.size >= 4) * fourOrMoreMembers +
-
-        (characteristics.economicStatus.poor) * lowIncome +
-        (characteristics.economicStatus.rich) * highIncome +
-        (characteristics.amountOfChildren >= 1) * childrenFactor +
-        (characteristics.amountOfYouth >= 1) * youthFactor +
-        (characteristics.amountOfWorkers == 1) * oneWorker +
-        (characteristics.amountOfWorkers == 2) * twoWorkers +
-
-        (characteristics.amountOfLicences == 1) * oneLicence +
-        (characteristics.amountOfLicences == 2) * twoLicences +
-        (characteristics.amountOfLicences == 3) * threeLicences +
-        (characteristics.amountOfLicences >= 4) * fourOrMoreLicences +
-
-        (characteristics.isWg) * isFlat +
-        (characteristics.isOnlyRetired) * isRetired +
-        (characteristics.isOnlyUnemployed) * isUnemployed
-}

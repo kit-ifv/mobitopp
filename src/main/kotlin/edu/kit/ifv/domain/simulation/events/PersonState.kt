@@ -24,6 +24,7 @@ import edu.kit.ifv.domain.shared.datastructure.schedule.action.StationaryAction
 import edu.kit.ifv.domain.shared.datastructure.schedule.alternateByImpedance
 import edu.kit.ifv.domain.shared.enums.MODEUNKOWN
 import edu.kit.ifv.domain.shared.enums.Mode
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.simulation.agent.DrtRide
 import edu.kit.ifv.domain.simulation.agent.PersonAgent
@@ -74,10 +75,10 @@ abstract class TripState(val trip: LinkTrip, time: AbsoluteTime, agent: PersonAg
     ) {
     constructor(trip: LinkTrip, state: PersonState, doStep: Boolean) : this(trip, state.time, state.agent, doStep)
 
-    val origin: StandardLocation
+    val origin: LocationId
         get() = trip.origin
 
-    val destination: StandardLocation
+    val destination: LocationId
         get() = trip.destination
 }
 
@@ -109,7 +110,7 @@ class PersonStartState(time: AbsoluteTime, agent: PersonAgent) : PersonState(tim
 )
 class PerformingActivityState(agenda: Agenda, val activity: StationaryAction, state: PersonState) :
     ActivityState(agenda, activity.startTime, state.agent, doStep = true) {
-    val location: StandardLocation
+    val location: LocationId
         get() = activity.location
 }
 
@@ -232,7 +233,7 @@ val <C> C.personStateMachine: StateMachineFactory<PersonAgent>
                     trip.elements.last().endLocation = person.household.location
                 }
 
-                if (trip.elements.last().endLocation == StandardLocation.LOCATIONUNKNOWN) {
+                if (trip.elements.last().endLocation == StandardLocation.LOCATION_UNKNOWN.id) {
                     val situation = spawnDestinationCharacteristics(person, time, trip)
                     context(situation, person.random) {
                         trip.elements.last().endLocation = destinationChoiceModel.select()

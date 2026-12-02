@@ -128,9 +128,8 @@ class ActivityBlock(
 
     override fun accepts(action: StationaryAction): Boolean = !containsAction(
         action,
-    ) && next?.item?.firstOrNull()?.startTime?.let {
-        it >= action.endTime
-    } ?: true
+    ) && // && (item.firstOrNull()?.location?.let { it == action.location } ?: true)
+        next?.item?.firstOrNull()?.startTime?.let { it >= action.endTime } ?: true
 
     /**
      * This block must accept a leg if either no followup block exists or if the leg is smaller than the last element

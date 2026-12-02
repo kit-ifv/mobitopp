@@ -3,10 +3,7 @@ package edu.kit.ifv.domain.simulation.parser.binary
 import edu.kit.ifv.binary.ElementWiseBinaryReader
 import edu.kit.ifv.domain.shared.data.household.HouseholdId
 import edu.kit.ifv.domain.shared.enums.household.EconomicStatus
-import edu.kit.ifv.domain.shared.location.parser.LocationUtils.decodeLocation
-import edu.kit.ifv.domain.shared.location.zone.Zone
-import edu.kit.ifv.domain.shared.location.zone.ZoneId
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.simulation.data.household.MutableHousehold
 import edu.kit.ifv.units.euros
 import java.nio.ByteBuffer
@@ -20,10 +17,7 @@ import java.nio.ByteBuffer
  * the binary file.
  */
 @Suppress("MagicNumber")
-class BinaryHouseholdReader(
-    private val zoneConverter: (ZoneId) -> Zone<HasRegionType>,
-    private val contextSimulationSeed: Long,
-) : ElementWiseBinaryReader<MutableHousehold> {
+class BinaryHouseholdReader(private val contextSimulationSeed: Long) : ElementWiseBinaryReader<MutableHousehold> {
 
     override fun ByteBuffer.decode(stringLength: Int): MutableHousehold {
         val id = HouseholdId(long)
@@ -33,7 +27,7 @@ class BinaryHouseholdReader(
         val type = int
         val incomePerMonth = double.euros
         val economicStatus = EconomicStatus.Companion.decode(int)
-        val location = decodeLocation(converter = zoneConverter)
+        val location = LocationId(long)
         return MutableHousehold(
             id,
             contextSimulationSeed,

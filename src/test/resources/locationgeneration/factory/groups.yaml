@@ -1,0 +1,14 @@
+# weights of purpose groups selected by label from one csv (with byte order mark)
+global:
+  srid: 25832
+  zones: {file: src/test/resources/locationgeneration/factory/zones.geojson, idProperty: NO}
+  landUse: {file: src/test/resources/locationgeneration/factory/landuse.geojson, typeProperty: code}
+  landUseWeights: {file: src/test/resources/locationgeneration/factory/groups.csv, purposeColumn: activityType, typeColumn: code}
+homeLocations:
+  location: {by: RANDOM_IN_LAND_USE}
+  landUseWeights: {file: src/test/resources/locationgeneration/factory/groups.csv, purposeColumn: activityType, typeColumn: code, label: OTHER}
+opportunities:
+  EDUCATION_PRIMARY:
+    numberOfLocations: {by: CONSTANT, perZone: 2}
+    location: {by: RANDOM_IN_LAND_USE}
+    landUseWeights: {file: src/test/resources/locationgeneration/factory/groups.csv, purposeColumn: activityType, typeColumn: code, label: EDUCATION}

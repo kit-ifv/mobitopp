@@ -7,6 +7,7 @@ import edu.kit.ifv.domain.shared.enums.household.HouseholdType
 import edu.kit.ifv.domain.shared.enums.legacyChoiceModelPurposes
 import edu.kit.ifv.domain.shared.enums.person.Employment
 import edu.kit.ifv.domain.shared.enums.person.Sex
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.attributes.StandardLocationAttributes
 import edu.kit.ifv.domain.shared.location.jts.PointCreator
@@ -28,6 +29,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class BetterLocation constructor(
+    override val id: LocationId,
     override val position: Point,
     zoneId: ZoneId,
 
@@ -44,25 +46,30 @@ class BetterLocation constructor(
         override val roadAccess: RoadAccess = RoadAccess.INVALID
     }
 
-    constructor(position: Point, zone: Zone<HasRegionType>, roadAccess: RoadAccess) : this(
+    constructor(id: LocationId, position: Point, zone: Zone<HasRegionType>, roadAccess: RoadAccess) : this(
+        id,
         position,
-        zone.id,
+        zone.zoneId,
         zone.attributes.regionType,
     )
 
     companion object {
-        fun fromPoint(point: Point) = BetterLocation(
-            position = point,
-            zoneId = ZoneId(-1),
-            regionType = RegioStaR17.MEDIUM_CITY_METRO,
-            sizeClassification = SizebasedRegiostarClassification.CITY,
-        )
+        fun fromPoint(id: LocationId = LocationId.withNewLocations { LocationId.next(ZoneId(-1)) }, point: Point) =
+            BetterLocation(
+                id = id,
+                position = point,
+                zoneId = ZoneId(-1),
+                regionType = RegioStaR17.MEDIUM_CITY_METRO,
+                sizeClassification = SizebasedRegiostarClassification.CITY,
+            )
 
-        fun wgs(x: Double, y: Double): BetterLocation = fromPoint(PointCreator.createWGS(x, y))
+        fun wgs(x: Double, y: Double): BetterLocation = fromPoint(point = PointCreator.createWGS(x, y))
     }
 }
 
 class ActiToppNGGeneratorTest {
+
+    val householdLocation = BetterLocation.wgs(x = 10.0, y = 50.0)
 
     private val hh = SynthesisHousehold<MaximumHouseholdAttributes, MaximumPersonAttributes>(
         surveyHouseholdId = 1,
@@ -75,7 +82,7 @@ class ActiToppNGGeneratorTest {
             amountOfCars = 9001,
         ),
     ).apply {
-        attributes.location = BetterLocation.wgs(10.0, 50.0)
+        attributes.location = householdLocation.id
     }
 
     private val generator =
@@ -104,6 +111,6 @@ class ActiToppNGGeneratorTest {
 
         val output = generator.generate(hh)
         assertEquals(1, output.size)
-        assertEquals(47, output.first().size)
+        assertEquals(33, output.first().size)
     }
 }

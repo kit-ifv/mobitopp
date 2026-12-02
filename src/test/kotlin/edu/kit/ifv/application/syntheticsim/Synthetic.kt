@@ -1,6 +1,6 @@
 package edu.kit.ifv.application.syntheticsim
 
-import BIELEFELD
+import edu.kit.ifv.BIELEFELD
 import edu.kit.ifv.application.scenarios.ScenarioContext
 import edu.kit.ifv.application.steps.HasAttractivenessModel
 import edu.kit.ifv.application.steps.HasImpedance
@@ -8,7 +8,6 @@ import edu.kit.ifv.application.steps.HasModeAvailabilityModel
 import edu.kit.ifv.core.statemachine.State
 import edu.kit.ifv.core.statemachine.builder.StateData
 import edu.kit.ifv.core.statemachine.usage.RecordingStateMachineFactory
-import edu.kit.ifv.domain.shared.behavior.Attractiveness
 import edu.kit.ifv.domain.shared.behavior.AttractivenessModel
 import edu.kit.ifv.domain.shared.behavior.ChoiceModelModes
 import edu.kit.ifv.domain.shared.behavior.asAttractiveness
@@ -18,8 +17,10 @@ import edu.kit.ifv.domain.shared.enums.ActivityType
 import edu.kit.ifv.domain.shared.enums.LegacyActivityType
 import edu.kit.ifv.domain.shared.enums.LegacyMode
 import edu.kit.ifv.domain.shared.location.Impedance
+import edu.kit.ifv.domain.shared.location.LocationId
+import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.MaximalZone
-import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.simulation.agent.BuildAgents
 import edu.kit.ifv.domain.simulation.agent.PersonAgent
 import edu.kit.ifv.domain.simulation.agent.PrivateCarAgent
@@ -46,18 +47,18 @@ import edu.kit.ifv.domain.simulation.events.StartPerson
 import edu.kit.ifv.domain.simulation.events.StartingTrip
 import edu.kit.ifv.domain.simulation.events.personStateMachine
 import edu.kit.ifv.domain.synthesis.ControllableAttractiveness
+import edu.kit.ifv.generateHousehold
+import edu.kit.ifv.generatePersons
+import edu.kit.ifv.generateZones
 import edu.kit.ifv.mobitopp.discretechoice.models.FixedChoiceModelImpl
 import edu.kit.ifv.mobitopp.discretechoice.models.addFilter
+import edu.kit.ifv.point
+import edu.kit.ifv.spawnCar
+import edu.kit.ifv.spawnDrivers
 import edu.kit.ifv.utils.units.AbsoluteTime
 import edu.kit.ifv.utils.units.sinceStart
-import generateHousehold
-import generatePersons
-import generateZones
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
-import point
-import spawnCar
-import spawnDrivers
 import kotlin.reflect.KClass
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -128,7 +129,7 @@ abstract class Scenario(val zones: List<MaximalZone>, val impedance: Controllabl
     // When testing choice models with overridden utility calculation they still require activities for the signature.
     val fakeActivity =
         Activity.fromDuration(
-            zones[0].point(BIELEFELD),
+            zones[0].point(BIELEFELD).id,
             (-1).hours.sinceStart,
             (1).seconds,
             type = ActivityType.UNKNOWN,
@@ -211,16 +212,15 @@ abstract class Scenario(val zones: List<MaximalZone>, val impedance: Controllabl
     }
 }
 
-val testAttractivenessModel = object : AttractivenessModel {
-
-    override fun attractivenessFor(zone: ZoneId, activityType: ActivityType): Attractiveness = when (zone) {
-        ZoneId(0L) -> 0.0
+val testAttractivenessModel = AttractivenessModel { zone, _ ->
+    when (zone) {
+        LocationId(0L) -> 0.0
 
         // Home zone attractiveness should be 0
-        ZoneId(1L) -> 999999.9
+        LocationId(1L) -> 999999.9
 
         // Zone 1 should be the most attractive zone ever
-        ZoneId(2L) -> 1.0
+        LocationId(2L) -> 1.0
 
         // Zone 2 should be barely attractive at all
         else -> throw NoSuchElementException("In this test the IDs should only be 0, 1, 2")
@@ -272,7 +272,7 @@ class OneHouseholdTwoPersons : Scenario(generateZones(3)) {
                 attractivenessModel,
                 impedance,
                 availability,
-            ).fixed(zones.map { z -> z.centroidLocation }.toSet()),
+            ).fixed(zones.map { z -> z.id }.toSet()),
             modeChoiceModel = modeChoice(impedance).fixed(createLegacyModeChoice(impedance).choices),
         )
 
@@ -324,6 +324,12 @@ class Synthetic {
             }
 
             context(context) {
+                val locationBielefeld = StandardLocation(
+                    LocationId.withNewLocations { LocationId.next(zones[2].zoneId) },
+                    position = BIELEFELD,
+                    zones[2],
+                    roadAccess = RoadAccess.INVALID,
+                )
                 val firstPerson = firstAgent.stepper(
                     (context.modeChoiceModel as FixedChoiceModelImpl).original as OverridableModeChoiceModel,
                     (context.destinationChoiceModel as FixedChoiceModelImpl).original
@@ -362,7 +368,7 @@ class Synthetic {
                 assertNotNull(firstAgent.schedule.present)
                 assertNotNull(secondAgent.schedule.present)
 
-                firstPerson.nextStep(1, zones[2].point(BIELEFELD), LegacyMode.CAR) {
+                firstPerson.nextStep(1, locationBielefeld.id, LegacyMode.CAR) {
                     assertIs<EndActivityMessage>(it.content)
 
                     val visitedStates = popStatesOf(firstAgent)
@@ -381,7 +387,7 @@ class Synthetic {
                     val states = popStatesOf(firstAgent)
                     assert(PerformingActivity in states) { "PerformingActivity is expected in $states" }
 
-                    assertEquals(firstAgent.locationBySchedule(), zones[2].point(BIELEFELD))
+                    assertEquals(firstAgent.locationBySchedule(), locationBielefeld.id)
                     assertEquals(carAgent.driver, null)
                     assertEquals(carAgent.location, firstAgent.locationBySchedule())
                     assertTrue(firstAgent.hasAccessToCar())

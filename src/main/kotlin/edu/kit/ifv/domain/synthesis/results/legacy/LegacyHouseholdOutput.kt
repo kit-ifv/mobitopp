@@ -34,10 +34,10 @@ class LegacyHouseholdOutput<T : MaximumHouseholdAttributes> : CSVOutput<Synthesi
             -1, // Ok, here I am lost, I have absolutely no idea what "domcode" is supposed to be.
             attributes.type.code, // The household type. Again taken from survey data.
             location.zoneId.value, // location.zone?.legacyId ?: "NULL", // I HATE OLD MOBITOPP
-            location.zoneId,
-            location.toRecord().legacyStringRepresentation(),
-            location.position.x,
-            location.position.y,
+            location.zoneId.value,
+            location.value,
+            0, // And here we go, having more useless columns
+            0, // Once we had saved the position (x,y) here, but everything changes...
             -1, // ActiTopp once cared about the number of children, but it is entirely irrelevant
             attributes.amountOfCars,
             5, // I would assume that this is the encoding of the income based on some classes, but used it is not.

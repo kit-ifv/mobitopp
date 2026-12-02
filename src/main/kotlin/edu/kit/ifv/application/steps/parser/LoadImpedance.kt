@@ -52,7 +52,7 @@ fun <C, CFG> C.loadImpedance(
 )
     where C : HasModes, C : HasMutableImpedance, CFG : MatrixConfig, CFG : UnitConfig = modelStep(
     "load impedance matrices",
-    validation = listOf({ validateLoadImpedance(config, errorOnMissingMode) }),
+    validation = listOf { validateLoadImpedance(config, errorOnMissingMode) },
 ) {
     val impedance = MatrixImpedance.loadFromPaths(
         travelTimeYamlPath = travelTimeYaml,

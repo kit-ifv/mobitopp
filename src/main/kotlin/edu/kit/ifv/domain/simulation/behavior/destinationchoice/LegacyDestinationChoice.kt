@@ -11,8 +11,8 @@ import edu.kit.ifv.domain.shared.enums.LegacyMode
 import edu.kit.ifv.domain.shared.enums.Mode
 import edu.kit.ifv.domain.shared.enums.person.Employment
 import edu.kit.ifv.domain.shared.location.Impedance
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
-import edu.kit.ifv.domain.shared.location.zone.attributes.HasZoneId
 import edu.kit.ifv.domain.simulation.behavior.availability.ModeAvailabilityModel
 import edu.kit.ifv.domain.simulation.behavior.modechoice.euros
 import edu.kit.ifv.domain.simulation.data.person.isAdult
@@ -162,53 +162,55 @@ context(c: DestinationChoiceCharacteristics)
 val purpose: ActivityType
     get() = c.person.schedule.activities().first().type
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val AttractivenessModel.attractivity: Double
     get() =
         attractivenessFor(
-            choice.zoneId,
+            choice,
             purpose,
         ).value
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val Impedance.distance: Distance get() = distance(c.origin, choice, LegacyMode.CAR)
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val isIntrazonal: Double get() = (c.origin.zoneId == choice.zoneId).D
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val Impedance.travelTimePed: Duration
     get() = duration(c.origin, choice, LegacyMode.PEDESTRIAN, c.time)
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val Impedance.travelTimeBike: Duration get() = duration(c.origin, choice, LegacyMode.BIKE, c.time)
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val Impedance.travelTimePut: Duration
     get() = duration(c.origin, choice, LegacyMode.PUBLICTRANSPORT, c.time)
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val Impedance.travelTimeCar: Duration get() = duration(c.origin, choice, LegacyMode.CAR, c.time)
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val Impedance.travelCostPut: Currency
     get() = cost(c.origin, choice, LegacyMode.PUBLICTRANSPORT, c.time)
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val Impedance.travelCostCar: Currency get() = cost(c.origin, choice, LegacyMode.CAR, c.time)
 
 // Next fixed destination properties
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
-val nextFixedActivity get() = c.person.schedule.activities().find { it.location != StandardLocation.LOCATIONUNKNOWN }
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
+val nextFixedActivity get() = c.person.schedule.activities().find {
+    it.location != StandardLocation.LOCATION_UNKNOWN.id
+}
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
-val nextFixedDestination: HasZoneId get() = nextFixedActivity?.location ?: c.person.household.location
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
+val nextFixedDestination: LocationId get() = nextFixedActivity?.location ?: c.person.household.location
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val nextFixedActivityEnd get() = nextFixedActivity?.endTime ?: c.time.plus(7.hours)
 
 // TODO get next fixed!
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val Impedance.travelTimeFixedPed: Duration
     get() = duration(
         choice,
@@ -217,7 +219,7 @@ val Impedance.travelTimeFixedPed: Duration
         nextFixedActivityEnd,
     )
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val Impedance.travelTimeFixedBike: Duration
     get() = duration(
         choice,
@@ -226,7 +228,7 @@ val Impedance.travelTimeFixedBike: Duration
         nextFixedActivityEnd,
     )
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val Impedance.travelTimeFixedPut: Duration
     get() = duration(
         choice,
@@ -235,7 +237,7 @@ val Impedance.travelTimeFixedPut: Duration
         nextFixedActivityEnd,
     )
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val Impedance.travelTimeFixedCar: Duration
     get() = duration(
         choice,
@@ -244,7 +246,7 @@ val Impedance.travelTimeFixedCar: Duration
         nextFixedActivityEnd,
     )
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val Impedance.travelCostFixedPut: Currency
     get() = cost(
         choice,
@@ -253,7 +255,7 @@ val Impedance.travelCostFixedPut: Currency
         nextFixedActivityEnd,
     )
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val Impedance.travelCostFixedBikesharing: Currency
     get() = cost(
         choice,
@@ -262,7 +264,7 @@ val Impedance.travelCostFixedBikesharing: Currency
         nextFixedActivityEnd,
     )
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val Impedance.travelCostFixedCar: Currency
     get() = cost(
         choice,
@@ -272,22 +274,22 @@ val Impedance.travelCostFixedCar: Currency
     )
 
 // availability properties
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 fun ModeAvailabilityModel.isAvailable(mode: Mode) = context(c.with(choice)) {
     asProviderAvailabilityFilter().filter(mode)
 }
 
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val ModeAvailabilityModel.isPedAvailable get() = isAvailable(LegacyMode.PEDESTRIAN)
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val ModeAvailabilityModel.isBikeAvailable get() = isAvailable(LegacyMode.BIKE)
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val ModeAvailabilityModel.isCarAvailable get() = isAvailable(LegacyMode.CAR)
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val ModeAvailabilityModel.isPassengerAvailable get() = isAvailable(LegacyMode.PASSENGER)
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val ModeAvailabilityModel.isPutAvailable get() = isAvailable(LegacyMode.PUBLICTRANSPORT)
-context(c: DestinationChoiceCharacteristics, choice: StandardLocation)
+context(c: DestinationChoiceCharacteristics, choice: LocationId)
 val ModeAvailabilityModel.isBikesharingAvailable get() = isAvailable(LegacyMode.BIKESHARING)
 
 val studentTypes = listOf(
@@ -316,7 +318,7 @@ fun createLegacyDestinationChoiceBuilder(
     impedance: Impedance,
     attractivenessModel: AttractivenessModel,
     availabilityModel: ModeAvailabilityModel,
-) = RuleBasedStructure<StandardLocation, DestinationChoiceCharacteristics, DestinationChoiceParameters> {
+) = RuleBasedStructure<LocationId, DestinationChoiceCharacteristics, DestinationChoiceParameters> {
     ruleForAllOf {
         (
             ( // b_attr

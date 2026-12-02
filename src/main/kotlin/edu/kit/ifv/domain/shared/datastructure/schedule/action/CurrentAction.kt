@@ -1,5 +1,5 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule.action
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.utils.units.AbsoluteTime
 
 /**
@@ -16,7 +16,7 @@ class CurrentAction(private val linkedAction: LinkedAction) : Action by linkedAc
         set(value) {
             linkedAction.endTime = value
         }
-    override var endLocation: StandardLocation
+    override var endLocation: LocationId
         get() = linkedAction.endLocation
         set(value) {
             linkedAction.endLocation = value

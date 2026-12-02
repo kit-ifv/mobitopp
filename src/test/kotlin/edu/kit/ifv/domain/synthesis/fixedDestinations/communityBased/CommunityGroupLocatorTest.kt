@@ -1,8 +1,7 @@
 @file:Suppress("FunctionNameMaxLength")
 
 package edu.kit.ifv.domain.synthesis.fixedDestinations.communityBased
-import TestZone
-import assertNotContains
+import edu.kit.ifv.TestZone
 import edu.kit.ifv.domain.shared.enums.person.Sex
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.domain.synthesis.attributes.person.MinimumPersonAttributes
@@ -13,6 +12,7 @@ import edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.communitybased.Tr
 import edu.kit.ifv.domain.synthesis.fixedDestinations.AsymmetricMockDistance
 import edu.kit.ifv.domain.synthesis.householdgeneration.SynthesisTest
 import edu.kit.ifv.utils.ConsoleCaptor
+import edu.kit.ifv.utils.assertNotContains
 import org.junit.jupiter.api.assertThrows
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -25,12 +25,12 @@ class CommunityGroupLocatorTest : SynthesisTest() {
     private val testZone2 = TestZone(2)
     private val testZone3 = TestZone(3)
 
-    private val home1 = testZone1.spawnFakeLoc()
-    private val home2 = testZone2.spawnFakeLoc()
+    private val home1 = testZone1.spawnFakeLoc(1)
+    private val home2 = testZone2.spawnFakeLoc(2)
 
-    private val work1 = testZone1.spawnFakeLoc()
-    private val work2 = testZone2.spawnFakeLoc()
-    private val work3 = testZone3.spawnFakeLoc()
+    private val work1 = testZone1.spawnFakeLoc(3)
+    private val work2 = testZone2.spawnFakeLoc(4)
+    private val work3 = testZone3.spawnFakeLoc(5)
 
     private val household1 = home1.createHousehold(Attrs::copy) {
         person {
@@ -54,9 +54,9 @@ class CommunityGroupLocatorTest : SynthesisTest() {
     private val c2 = CommunityNumber(2)
     private val c3 = CommunityNumber(3)
     private val zoneCommunityMapping: Map<ZoneId, CommunityNumber> = mapOf(
-        testZone1.id to c1,
-        testZone2.id to c2,
-        testZone3.id to c3,
+        testZone1.zoneId to c1,
+        testZone2.zoneId to c2,
+        testZone3.zoneId to c3,
 
     )
     private lateinit var metric: AsymmetricMockDistance
@@ -73,7 +73,7 @@ class CommunityGroupLocatorTest : SynthesisTest() {
     @Test
     fun noDemandPromptsErrorMessage() {
         val exception = assertThrows<IllegalArgumentException> {
-            val locator = CommunityBasedGroupLocator(demand, strategy, listOf(work3))
+            val locator = CommunityBasedGroupLocator(demand, strategy, listOf(work3.id))
             locator.match(listOf(person1, person2))
         }
         assertContains(exception.message!!, c1.toString())
@@ -84,7 +84,7 @@ class CommunityGroupLocatorTest : SynthesisTest() {
     fun specialMissingDemandPromptsErrorMessage() {
         demand[c2, c2] = 1.0
         val exception = assertThrows<IllegalArgumentException> {
-            val locator = CommunityBasedGroupLocator(demand, strategy, listOf(work3))
+            val locator = CommunityBasedGroupLocator(demand, strategy, listOf(work3.id))
             locator.match(listOf(person1, person2))
         }
         assertContains(exception.message!!, c1.toString())
@@ -95,9 +95,9 @@ class CommunityGroupLocatorTest : SynthesisTest() {
     fun noFittingLocationsPromptsErrorMessage() {
         demand[c1, c1] = 1.0
         demand[c2, c2] = 1.0
-        val location = testZone1.spawnFakeLoc()
+        val location = testZone1.spawnFakeLoc(0)
         val exception = assertThrows<IllegalArgumentException> {
-            val locator = CommunityBasedGroupLocator(demand, strategy, listOf(location))
+            val locator = CommunityBasedGroupLocator(demand, strategy, listOf(location.id))
             locator.match(listOf(person1, person2))
         }
         assertNotContains(exception.message!!, c1.toString())
@@ -110,15 +110,15 @@ class CommunityGroupLocatorTest : SynthesisTest() {
         demand[c1, c3] = 1.0
         demand[c2, c2] = 1.0
 
-        val locator = CommunityBasedGroupLocator(demand, strategy, listOf(work1, work2, work3))
+        val locator = CommunityBasedGroupLocator(demand, strategy, listOf(work1.id, work2.id, work3.id))
 
-        metric[home1, work1] = 1.0
-        metric[home1, work2] = 0.0
-        metric[home1, work3] = 0.5
+        metric[home1.id, work1.id] = 1.0
+        metric[home1.id, work2.id] = 0.0
+        metric[home1.id, work3.id] = 0.5
 
         val output = context(household1.attributes.location) { locator.match(person1)[0] }
         // The output should be location 3, as location 2 is in a community that has no saturated demand
-        assertEquals(work3, output)
+        assertEquals(work3.id, output)
     }
 
     @Test
@@ -127,11 +127,11 @@ class CommunityGroupLocatorTest : SynthesisTest() {
         demand[c1, c3] = 1.0
         demand[c2, c2] = 1.0
 
-        val locator = CommunityBasedGroupLocator(demand, strategy, listOf(work1, work2, work3))
+        val locator = CommunityBasedGroupLocator(demand, strategy, listOf(work1.id, work2.id, work3.id))
 
-        metric[home1, work1] = 1.0
-        metric[home1, work2] = 0.0
-        metric[home1, work3] = 0.5
+        metric[home1.id, work1.id] = 1.0
+        metric[home1.id, work2.id] = 0.0
+        metric[home1.id, work3.id] = 0.5
 
         val mimicHousehold = home1.createHousehold(Attrs::copy) {
             person {
@@ -150,8 +150,8 @@ class CommunityGroupLocatorTest : SynthesisTest() {
 
         val firstOutput = output[0]
         val secondOutput = output[1]
-        assertEquals(work3, firstOutput)
-        assertEquals(work1, secondOutput)
+        assertEquals(work3.id, firstOutput)
+        assertEquals(work1.id, secondOutput)
     }
 
     @Test
@@ -160,11 +160,11 @@ class CommunityGroupLocatorTest : SynthesisTest() {
         demand[c2, c3] = 1.0
         demand[c1, c1] = 1.0
 
-        metric[home2, work2] = 1.0
-        metric[home2, work3] = 2.5
+        metric[home2.id, work2.id] = 1.0
+        metric[home2.id, work3.id] = 2.5
 
         val captor = ConsoleCaptor()
-        val locator = CommunityBasedGroupLocator(demand, strategy, listOf(work1, work2, work3))
+        val locator = CommunityBasedGroupLocator(demand, strategy, listOf(work1.id, work2.id, work3.id))
         val output = locator.match(person2, person1, person2, person2, person1)
 
         val consoleOutput = captor.getText()
@@ -177,10 +177,10 @@ class CommunityGroupLocatorTest : SynthesisTest() {
             consoleOutput,
             "(2) to be assigned in community CommunityNumber(int=1)",
         )
-        assertEquals(work2, output[0])
-        assertEquals(work3, output[1])
-        assertEquals(work2, output[2])
-        assertEquals(work1, output[3])
-        assertEquals(work1, output[4])
+        assertEquals(work2.id, output[0])
+        assertEquals(work3.id, output[1])
+        assertEquals(work2.id, output[2])
+        assertEquals(work1.id, output[3])
+        assertEquals(work1.id, output[4])
     }
 }

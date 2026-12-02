@@ -1,5 +1,5 @@
 package edu.kit.ifv.domain.synthesis.results.fastcsv
-import assertNotContains
+import edu.kit.ifv.utils.assertNotContains
 import java.io.StringWriter
 import kotlin.test.Test
 import kotlin.test.assertContains

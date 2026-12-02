@@ -8,7 +8,7 @@ import edu.kit.ifv.domain.shared.datastructure.schedule.action.LinkedLeg
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.MovingAction
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.StationaryAction
 import edu.kit.ifv.domain.shared.datastructure.schedule.plans.IDispatcher
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import java.util.*
 
 class LinkedTrip(start: Collection<LinkedLeg>, override var previous: ActivityBlock, override var next: ActivityBlock) :
@@ -22,8 +22,8 @@ class LinkedTrip(start: Collection<LinkedLeg>, override var previous: ActivityBl
         }
     }
 
-    val startLocation: StandardLocation get() = item.first().startLocation
-    var endLocation: StandardLocation
+    val startLocation: LocationId get() = item.first().startLocation
+    var endLocation: LocationId
         get() = item.last().endLocation
         set(value) {
             item.last().endLocation = value

@@ -13,6 +13,7 @@ import kotlin.io.path.exists
 data class CoreCSVConfig(
     override val personCSV: Path,
     override val householdCSV: Path,
+    override val locationCSV: Path,
     override val activityCSV: Path,
     override val privateCarsCSV: Path,
     override val fixedDestinationCSV: Path,
@@ -37,6 +38,7 @@ data class CoreCSVConfig(
         zoneRepo: Path,
         personCSV: Path? = null,
         householdCSV: Path? = null,
+        locationCSV: Path? = null,
         activityCSV: Path? = null,
         privateCarsCSV: Path? = null,
         fixedDestinationCSV: Path? = null,
@@ -46,6 +48,7 @@ data class CoreCSVConfig(
         this(
             personCSV = existsOrDefault(personCSV, defaultPersonCSV, dataRepo),
             householdCSV = existsOrDefault(householdCSV, defaultHouseholdCSV, dataRepo),
+            locationCSV = existsOrDefault(locationCSV, defaultLocationCSV, dataRepo),
             activityCSV = existsOrDefault(activityCSV, defaultActivityCSV, dataRepo),
             privateCarsCSV = existsOrDefault(privateCarsCSV, defaultPrivateCarsCSV, dataRepo),
             fixedDestinationCSV = existsOrDefault(
@@ -70,6 +73,7 @@ data class CoreCSVConfig(
         val paths = listOf(
             personCSV,
             householdCSV,
+            locationCSV,
             activityCSV,
             privateCarsCSV,
             fixedDestinationCSV,
@@ -93,6 +97,7 @@ data class CoreCSVConfig(
     ): CoreCSVConfig = CoreCSVConfig(
         personCSV = personCSV,
         householdCSV = householdCSV,
+        locationCSV = locationCSV,
         activityCSV = activityCSV,
         privateCarsCSV = privateCarsCSV,
         fixedDestinationCSV = fixedDestinationCSV,
@@ -119,12 +124,14 @@ data class CoreCSVConfig(
         dataRepo: Path,
         personCSV: Path = defaultPersonCSV,
         householdCSV: Path = defaultHouseholdCSV,
+        locationCSV: Path = defaultLocationCSV,
         activityCSV: Path = defaultActivityCSV,
         privateCarsCSV: Path = defaultPrivateCarsCSV,
         fixedDestinationCSV: Path = defaultFixedDestinationCSV,
     ): CoreCSVConfig = CoreCSVConfig(
         personCSV = dataRepo.resolve(personCSV),
         householdCSV = dataRepo.resolve(householdCSV),
+        locationCSV = dataRepo.resolve(locationCSV),
         activityCSV = dataRepo.resolve(activityCSV),
         privateCarsCSV = dataRepo.resolve(privateCarsCSV),
         fixedDestinationCSV = dataRepo.resolve(fixedDestinationCSV),
@@ -136,6 +143,7 @@ data class CoreCSVConfig(
         const val DATA_REPO_PARAM = "dataRepo"
         const val ZONE_REPO_PARAM = "zoneRepo"
         const val PERSON_PARAM = "personCSV"
+        const val LOCATION_PARAM = "locationCSV"
         const val HOUSEHOLD_PARAM = "householdCSV"
         const val ACTIVITY_PARAM = "activityCSV"
         const val CAR_PARAM = "privateCarsCSV"
@@ -151,6 +159,7 @@ data class CoreCSVConfig(
             ZONE_REPO_PARAM,
             PERSON_PARAM,
             HOUSEHOLD_PARAM,
+            LOCATION_PARAM,
             ACTIVITY_PARAM,
             CAR_PARAM,
             DESTINATION_PARAM,
@@ -182,6 +191,7 @@ data class CoreCSVConfig(
             val zoneRepo: Path? = givenParams.retrieveAsPath(ZONE_REPO_PARAM)
             val personCSV: Path? = givenParams.retrieveAsPath(PERSON_PARAM)
             val householdCSV: Path? = givenParams.retrieveAsPath(HOUSEHOLD_PARAM)
+            val locationCSV: Path? = givenParams.retrieveAsPath(LOCATION_PARAM)
             val activityCSV: Path? = givenParams.retrieveAsPath(ACTIVITY_PARAM)
             val privateCarsCSV: Path? = givenParams.retrieveAsPath(CAR_PARAM)
             val fixedDestinationCSV: Path? = givenParams.retrieveAsPath(DESTINATION_PARAM)
@@ -194,6 +204,7 @@ data class CoreCSVConfig(
                     zoneRepo = zoneRepo,
                     personCSV = personCSV,
                     householdCSV = householdCSV,
+                    locationCSV = locationCSV,
                     activityCSV = activityCSV,
                     privateCarsCSV = privateCarsCSV,
                     fixedDestinationCSV = fixedDestinationCSV,
@@ -204,6 +215,7 @@ data class CoreCSVConfig(
                 if (allNotNull(
                         personCSV,
                         householdCSV,
+                        locationCSV,
                         activityCSV,
                         privateCarsCSV,
                         fixedDestinationCSV,
@@ -214,6 +226,7 @@ data class CoreCSVConfig(
                     return CoreCSVConfig(
                         personCSV = personCSV!!,
                         householdCSV = householdCSV!!,
+                        locationCSV = locationCSV!!,
                         activityCSV = activityCSV!!,
                         privateCarsCSV = privateCarsCSV!!,
                         fixedDestinationCSV = fixedDestinationCSV!!,

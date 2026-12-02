@@ -10,7 +10,7 @@ import edu.kit.ifv.domain.shared.datastructure.schedule.plans.SeparablePlanModel
 import edu.kit.ifv.domain.shared.datastructure.schedule.plans.SingularDispatcher
 import edu.kit.ifv.domain.shared.datastructure.schedule.plans.TrackableModel
 import edu.kit.ifv.domain.shared.enums.MODEUNKOWN
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.utils.units.AbsoluteTime
 import java.util.*
 
@@ -71,7 +71,7 @@ class Schedule(private val model: TrackableModel) : PlanView {
      * in a sense, it steps through the points of the schedule. Note that the time is updated based on the end time, so
      * no actions later than the step can be added to the plan.
      */
-    fun step(): StandardLocation = present?.let {
+    fun step(): LocationId = present?.let {
         currentTime = it.endTime
         alterableHistory.add(it.original)
         present = null

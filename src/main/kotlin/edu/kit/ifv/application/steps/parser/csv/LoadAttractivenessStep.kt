@@ -12,7 +12,6 @@ import edu.kit.ifv.domain.shared.behavior.AttractivenessFromCsv
 import edu.kit.ifv.domain.shared.behavior.AttractivenessModel
 import edu.kit.ifv.domain.shared.behavior.capitalizeWithUnderscores
 import edu.kit.ifv.domain.shared.enums.ActivityType
-import edu.kit.ifv.domain.shared.location.zone.ZoneId
 import edu.kit.ifv.utils.csv.CsvReader
 import java.nio.file.Path
 import kotlin.io.path.name
@@ -37,8 +36,6 @@ import kotlin.io.path.name
 context(config: CFG)
 fun <C, CFG> C.loadAttractivenessModelFromCsv(
     path: Path = config.attractivenessFile,
-    work: ActivityType = config.work,
-    privateVisit: ActivityType = config.privateVisit,
     activityTypes: Set<ActivityType> = config.activityTypes.values(),
 ) where C : HasMutableAttractivenessModel,
         CFG : ActivityTypesConfig,
@@ -77,10 +74,6 @@ private fun <C> validateAttractivenessColumns(
     }
 
     // Mock attractiveness model for following validation steps -> the can check attractiveness is initialized
-    attractiveness = object : AttractivenessModel {
-        override fun attractivenessFor(zone: ZoneId, activityType: ActivityType): Attractiveness =
-            Attractiveness.DEFAULT
-    }
-
+    attractiveness = AttractivenessModel { _, _ -> Attractiveness.DEFAULT }
     true
 }

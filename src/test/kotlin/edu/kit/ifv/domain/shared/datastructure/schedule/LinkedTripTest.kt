@@ -1,11 +1,11 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule
-import FOURTH
-import OTHER
-import START
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Activity
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Leg
 import edu.kit.ifv.domain.shared.datastructure.schedule.blocks.ActivityBlock
 import edu.kit.ifv.domain.shared.datastructure.schedule.blocks.LinkedTrip
+import edu.kit.ifv.utils.FOURTH
+import edu.kit.ifv.utils.OTHER
+import edu.kit.ifv.utils.START
 import edu.kit.ifv.utils.units.sinceStart
 import org.junit.jupiter.api.assertThrows
 import kotlin.test.BeforeTest

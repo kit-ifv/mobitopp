@@ -1,5 +1,6 @@
 package edu.kit.ifv.application.steps.parser.csv
 import edu.kit.ifv.application.steps.HasHouseholdRepo
+import edu.kit.ifv.application.steps.HasLocationRepo
 import edu.kit.ifv.application.steps.HasZoneRepo
 import edu.kit.ifv.application.steps.HouseholdCodesConfig
 import edu.kit.ifv.application.steps.SimulationConfig
@@ -16,7 +17,9 @@ import edu.kit.ifv.core.modelsteps.scopes.filterIdsStep
 import edu.kit.ifv.core.modelsteps.scopes.filterStep
 import edu.kit.ifv.core.modelsteps.scopes.mutableRepositoryScope
 import edu.kit.ifv.domain.shared.data.household.HouseholdId
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.PointAndRoadPositionParser
+import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
 import edu.kit.ifv.domain.simulation.data.household.Household
@@ -25,6 +28,7 @@ import edu.kit.ifv.domain.simulation.parser.HouseholdColumns
 import edu.kit.ifv.domain.simulation.parser.HouseholdCsvConfig
 import edu.kit.ifv.domain.simulation.parser.binary.BinaryHouseholdReader
 import edu.kit.ifv.domain.simulation.parser.binary.BinaryHouseholdWriter
+import edu.kit.ifv.domain.simulation.parser.binary.BinaryLocationReader
 import edu.kit.ifv.domain.simulation.parser.createHouseholdCsvParser
 import edu.kit.ifv.units.UnitIntervalValue
 import edu.kit.ifv.utils.csv.CsvParser
@@ -85,6 +89,7 @@ fun <C, CFG> C.householdCsv(
     binaryCache: BinaryCacheConfig<MutableHousehold>? = binaryHouseholdFormat(),
 ): Resource<MutableHousehold>
         where C : HasZoneRepo<*, Zone<HasRegionType>>,
+              C : HasLocationRepo<StandardLocation, StandardLocation>,
               CFG : SourceFilesConfig,
               CFG : UnitConfig,
               CFG : HouseholdCodesConfig =
@@ -96,7 +101,7 @@ fun <C, CFG> C.householdCsv(
         binaryCache?.let {
             csv.cachedCsv(it)
         } ?: csv
-    }
+    }.cachingCreatedLocations(mutableLocationRepository, BinaryLocationReader(zoneConverter = ::getZone))
 
 /**
  * Creates a binary cache configuration for households.
@@ -113,7 +118,6 @@ fun <C, CFG> C.binaryHouseholdFormat(): BinaryCacheConfig<MutableHousehold>
     BinaryCacheConfig<MutableHousehold>(
         cacheRootPath = config.cachePath,
         binaryReader = BinaryHouseholdReader(
-            zoneConverter = ::getZone,
             contextSimulationSeed = config.seed,
         ),
         binaryWriter = BinaryHouseholdWriter,
@@ -135,6 +139,7 @@ fun <C, CFG> C.householdCsvParser(
     customizeCsvConfig: HouseholdCsvConfig.() -> Unit = {},
 ): CsvParser<MutableHousehold>
         where C : HasZoneRepo<*, Zone<HasRegionType>>,
+              C : HasLocationRepo<StandardLocation, StandardLocation>,
               CFG : SourceFilesConfig,
               CFG : UnitConfig,
               CFG : HouseholdCodesConfig =
@@ -142,6 +147,14 @@ fun <C, CFG> C.householdCsvParser(
         HouseholdCsvConfig(
             columns = HouseholdColumns(),
             getZone = ::getZone,
+            locationParser = { point, zone, roadAccess ->
+                // the legacy format has no location ids, each household location gets a new one
+                val location = LocationId.withNewLocations { StandardLocation(point, zone, roadAccess) }
+                mutableLocationRepository.addElements("Add household location", listOf(location))
+                location.id
+            },
+            // files of the synthesis have location ids, load the locations first
+            knownLocation = { getLocation(it).id },
             roadPositionParser = PointAndRoadPositionParser.parseWGS,
             incomeUnit = config.currencyUnit,
             economicStatusCodes = config.economicStatusCodes,

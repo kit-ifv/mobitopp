@@ -29,7 +29,7 @@ data class ChildActivityCsvRecord(
     val duration get() = activityDurationMinutes.minutes.coerceAtLeast(1.minutes)
     val endTime get() = startTime + duration
     fun toActivity(decoder: (String) -> ActivityType): Activity = RawActivity(
-        location = StandardLocation.Companion.LOCATIONUNKNOWN,
+        location = StandardLocation.LOCATION_UNKNOWN.id,
         startTime = startTime,
         endTime = endTime,
         type = decoder(actType.uppercase()),

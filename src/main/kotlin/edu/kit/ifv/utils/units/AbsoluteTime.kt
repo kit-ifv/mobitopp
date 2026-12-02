@@ -1,5 +1,7 @@
 package edu.kit.ifv.utils.units
 import java.time.DayOfWeek
+import java.time.format.TextStyle
+import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.time.Duration
@@ -60,6 +62,13 @@ value class AbsoluteTime(private val offset: Duration) : Comparable<AbsoluteTime
     override fun toString(): String {
         val weekPrefix = if (week != 0) "${week}w " else ""
         return weekPrefix + (offset % 1.weeks).toString()
+    }
+
+    /** Weekday and time of day, e.g. `Tue 07:45`, prefixed by the week if it is not the first, e.g. `1w Tue 07:45`. */
+    fun progressLabel(): String {
+        val weekPrefix = if (week > 0) "${week}w " else ""
+        val weekday = weekDay.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+        return "$weekPrefix$weekday %02d:%02d".format(hour, minute)
     }
 
     operator fun plus(other: Duration): AbsoluteTime = AbsoluteTime(offset + other)

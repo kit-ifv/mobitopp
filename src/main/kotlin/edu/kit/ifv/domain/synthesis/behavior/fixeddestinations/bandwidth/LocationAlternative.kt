@@ -1,7 +1,7 @@
 package edu.kit.ifv.domain.synthesis.behavior.fixeddestinations.bandwidth
 import edu.kit.ifv.domain.shared.behavior.AttractivenessModel
 import edu.kit.ifv.domain.shared.enums.ActivityType
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 
 /**
  * Contains all relevant information for the discrete choice within the [domain.synthesis.behavior.fixeddestinations.BandwidthLocator] to select a proper target.
@@ -11,7 +11,7 @@ data class LocationAlternative(val attractivenessModel: AttractivenessModel, val
     /**
      * We can extrapolate the attractiveness by simply evaluating the location.
      */
-    fun attractiveness(location: StandardLocation) = location.zoneId.let {
-        attractivenessModel.attractivenessFor(it, activityType)
+    fun attractiveness(location: LocationId) = location.let {
+        attractivenessModel.attractivenessFor(location.getZoneIdLocation(), activityType)
     }
 }

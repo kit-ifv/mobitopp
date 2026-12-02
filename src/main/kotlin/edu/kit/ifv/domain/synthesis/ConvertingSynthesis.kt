@@ -13,7 +13,7 @@ class ConvertingSynthesis<AREA, I, O>(
         v.map { converter(it) }
     }
 
-    override fun synthesize(targetAreas: List<AREA>): Map<AREA, List<O>> = originalSynthesis.synthesize(
+    override fun synthesize(targetAreas: Collection<AREA>): Map<AREA, List<O>> = originalSynthesis.synthesize(
         targetAreas,
     ).mapValues { (_, v) ->
         v.map { converter(it) }

@@ -3,12 +3,13 @@ import edu.kit.ifv.domain.shared.datastructure.schedule.action.Activity
 import edu.kit.ifv.domain.shared.datastructure.schedule.plans.BlockModel
 import edu.kit.ifv.domain.shared.enums.LegacyActivityType
 import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.toLocationId
 
 class ScheduleBuilderForTests(val duration: Number = 8) {
 
-    private val homeLoc = StandardLocation.fromId(1)
-    private val loc2 = StandardLocation.fromId(2)
-    private val loc3 = StandardLocation.fromId(3)
+    private val homeLoc = StandardLocation.createTestLocation(1.toLocationId())
+    private val loc2 = StandardLocation.createTestLocation(2.toLocationId())
+    private val loc3 = StandardLocation.createTestLocation(3.toLocationId())
 
     private val activities: MutableList<Activity> = mutableListOf()
     private val schedule = Schedule(BlockModel()).apply {

@@ -1,6 +1,6 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule.action
 import edu.kit.ifv.domain.shared.enums.ActivityType
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 
 /**
  * A [StationaryAction] is an [Action] that takes place at one and only one Location. The [startLocation] and [endLocation]
@@ -8,12 +8,12 @@ import edu.kit.ifv.domain.shared.location.StandardLocation
  * of the properties. You should use this interface when you want to disallow modifications.
  */
 sealed interface StationaryAction : Action {
-    val location: StandardLocation
+    val location: LocationId
     val type: ActivityType
     override val actionType: ActionType
         get() = ActionType.ACTIVITY
-    override val startLocation: StandardLocation
+    override val startLocation: LocationId
         get() = location
-    override val endLocation: StandardLocation
+    override val endLocation: LocationId
         get() = location
 }

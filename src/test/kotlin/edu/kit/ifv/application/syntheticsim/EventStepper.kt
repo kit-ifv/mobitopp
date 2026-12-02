@@ -1,7 +1,7 @@
 package edu.kit.ifv.application.syntheticsim
 import edu.kit.ifv.core.statemachine.Event
 import edu.kit.ifv.domain.shared.enums.Mode
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import java.util.*
 import kotlin.test.assertEquals
 
@@ -44,7 +44,7 @@ class EventStepper(
      * and resets the overrides afterwards.
      */
 
-    fun nextStep(expectedQueueSize: Int, destination: StandardLocation?, mode: Mode?, lambda: (Event<*>) -> Unit = {}) {
+    fun nextStep(expectedQueueSize: Int, destination: LocationId?, mode: Mode?, lambda: (Event<*>) -> Unit = {}) {
         this.destination.overrideDestination = destination
         this.mode.overrideMode = mode
         nextStep(expectedQueueSize, lambda)

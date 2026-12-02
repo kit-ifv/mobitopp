@@ -1,7 +1,7 @@
 package edu.kit.ifv.domain.simulation.behavior.availability.rules.builder
 
 import edu.kit.ifv.domain.shared.enums.Mode
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.simulation.agent.PersonAgent
 import edu.kit.ifv.domain.simulation.behavior.availability.ModeResource
 import edu.kit.ifv.domain.simulation.behavior.availability.NoResourceMode
@@ -16,7 +16,7 @@ import edu.kit.ifv.utils.units.AbsoluteTime
 typealias StaticRule = (person: IPerson) -> Boolean
 
 /** Provider rule logic: (agent: PersonAgent, time: AbsoluteTime, destination: StandardLocation) -> ProviderAvailability */
-typealias ProviderRule = (agent: PersonAgent, time: AbsoluteTime, destination: StandardLocation) -> ProviderAvailability
+typealias ProviderRule = (agent: PersonAgent, time: AbsoluteTime, destination: LocationId) -> ProviderAvailability
 
 /** Resource rule logic: (characteristics: ModeChoiceCharacteristics) -> ModeResource? */
 typealias ResourceRule = (characteristics: ModeChoiceCharacteristics) -> ModeResource?
@@ -138,7 +138,7 @@ private class DefaultRule(
     override fun providerAvailability(
         agent: PersonAgent,
         time: AbsoluteTime,
-        destination: StandardLocation,
+        destination: LocationId,
     ): ProviderAvailability {
         if (!staticRule(agent)) return mode.notAvailable
         // If the agent is already using a different resource (e.g. during a trip), other modes are not available.

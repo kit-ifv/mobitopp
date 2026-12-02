@@ -9,8 +9,8 @@ object ModernizedHouseholdOutput : CSVOutput<SynthesisHousehold<MaximumHousehold
         "zoneId",
         "surveyHouseholdId",
         "location",
-        "longitudeDegrees",
-        "latitudeDegrees",
+//        "longitudeDegrees",
+//        "latitudeDegrees",
         "amountOfCars",
         "economicStatusCode",
     )
@@ -19,11 +19,11 @@ object ModernizedHouseholdOutput : CSVOutput<SynthesisHousehold<MaximumHousehold
         val location = this.attributes.location
         toCSV(
             id,
-            location.zoneId,
+            location.zoneId.value,
             surveyHouseholdId,
-            location,
-            location.position.x,
-            location.position.y,
+            location.value,
+//            location.position.x,
+//            location.position.y,
 //                "TODO nomberofnotsimulatdchildren",
             attributes.amountOfCars,
 //                "TODO incomeclass",

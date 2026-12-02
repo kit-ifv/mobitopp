@@ -2,7 +2,7 @@ package edu.kit.ifv.domain.simulation.behavior.availability.rules.builder
 
 import edu.kit.ifv.domain.shared.enums.Mode
 import edu.kit.ifv.domain.shared.location.Impedance
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.simulation.agent.DrtProviderAgent
 import edu.kit.ifv.domain.simulation.agent.DrtRequest
 import edu.kit.ifv.domain.simulation.agent.PersonAgent
@@ -43,7 +43,7 @@ interface AgentRuleScope {
     val agent: PersonAgent
 
     /** The potential destination. */
-    val destination: StandardLocation
+    val destination: LocationId
 
     /** Sharing providers the agent is a member of for the current [mode]. */
     val sharingProviders get() = agent.sharingMemberships.filter { it.mode == mode }
@@ -93,7 +93,7 @@ class ProviderRuleScope(
     override val mode: Mode,
     override val agent: PersonAgent,
     override val time: AbsoluteTime,
-    override val destination: StandardLocation,
+    override val destination: LocationId,
 ) : AgentRuleScope {
     /** Creates a [ProviderAvailability] indicating availability from the given [resources]. */
     fun available(resources: Collection<Any>): ProviderAvailability = mode.available(resources)
@@ -134,7 +134,7 @@ class ProviderRuleScope(
 class ResourceRuleScope(override val mode: Mode, val characteristics: ModeChoiceCharacteristics) : AgentRuleScope {
     override val agent: PersonAgent get() = characteristics.person
     override val time: AbsoluteTime get() = characteristics.time
-    override val destination: StandardLocation get() = characteristics.destination
+    override val destination: LocationId get() = characteristics.destination
 
     /** Returns a [NoResourceMode] indicating that the mode is available without a specific resource. */
     fun availableWithoutResource(): ModeResource = NoResourceMode(mode)

@@ -8,8 +8,7 @@ import edu.kit.ifv.domain.shared.datastructure.schedule.Schedule
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Action
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.MovingAction
 import edu.kit.ifv.domain.shared.enums.Mode
-import edu.kit.ifv.domain.shared.location.Location
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.simulation.behavior.availability.ModeResource
 import edu.kit.ifv.domain.simulation.data.person.IPerson
 import edu.kit.ifv.utils.random.StochasticActor
@@ -40,8 +39,8 @@ abstract class PersonAgent(
     abstract val schedule: Schedule // = Schedule(TrackableModel(BlockModel()))
 
     var inTransit: Boolean = false
-    var location: StandardLocation = household.location
     var modeResource: ModeResource? = null
+    var location: LocationId = household.location
 }
 
 fun PersonAgent.lastTransportMode(action: Action? = null): Mode? = schedule.pastLegs().lastOrNull {
@@ -52,7 +51,7 @@ fun PersonAgent.lastTransportModeDeprecated(): Mode? = schedule.past.filter { it
     (it as MovingAction).transportType
 }.lastOrNull()
 
-fun Schedule.location(): Location<*>? = present?.startLocation ?: past.lastOrNull()?.endLocation
+fun Schedule.location(): LocationId? = present?.startLocation ?: past.lastOrNull()?.endLocation
 
 fun PersonAgent.locationBySchedule() = schedule.location() ?: household.location
 

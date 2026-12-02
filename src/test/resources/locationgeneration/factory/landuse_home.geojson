@@ -1,0 +1,1 @@
+{"type": "FeatureCollection", "name": "own home land use: east half of zone 1", "features": [{"type": "Feature", "properties": {"code": 11100}, "geometry": {"type": "Polygon", "coordinates": [[[8.405, 49.0], [8.41, 49.0], [8.41, 49.01], [8.405, 49.01], [8.405, 49.0]]]}}]}

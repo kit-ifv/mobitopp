@@ -1,14 +1,14 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule
-import FOURTH
-import OTHER
-import START
-import THIRD
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Activity
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Leg
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.LinkedActivity
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.LinkedLeg
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.isWeaklyConsistent
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
+import edu.kit.ifv.utils.FOURTH
+import edu.kit.ifv.utils.OTHER
+import edu.kit.ifv.utils.START
+import edu.kit.ifv.utils.THIRD
 import edu.kit.ifv.utils.collections.cartesianProduct
 import edu.kit.ifv.utils.units.AbsoluteTime
 import edu.kit.ifv.utils.units.sinceStart
@@ -50,7 +50,7 @@ class LinkedActivityTest {
 
     @TestFactory
     fun changingValues(): List<DynamicTest> {
-        val actions: List<(StandardLocation) -> Unit> = listOf(
+        val actions: List<(LocationId) -> Unit> = listOf(
             { secondLeg.endLocation = it },
 
             { thirdActivity.startLocation = it },

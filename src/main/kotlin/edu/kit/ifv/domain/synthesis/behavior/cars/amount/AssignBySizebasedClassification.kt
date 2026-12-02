@@ -1,5 +1,7 @@
 package edu.kit.ifv.domain.synthesis.behavior.cars.amount
 import edu.kit.ifv.domain.shared.enums.areatype.SizebasedRegiostarClassification
+import edu.kit.ifv.domain.shared.location.LocationId
+import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.synthesis.attributes.household.MaximumHouseholdAttributes
 import edu.kit.ifv.domain.synthesis.attributes.person.MaximumPersonAttributes
 import edu.kit.ifv.domain.synthesis.behavior.MinimalistHousehold
@@ -37,6 +39,7 @@ import kotlin.random.Random
 class AssignBySizebasedClassification<A, P>(
     val model: EnumeratedDiscreteModelBuilder<Int, A, P>,
     val converter: (MinimalistHousehold<MaximumHouseholdAttributes, MaximumPersonAttributes>) -> A,
+    val locationResolver: (LocationId) -> StandardLocation,
     private val cityParameters: P,
     private val smallTownParameters: P,
     private val urbanAreaParameters: P,
@@ -50,7 +53,7 @@ class AssignBySizebasedClassification<A, P>(
     override fun determineNumberOfCars(
         householdBuilder: MinimalistHousehold<MaximumHouseholdAttributes, MaximumPersonAttributes>,
     ): Int {
-        val region = householdBuilder.attributes.location.attributes.sizebasedRegiostarClassification
+        val region = locationResolver(householdBuilder.attributes.location).attributes.sizebasedRegiostarClassification
         return context(converter(householdBuilder)) {
             models[region]!!.select()
         }
@@ -72,7 +75,10 @@ class AssignBySizebasedClassification<A, P>(
          * @param P The type of parameters used for the region classification. PARAMS needs to be Any, so that it can
          * be lateinit instead of nullable
          */
-        class AssignViaRegionTypeBuilder<A, P : Any>(val model: EnumeratedDiscreteModelBuilder<Int, A, P>) {
+        class AssignViaRegionTypeBuilder<A, P : Any>(
+            val model: EnumeratedDiscreteModelBuilder<Int, A, P>,
+            val locationResolver: (LocationId) -> StandardLocation,
+        ) {
 
             lateinit var converter: (MinimalistHousehold<MaximumHouseholdAttributes, MaximumPersonAttributes>) -> A
             lateinit var cityParameters: P
@@ -88,6 +94,7 @@ class AssignBySizebasedClassification<A, P>(
             fun build(): AssignBySizebasedClassification<A, P> = AssignBySizebasedClassification(
                 model,
                 converter,
+                locationResolver = locationResolver,
                 cityParameters,
                 smallTownParameters,
                 urbanAreaParameters,
@@ -105,9 +112,10 @@ class AssignBySizebasedClassification<A, P>(
          */
         fun <SIT, PARAMS : Any> createUsingModel(
             model: EnumeratedDiscreteModelBuilder<Int, SIT, PARAMS>,
+            locationResolver: (LocationId) -> StandardLocation,
             lambda: AssignViaRegionTypeBuilder<SIT, PARAMS>.() -> Unit,
         ): AssignBySizebasedClassification<SIT, PARAMS> {
-            val builder = AssignViaRegionTypeBuilder(model)
+            val builder = AssignViaRegionTypeBuilder(model, locationResolver)
             builder.apply(lambda)
             return builder.build()
         }

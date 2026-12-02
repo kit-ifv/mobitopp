@@ -1,5 +1,5 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule.action
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.utils.units.AbsoluteTime
 
 /**
@@ -14,7 +14,7 @@ class LinkedLeg(
     override var next: LinkedAction? = null,
 ) : LinkedAction(),
     Leg by original {
-    override var startLocation: StandardLocation
+    override var startLocation: LocationId
         get() = original.startLocation
         set(value) {
             if (value != startLocation) {
@@ -22,7 +22,7 @@ class LinkedLeg(
                 previous?.endLocation = value
             }
         }
-    override var endLocation: StandardLocation
+    override var endLocation: LocationId
         get() = original.endLocation
         set(value) {
             if (value != endLocation) {

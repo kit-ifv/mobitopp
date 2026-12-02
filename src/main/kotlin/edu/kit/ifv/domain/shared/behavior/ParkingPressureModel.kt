@@ -1,5 +1,6 @@
 package edu.kit.ifv.domain.shared.behavior
 
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.zone.ZoneId
 
 /**
@@ -12,5 +13,5 @@ fun interface ParkingPressureModel {
      * @param zoneId id of zone to calculate for
      * @return the calculated parking pressure
      */
-    fun calculate(zoneId: ZoneId): Double
+    fun calculate(zoneId: LocationId): Double
 }

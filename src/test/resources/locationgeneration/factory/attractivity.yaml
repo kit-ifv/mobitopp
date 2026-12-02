@@ -1,0 +1,12 @@
+# zones 1 and 2 with opportunities by zone attractivity: WORK with log-normal sizes, SHOPPING with uniform sizes
+global:
+  srid: 25832
+  zones: {file: src/test/resources/locationgeneration/factory/zones.geojson, idProperty: NO}
+  attractivity: src/test/resources/locationgeneration/factory/attractivities.csv
+opportunities:
+  WORK:
+    numberOfLocations: {by: ATTRACTIVITY_SCALED_LOGNORMAL, averageSize: 100, stdDeviation: 0.5}
+    location: {by: AROUND_CENTROID}
+  SHOPPING:
+    numberOfLocations: {by: ATTRACTIVITY_UNIFORM, averageSize: 100}
+    sameAs: WORK

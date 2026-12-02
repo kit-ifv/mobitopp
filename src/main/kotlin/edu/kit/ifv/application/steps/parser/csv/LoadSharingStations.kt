@@ -2,6 +2,7 @@
 
 package edu.kit.ifv.application.steps.parser.csv
 import edu.kit.ifv.application.steps.HasImpedance
+import edu.kit.ifv.application.steps.HasLocationRepo
 import edu.kit.ifv.application.steps.HasSharingProviderRepo
 import edu.kit.ifv.application.steps.HasZoneRepo
 import edu.kit.ifv.application.steps.SharingModesConfig
@@ -17,7 +18,9 @@ import edu.kit.ifv.core.modelsteps.resources.cachedCsv
 import edu.kit.ifv.core.modelsteps.scopes.addResourceStep
 import edu.kit.ifv.core.modelsteps.scopes.mutableRepositoryScope
 import edu.kit.ifv.domain.shared.enums.Mode
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.road.RoadAccess
 import edu.kit.ifv.domain.shared.location.zone.Zone
 import edu.kit.ifv.domain.shared.location.zone.attributes.HasRegionType
 import edu.kit.ifv.domain.simulation.data.sharing.MutableSharingProvider
@@ -114,14 +117,27 @@ context(config: CFG)
 fun <C, CFG> C.sharingProviderStationParser(
     sharingMode: Mode,
     customizeCsvConfig: SharingProviderByStationCsvConfig.() -> Unit = {},
-): CsvParser<MutableSharingProvider> where C : HasZoneRepo<*, Zone<HasRegionType>>, CFG : Config =
+): CsvParser<MutableSharingProvider>
+    where C : HasZoneRepo<*, Zone<HasRegionType>>,
+          C : HasLocationRepo<StandardLocation, StandardLocation>,
+          CFG : Config =
     sharingProviderStationParser(
         SharingProviderByStationCsvConfig(
             columns = SharingProviderByStationCsvColumns(),
             sharingMode = sharingMode,
             getZone = ::getZone,
             zonesByFoot = onlySameZoneByFoot(),
-            locationParser = { _, z -> z.centroidLocation },
+            locationParser = { _, z ->
+                // each station gets a new location at the centroid of its zone
+                val location = LocationId.withNewLocations {
+                    StandardLocation(z.centroidLocation, z, RoadAccess.INVALID)
+                }
+                mutableLocationRepository.addElements(
+                    "Added SharingProviderStation in zone ${location.zoneId}",
+                    listOf(location),
+                )
+                location.id
+            },
             operatingHours = allDay,
             providerIdSource = GlobalSharingProviderIdCounter,
             stationIdSource = GlobalSharingStationIdCounter,
@@ -142,12 +158,12 @@ fun <C, CFG> C.sharingProviderStationParser(
  */
 fun <C> C.zonesByFootInRadius(
     threshold: Distance,
-): (Row, Mode, StandardLocation, GetZone) -> List<Zone<HasRegionType>>
+): (Row, Mode, LocationId, GetZone) -> List<Zone<HasRegionType>>
     where C : HasZoneRepo<*, Zone<HasRegionType>>, C : HasImpedance =
     { _, mode, stationLocation, getZone ->
         val zone = getZone(stationLocation.zoneId)
         zoneRepository.elements.filter {
-            impedance.distance(zone, it, mode) <= threshold
+            impedance.distance(zone.id, it.id, mode) <= threshold
         }.toList()
     }
 
@@ -175,6 +191,7 @@ fun <C, CFG> C.bikeSharingProviderCsv(
     binaryCache: BinaryCacheConfig<MutableSharingProvider>? = null,
 ): Resource<MutableSharingProvider>
 where C : HasZoneRepo<*, Zone<HasRegionType>>,
+      C : HasLocationRepo<StandardLocation, StandardLocation>,
       CFG : SharingSourceFilesConfig,
       CFG : SourceFilesConfig,
       CFG : SharingModesConfig =
@@ -195,8 +212,10 @@ context(config: CFG)
 fun <C, CFG> C.bikeSharingProviderStationParser(
     sharingMode: Mode = config.bikeSharingMode,
     customizeCsvConfig: SharingProviderByStationCsvConfig.() -> Unit = {},
-): CsvParser<MutableSharingProvider> where C : HasZoneRepo<*, Zone<HasRegionType>>, CFG : SharingModesConfig =
-    sharingProviderStationParser<C, CFG>(
+): CsvParser<MutableSharingProvider> where C : HasZoneRepo<*, Zone<HasRegionType>>,
+                                           C : HasLocationRepo<StandardLocation, StandardLocation>,
+                                           CFG : SharingModesConfig =
+    sharingProviderStationParser(
         sharingMode,
         customizeCsvConfig,
     )
@@ -223,6 +242,7 @@ fun <C, CFG> C.carSharingStationProviderCsv(
     binaryCache: BinaryCacheConfig<MutableSharingProvider>? = null,
 ): Resource<MutableSharingProvider>
 where C : HasZoneRepo<*, Zone<HasRegionType>>,
+      C : HasLocationRepo<StandardLocation, StandardLocation>,
       CFG : SharingSourceFilesConfig,
       CFG : SourceFilesConfig,
       CFG : SharingModesConfig =
@@ -243,8 +263,10 @@ context(config: CFG)
 fun <C, CFG> C.carSharingProviderStationParser(
     sharingMode: Mode = config.carSharingStationMode,
     customizeCsvConfig: SharingProviderByStationCsvConfig.() -> Unit = {},
-): CsvParser<MutableSharingProvider> where C : HasZoneRepo<*, Zone<HasRegionType>>, CFG : SharingModesConfig =
-    sharingProviderStationParser<C, CFG>(
+): CsvParser<MutableSharingProvider> where C : HasZoneRepo<*, Zone<HasRegionType>>,
+                                           C : HasLocationRepo<StandardLocation, StandardLocation>,
+                                           CFG : SharingModesConfig =
+    sharingProviderStationParser(
         sharingMode,
         customizeCsvConfig,
     )
@@ -271,6 +293,7 @@ fun <C, CFG> C.carSharingFloatingProviderCsv(
     binaryCache: BinaryCacheConfig<MutableSharingProvider>? = null,
 ): Resource<MutableSharingProvider>
 where C : HasZoneRepo<*, Zone<HasRegionType>>,
+      C : HasLocationRepo<StandardLocation, StandardLocation>,
       CFG : SharingSourceFilesConfig,
       CFG : SourceFilesConfig,
       CFG : SharingModesConfig =
@@ -291,8 +314,10 @@ context(config: CFG)
 fun <C, CFG> C.carSharingFloatAreaParser(
     sharingMode: Mode = config.carSharingFloatingMode,
     customizeCsvConfig: SharingProviderByStationCsvConfig.() -> Unit = {},
-): CsvParser<MutableSharingProvider> where C : HasZoneRepo<*, Zone<HasRegionType>>, CFG : SharingModesConfig =
-    sharingProviderStationParser<C, CFG>(
+): CsvParser<MutableSharingProvider> where C : HasZoneRepo<*, Zone<HasRegionType>>,
+                                           C : HasLocationRepo<StandardLocation, StandardLocation>,
+                                           CFG : SharingModesConfig =
+    carSharingProviderStationParser(
         sharingMode,
         customizeCsvConfig,
     )

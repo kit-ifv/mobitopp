@@ -1,9 +1,10 @@
 package edu.kit.ifv.domain.synthesis
+import edu.kit.ifv.domain.shared.location.StandardLocation
 import edu.kit.ifv.domain.synthesis.attributes.household.MinimumHouseholdAttributes
 import edu.kit.ifv.domain.synthesis.attributes.person.MinimumPersonAttributes
 import edu.kit.ifv.domain.synthesis.behavior.ISurveyHousehold
-import edu.kit.ifv.domain.synthesis.results.OpportunityOutput
 import java.nio.file.Path
+
 /**
  * Configures and executes a population synthesis.
  *
@@ -21,10 +22,11 @@ class PopulationSynthesis<AREA, S : MinimumHouseholdAttributes, T : MinimumPerso
     val zones: List<AREA>,
     val surveyHouseholds: Collection<ISurveyHousehold<S, T>>,
 ) {
-    val opportunities: MutableList<OpportunityOutput> = mutableListOf()
+    val locations: MutableList<StandardLocation> = mutableListOf()
     fun execute(randomProvider: SeededProvider<S, T>, lambda: SynthesisSteps<AREA, S, T>.() -> Unit) {
         SynthesisSteps(
             zones,
+            locations,
             surveyHouseholds,
             outputDirectory,
             randomProvider,

@@ -1,6 +1,6 @@
 package edu.kit.ifv.domain.shared.datastructure.schedule.action
 import edu.kit.ifv.domain.shared.datastructure.schedule.ActionVisitor
-import edu.kit.ifv.domain.shared.location.StandardLocation
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.utils.units.AbsoluteTime
 import kotlin.time.Duration
 
@@ -25,8 +25,8 @@ sealed interface Action : Comparable<Action> {
     val duration: Duration get() = endTime - startTime
     val endTime: AbsoluteTime
 
-    val startLocation: StandardLocation
-    val endLocation: StandardLocation
+    val startLocation: LocationId
+    val endLocation: LocationId
 
     val earliestStartTime: AbsoluteTime
     val latestEndTime: AbsoluteTime
@@ -67,7 +67,11 @@ sealed interface Action : Comparable<Action> {
 /**
  * Strong consistency occurs when the actions are weakly consistent and all actions are well structured.
  */
-fun Iterable<Action>.isConsistent(): Boolean = isWeaklyConsistent() && all { it.startTime <= it.endTime }
+fun Iterable<Action>.isConsistent(): Boolean {
+    val weak = isWeaklyConsistent()
+    val test2 = all { it.startTime <= it.endTime }
+    return weak && test2
+}
 
 /**
  * This method verifies the consistency of any iterable of actions by having continuous locations and no time interval

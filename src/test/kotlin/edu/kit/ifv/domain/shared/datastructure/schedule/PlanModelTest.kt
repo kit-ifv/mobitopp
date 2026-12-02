@@ -1,15 +1,12 @@
 @file:Suppress("FunctionNameMaxLength")
 
 package edu.kit.ifv.domain.shared.datastructure.schedule
-import FOURTH
-import OTHER
-import START
-import THIRD
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Action
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Activity
 import edu.kit.ifv.domain.shared.datastructure.schedule.action.Leg
 import edu.kit.ifv.domain.shared.datastructure.schedule.plans.PlanModel
 import edu.kit.ifv.domain.shared.datastructure.schedule.plans.isConsistent
+import edu.kit.ifv.domain.shared.location.LocationId
 import edu.kit.ifv.utils.collections.cartesianProduct
 import edu.kit.ifv.utils.collections.isStrictlySorted
 import edu.kit.ifv.utils.collections.orderedPermutations
@@ -17,23 +14,24 @@ import edu.kit.ifv.utils.collections.permutations
 import edu.kit.ifv.utils.collections.subsets
 import edu.kit.ifv.utils.units.sinceStart
 import org.junit.jupiter.api.DynamicTest
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import java.util.*
-import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 
 abstract class PlanModelTest {
-    protected val activity1: Activity = Activity.fromDuration(START, 0.hours.sinceStart, 7.hours)
-    protected val leg1: Leg = Leg.fromDuration(7.hours.sinceStart, 0.5.hours, START, FOURTH)
-    protected val leg1b: Leg = Leg.fromDuration(7.5.hours.sinceStart, 0.5.hours, FOURTH, OTHER)
-    protected val activity2: Activity = Activity.fromDuration(OTHER, 8.hours.sinceStart, 4.hours)
-    protected val activity2b: Activity = Activity.fromDuration(OTHER, 12.hours.sinceStart, 4.hours)
-    protected val leg2: Leg = Leg.fromDuration(16.hours.sinceStart, 0.5.hours, OTHER, FOURTH)
-    protected val leg2b: Leg = Leg.fromDuration(16.5.hours.sinceStart, 3.5.hours, FOURTH, THIRD)
-    protected val activity3: Activity = Activity.fromDuration(THIRD, 20.hours.sinceStart, 10.hours)
+    private val location = LocationId.INVALID
+    protected val activity1: Activity = Activity.fromDuration(location, 0.hours.sinceStart, 7.hours)
+    protected val leg1: Leg = Leg.fromDuration(7.hours.sinceStart, 0.5.hours, location, location)
+    protected val leg1b: Leg = Leg.fromDuration(7.5.hours.sinceStart, 0.5.hours, location, location)
+    protected val activity2: Activity = Activity.fromDuration(location, 8.hours.sinceStart, 4.hours)
+    protected val activity2b: Activity = Activity.fromDuration(location, 12.hours.sinceStart, 4.hours)
+    protected val leg2: Leg = Leg.fromDuration(16.hours.sinceStart, 0.5.hours, location, location)
+    protected val leg2b: Leg = Leg.fromDuration(16.5.hours.sinceStart, 3.5.hours, location, location)
+    protected val activity3: Activity = Activity.fromDuration(location, 20.hours.sinceStart, 10.hours)
 
     abstract var model: PlanModel
 
@@ -204,6 +202,8 @@ abstract class PlanModelTest {
                 model.clear()
                 test.third.forEach { model.add(it) }
                 activities.forEach { model.add(it) }
+                assertTrue(model.isConsistent(), "Test1")
+
                 model.replaceActivities(test.first, test.second)
                 TreeSet<Action>(activities)
 

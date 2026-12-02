@@ -4,6 +4,7 @@ import kotlin.io.path.Path
 
 val defaultPersonCSV: Path = Path("person.csv")
 val defaultHouseholdCSV: Path = Path("household.csv")
+val defaultLocationCSV: Path = Path("location.csv")
 val defaultActivityCSV: Path = Path("activity.csv")
 val defaultPrivateCarsCSV: Path = Path("car.csv")
 val defaultFixedDestinationCSV: Path = Path("fixedDestination.csv")
@@ -17,6 +18,7 @@ interface BaseCSVFiles {
     val defaultCsvDelimiter: String
 
     val personCSV: Path
+    val locationCSV: Path
     val householdCSV: Path
     val activityCSV: Path
     val privateCarsCSV: Path
